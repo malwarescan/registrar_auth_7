@@ -246,13 +246,22 @@ function formatChecked(iso) {
   return `${day} ${months[month - 1]} ${year}`;
 }
 
+function monthYear(iso) {
+  const [year, month] = iso.split("-").map(Number);
+  return `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1]} ${year}`;
+}
+
 function custodyMicroTable() {
   return {
     columns: REGISTRARS.map((registrar) => registrar.name),
     rows: ROWS.map((row) => ({
       label: row.label,
       caption: row.caption,
-      cells: REGISTRARS.map((registrar) => (registrar.cells[row.key] || NV).value),
+      // Older checks carry their month on the cell itself, so their age is visible where they are read.
+      cells: REGISTRARS.map((registrar) => {
+        const cell = registrar.cells[row.key] || NV;
+        return cell.checked && cell.checked < "2026-11-01" ? `${cell.value} (checked ${monthYear(cell.checked)})` : cell.value;
+      }),
     })),
   };
 }

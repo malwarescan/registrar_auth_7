@@ -44,7 +44,7 @@ const { renderSiteHeader, renderSiteFooter, SITE_CHROME_STYLES } = require("./se
 const { renderMethodologyPage, renderAboutPage } = require("./server/renderers/site-pages");
 const { resolveUrlVariant } = require("./server/url-variants");
 const { renderCandidatePageHtml } = require("./server/candidate-detail-page");
-const { renderGuidePage, renderGuidesIndexPage, resolveGuideRoute } = require("./server/renderers/guides-renderer");
+const { renderGuideMarkdown, renderGuidePage, renderGuidesIndexPage, resolveGuideRoute } = require("./server/renderers/guides-renderer");
 const { renderAuctionHubPage, resolveAuctionHubRoute } = require("./server/renderers/auction-hubs");
 const { startAuctionRefreshLoop, getAuctionDataMeta, getLastRefreshError } = require("./server/candidate-store/auction-snapshot");
 const { resolveLocalProductAssetPath } = require("./server/product-asset");
@@ -579,6 +579,18 @@ const server = http.createServer(async (req, res) => {
   }
 
   const guideRoute = resolveGuideRoute(pathname);
+  if ((req.method === "GET" || req.method === "HEAD") && guideRoute?.type === "markdown") {
+    const metadataBaseUrl = getMetadataBaseUrl({ port: PORT, isProduction: IS_PRODUCTION });
+    const markdown = renderGuideMarkdown(guideRoute.slug, metadataBaseUrl);
+    res.writeHead(200, {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Cache-Control": "public, max-age=300",
+      Link: `<${metadataBaseUrl}/guides/${guideRoute.slug}>; rel="canonical"`,
+      "X-Robots-Tag": "noindex",
+    });
+    res.end(req.method === "HEAD" ? undefined : markdown);
+    return;
+  }
   if ((req.method === "GET" || req.method === "HEAD") && guideRoute) {
     const metadataBaseUrl = getMetadataBaseUrl({ port: PORT, isProduction: IS_PRODUCTION });
     const html =

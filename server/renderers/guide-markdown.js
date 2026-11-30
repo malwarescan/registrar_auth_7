@@ -1,0 +1,96 @@
+// Markdown version of a guide, served at /guides/<slug>.md and used by the
+// "Copy page" button. It is built from the same guide data as the HTML page,
+// so the two always carry the same facts, tables and sources.
+const { SOURCES, MODIFIED, getGuide } = require("../guides/guide-content");
+const { SITE_NAME } = require("../site-identity");
+
+function cell(value) {
+  return String(value ?? "").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+}
+
+function mdTable(headers, rows) {
+  return [
+    `| ${headers.map(cell).join(" | ")} |`,
+    `| ${headers.map(() => "---").join(" | ")} |`,
+    ...rows.map((row) => `| ${row.map(cell).join(" | ")} |`),
+  ].join("\n");
+}
+
+function mdMicroTable(micro) {
+  return mdTable(
+    ["Capability", ...micro.columns],
+    micro.rows.map((row) => [row.caption ? `**${row.label}** (${row.caption})` : `**${row.label}**`, ...row.cells])
+  );
+}
+
+function mdList(items, ordered = false) {
+  return items.map((item, index) => `${ordered ? `${index + 1}.` : "-"} ${item}`).join("\n");
+}
+
+function mdSources(block) {
+  const links = (block.sources || [])
+    .map((key) => SOURCES[key])
+    .filter(Boolean)
+    .map((source) => `[${source.label}](${source.url})`);
+  if (!links.length) return "";
+  return `_Source${links.length > 1 ? "s" : ""}${block.checked ? `, checked ${block.checked}` : ""}: ${links.join("; ")}_`;
+}
+
+function mdCard(card, index) {
+  const out = [`### ${index + 1}. ${card.name}`];
+  if (card.chips?.length) out.push(mdList(card.chips.map((chip) => `**${chip.label}:** ${chip.text}`)));
+  (card.blocks || []).forEach((block) => {
+    if (block.heading) out.push(`#### ${block.heading}`);
+    (block.paragraphs || []).forEach((text) => out.push(text));
+    if (block.list) out.push(mdList(block.list));
+  });
+  if (card.micro) out.push(mdMicroTable(card.micro));
+  if (card.bottomLine) out.push(`**Bottom line:** ${card.bottomLine}`);
+  const sources = mdSources(card);
+  if (sources) out.push(sources);
+  return out.join("\n\n");
+}
+
+function mdSection(section) {
+  const out = [`## ${section.heading}`];
+  (section.lead || []).forEach((text) => out.push(text));
+  const paragraphs = section.paragraphs || [];
+  if (section.ordered) {
+    paragraphs.forEach((text) => out.push(text));
+    out.push(mdList(section.ordered, true));
+  }
+  if (section.list) out.push(mdList(section.list));
+  if (section.table) out.push(mdTable(section.table.headers, section.table.rows));
+  if (section.micro) out.push(mdMicroTable(section.micro));
+  if (section.picks) out.push(mdList(section.picks.map((pick) => `**${pick.name}:** ${pick.text}`)));
+  if (section.cards) section.cards.forEach((card, index) => out.push(mdCard(card, index)));
+  if (!section.ordered) paragraphs.forEach((text) => out.push(text));
+  const sources = mdSources(section);
+  if (sources) out.push(sources);
+  return out.join("\n\n");
+}
+
+function renderGuideMarkdown(slug, baseUrl) {
+  const guide = getGuide(slug);
+  if (!guide) return null;
+  const url = `${baseUrl}/guides/${guide.slug}`;
+  const out = [`# ${guide.question}`, `_${SITE_NAME} · Updated ${guide.modified || MODIFIED} · ${url}_`];
+  guide.answer.forEach((text) => out.push(text));
+  if (guide.disclosure) out.push(`> ${guide.disclosure}`);
+  guide.sections.forEach((section) => out.push(mdSection(section)));
+  if (guide.checklist) out.push(`## Decision checklist\n\n${mdList(guide.checklist)}`);
+  if (guide.whenNot) out.push(`## When not to do it\n\n${mdList(guide.whenNot)}`);
+  if (guide.mistakes) out.push(`## Common mistakes\n\n${mdList(guide.mistakes)}`);
+  if (guide.nextStep) out.push(`## Next step\n\n${guide.nextStep}`);
+  if (guide.faqs?.length) {
+    out.push(`## Frequently asked questions\n\n${guide.faqs.map((faq) => `### ${faq.q}\n\n${faq.a}`).join("\n\n")}`);
+  }
+  const sources = guide.sources
+    .map((key) => SOURCES[key])
+    .filter(Boolean)
+    .map((source) => `- [${source.label}](${source.url})`);
+  if (sources.length) out.push(`## Sources\n\n${sources.join("\n")}`);
+  return `${out.join("\n\n")}\n`;
+}
+
+module.exports = { renderGuideMarkdown };

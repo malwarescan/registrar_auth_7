@@ -146,3 +146,25 @@ test("homepage has a descriptive title, meta description and guide links", () =>
   const intentFetch = fs.readFileSync(path.join(ROOT, "experiments", "intent-fetch", "index.html"), "utf8");
   assert.match(intentFetch, /href="\/guides"/);
 });
+
+test("every guide has a Markdown version and a Copy page action", () => {
+  const { renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+  for (const slug of listGuideSlugs()) {
+    assert.deepEqual(resolveGuideRoute(`/guides/${slug}.md`), { type: "markdown", slug });
+    const html = renderGuidePage(slug, BASE);
+    assert.ok(html.includes(`data-copy-md="/guides/${slug}.md"`), `${slug} copy button`);
+    assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="/guides/${slug}.md" />`), `${slug} alternate link`);
+    const md = renderGuideMarkdown(slug, BASE);
+    const guide = GUIDES.find((item) => item.slug === slug) || { question: md.split("\n")[0].slice(2) };
+    assert.ok(md.startsWith(`# ${guide.question}\n`), slug);
+    assert.ok(md.includes(`${BASE}/guides/${slug}`), `${slug} canonical URL in Markdown`);
+    // Every HTML table row also appears in the Markdown version (live auction
+    // statistics are HTML-only, so pages with a data section are skipped).
+    if (!guide.dataSection) {
+      const htmlRows = (html.match(/<tr>/g) || []).length;
+      const mdRows = (md.match(/^\| (?!---)/gm) || []).length;
+      assert.equal(mdRows, htmlRows, `${slug}: Markdown and HTML table rows`);
+    }
+  }
+  assert.equal(resolveGuideRoute("/guides/not-a-guide.md"), null);
+});

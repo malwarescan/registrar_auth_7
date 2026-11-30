@@ -279,3 +279,49 @@ test("every guide has a Markdown version and a Copy page action", () => {
   }
   assert.equal(resolveGuideRoute("/guides/not-a-guide.md"), null);
 });
+
+test("hub: harness opening, short version, sourced custody check and frozen questions", () => {
+  const { REGISTRARS, ROWS, NOT_VERIFIED, CUSTODY_SOURCES } = require("../server/guides/registrar-custody");
+  const { SOURCES } = require("../server/guides/guide-content");
+  const { renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+  const hub = HUBS[0];
+  const html = renderGuidePage(hub.slug, BASE);
+  assert.equal(hub.answer.length, 3);
+  assert.match(hub.answer[2], /^This guide compares .*what each option does better, where it falls short, and who it's actually for\.$/);
+  assert.match(html, /class="guide-disclosure">Disclosure: URL Snatcher is run by NameSilo/);
+  // "The short version" comes straight after the opening, before key facts.
+  assert.equal(hub.sections[0].id, "short-version");
+  assert.ok(html.indexOf('id="short-version"') < html.indexOf('aria-label="Key facts"'));
+  // Custody table: every registrar has a value for every row; values are
+  // sourced and dated, or "Not verified" (never a bare ✗ for unknowns).
+  for (const registrar of REGISTRARS) {
+    for (const row of ROWS) {
+      const cell = registrar.cells[row.key];
+      assert.ok(cell, `${registrar.key}.${row.key}`);
+      if (cell.value === NOT_VERIFIED) continue;
+      assert.ok(CUSTODY_SOURCES[cell.source] && SOURCES[cell.source], `${registrar.key}.${row.key} source`);
+      assert.match(cell.checked, /^2026-\d{2}-\d{2}$/);
+    }
+    assert.ok(registrar.whoFor && registrar.whoNot, registrar.key);
+    assert.ok(html.includes(`id="custody-${registrar.key}"`), registrar.key);
+  }
+  assert.ok(html.includes('id="custody-check"') && html.includes('class="guide-table guide-micro"'));
+  assert.equal((html.match(/<strong>Who it&#39;s for:<\/strong>/g) || []).length, REGISTRARS.length);
+  assert.equal((html.match(/<strong>Who it isn&#39;t for:<\/strong>/g) || []).length, REGISTRARS.length);
+  for (const banned of [/76,740/, /Accredited 2009/i, /6M\+/, /465\+/, /utilitarian/i, /\bthe best\b/i, /#1\b/, /recommended/i, /\$11\.05|\$8\.75|\$8\.50|\$8\.25|\$7\.75/]) {
+    assert.doesNotMatch(html, banned);
+  }
+  // Frozen prelaunch questions (analysis/hub1-urlsnatcher-2026-11-12/page-config.json).
+  const text = html.replace(/<[^>]+>/g, " ");
+  assert.match(text, /30 days/);
+  assert.match(text, /5 days/);
+  assert.match(text, /pendingDelete/);
+  assert.match(text, /released for registration|available for registration/);
+  assert.match(text, /depends on the registrar|set by each registrar/i);
+  assert.match(text, /Can I transfer a domain that is in the redemption period\?\s+No\./);
+  assert.match(text, /expired-domain auction/);
+  // The Markdown copy carries the same tables.
+  const md = renderGuideMarkdown(hub.slug, BASE);
+  assert.match(md, /\| Capability \| Cloudflare \| Dynadot \| GoDaddy \| NameSilo \| Porkbun \|/);
+  assert.match(md, /^## The short version/m);
+});

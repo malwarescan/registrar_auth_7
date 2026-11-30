@@ -340,11 +340,18 @@ function renderHubPage(hub, baseUrl) {
     .map((source) => `<li><a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a></li>`)
     .join("");
 
+  // "The short version" sits right after the opening, before key facts.
+  const [first, ...rest] = hub.sections;
+  const lead = first && first.id === "short-version" ? [first] : [];
+  const remaining = lead.length ? rest : hub.sections;
   const body = `      <p class="guide-crumbs"><a href="/">Home</a> › <a href="/guides">Guides</a></p>
       <article>
         <h1>${escapeHtml(hub.question)}</h1>
+        ${renderPageActions(hub.slug)}
         ${hub.answer.map((text, index) => `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>`).join("\n        ")}
+        ${hub.disclosure ? `<p class="guide-disclosure">${escapeHtml(hub.disclosure)}</p>` : ""}
         <p class="guide-meta">By ${escapeHtml(hub.byline)} · Last updated <time datetime="${escapeHtml(hub.modified)}">${escapeHtml(hub.modified)}</time></p>
+        ${lead.map(renderSection).join("")}
         <aside class="guide-next" aria-label="Key facts">
           <strong>Key facts</strong>
           <ul>${keyFacts}</ul>
@@ -353,7 +360,7 @@ function renderHubPage(hub, baseUrl) {
           <strong>Contents</strong>
           <ol>${toc}</ol>
         </nav>
-        ${hub.sections.map(renderSection).join("\n        ")}
+        ${remaining.map(renderSection).join("\n        ")}
         <section class="guide-section guide-faq">
           <h2 id="faq">Frequently asked questions</h2>
           ${hub.faqs.map((faq) => `<h3>${escapeHtml(faq.q)}</h3>\n          <p>${escapeHtml(faq.a)}</p>`).join("\n          ")}
@@ -377,6 +384,7 @@ function renderHubPage(hub, baseUrl) {
     currentSlug: hub.slug,
     ogType: "article",
     baseUrl,
+    extraHead: `<link rel="alternate" type="text/markdown" href="${escapeHtml(markdownPath(hub.slug))}" />`,
   });
 }
 

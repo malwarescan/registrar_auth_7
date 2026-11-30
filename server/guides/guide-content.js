@@ -2,6 +2,7 @@
 // platform-specific rules are attributed to the platform that publishes them.
 
 const { shortVersionTable, platformCards } = require("./backorder-platforms");
+const { CUSTODY_SOURCES, custodyMicroTable, custodySourceNotes, custodySourceKeys, registrarCards } = require("./registrar-custody");
 
 const PUBLISHED = "2026-11-04";
 const MODIFIED = "2026-11-04";
@@ -140,6 +141,9 @@ const SOURCES = {
     url: "https://www.rfc-editor.org/rfc/rfc3915",
   },
 };
+
+// Hub-only sources (registrar custody facts) live with their data.
+Object.assign(SOURCES, CUSTODY_SOURCES);
 
 const GUIDES = [
   {
@@ -804,16 +808,19 @@ const HUBS = [
     hub: true,
     slug: "expired-domains-backorder-guide",
     published: "2026-11-12",
-    modified: "2026-11-12",
+    modified: "2026-11-30",
     byline: "URL Snatcher",
     question: "Expired domains and backorders: the complete guide",
     title: "Expired Domains and Backorders: The Complete Guide",
     description:
       "An expired .com is not released at once: a registrar-set renewal window, then 30 days of redemption and 5 of pending delete. A backorder catches it at the drop.",
     answer: [
-      "An expired domain is not released straight away. The registrar first gives the owner a renewal window of its own length. If the registrar then deletes a .com, it spends 30 days in redemption, when only the previous owner can restore it, and 5 days in pending delete before it drops. A backorder tries to register it then.",
-      "Disclosure: URL Snatcher is run by NameSilo. NameSilo also runs the catch.club backorder service and NameSilo's expired-domain auctions, both described on this page.",
+      "An expired .com is not released straight away. The registrar first gives the owner a renewal window of its own length and may auction the name. If the registrar then deletes it, it spends 30 days in redemption, when only the previous owner can restore it, and 5 days in pending delete before drop-catchers race for it.",
+      "The catch is that each way of buying fails differently. The owner can renew during the registrar's window, which cancels an expired-domain auction (at NameSilo, up to but not including day 31). A backorder is a race against other drop-catchers and turns into an auction when others backordered too. And once you win, the name sits at whichever registrar sold or caught it, so that account's login protection, DNS options and renewal terms now guard your purchase.",
+      "This guide compares the ways to buy an expiring domain and the registrars you might hold it at: what each option does better, where it falls short, and who it's actually for.",
     ],
+    disclosure:
+      "Disclosure: URL Snatcher is run by NameSilo. NameSilo also runs the catch.club backorder service and NameSilo's expired-domain auctions, both described on this page. Registrars and channels are listed without ranking; every value comes from the provider's own pages, with the date we checked it.",
     keyFacts: [
       { text: "A deleted .com spends 30 days in the Redemption Grace Period, during which only the previous owner can restore it through the registrar that deleted it.", sources: ["icannErrp"] },
       { text: "After redemption, the name stays in pendingDelete for 5 days and is then released for registration on a first-come, first-served basis.", sources: ["icannExpiryFaq", "icannEpp"] },
@@ -823,6 +830,50 @@ const HUBS = [
       { text: "At catch.club, NameSilo's backorder service, you pay only if catch.club catches the domain.", sources: ["catchclubResolved"] },
     ],
     sections: [
+      {
+        id: "short-version",
+        heading: "The short version",
+        lead: [
+          "Four ways to get an expiring domain, in the order they become possible: when each one wins, and where investors get burned.",
+        ],
+        table: {
+          headers: ["Channel", "Stage and timing", "When it wins", "Where investors get burned"],
+          rows: [
+            [
+              "Expired-domain auction (registrar, before deletion)",
+              "During the registrar's renewal window; at NameSilo from 5 days after expiry until day 41",
+              "The current registrar lists the name; at NameSilo the winner pays the bid plus a 1-year renewal and keeps the original creation date",
+              "The owner can still renew and cancel the auction (at NameSilo up to, but not including, day 31); the renewal is charged on top of the bid",
+            ],
+            [
+              "Closeout (fixed price)",
+              "After expiry, at registrars that run one, such as Dynadot's Expired Closeout; exact timing not verified",
+              "You want a recently expired name at a fixed price instead of a bidding contest",
+              "Timing, price rules and renewal terms vary by registrar and could not be verified on a page that loads without scripts",
+            ],
+            [
+              "Pending-delete drop-catch (backorder)",
+              "At the drop, after 30 days of redemption and 5 days of pending delete",
+              "Nobody bought the name before deletion and the owner did not restore it; at the services in our backorder guide you pay only if the catch succeeds",
+              "Rival drop-catchers race for the same name; other backorder holders turn it into an auction; the won name lands at the catcher's registrar (DropCatch: NameBright; catch.club: managed for 60 days before delivery)",
+            ],
+            [
+              "Hand registration",
+              "After a drop nobody caught",
+              "Nobody else is watching the name",
+              "Only realistic for names no drop-catching service is trying to catch",
+            ],
+          ],
+        },
+        picks: [
+          { name: "Expired-domain auction", text: "use it when the name is listed at its current registrar; at NameSilo the winner keeps the original creation date." },
+          { name: "Closeout", text: "use it when a recently expired name you want is offered at a fixed price and you would rather not bid." },
+          { name: "Backorder", text: "use it once the name is in redemption or pending delete, with a service that charges only on a successful catch." },
+          { name: "Hand registration", text: "use it only after a drop nobody caught." },
+        ],
+        sources: ["namesiloFaq", "icannErrp", "icannExpiryFaq", "dynadotHelpIndex", "catchclubResolved", "catchclubHiw", "dropcatchFaq"],
+        checked: "30 November 2026",
+      },
       {
         id: "domain-lifecycle",
         heading: "What happens when a .com domain expires?",
@@ -970,6 +1021,30 @@ const HUBS = [
         sources: ["namesiloFaq", "catchclubResolved", "icannExpiryFaq"],
         checked: "12 November 2026",
       },
+      {
+        id: "custody-check",
+        heading: "Post-win portfolio custody check",
+        lead: [
+          "Once you win a name, the account it sits in is what protects it: whether a stolen password is enough to unlock and move it, whether you can point it at your own nameservers or a parking page, and whether you can manage it in bulk or through an agent. Registrars are listed alphabetically. Each cell shows only a value published on the registrar's own pages; \"Not verified\" means we could not confirm it there, not that the registrar lacks it.",
+        ],
+        micro: custodyMicroTable(),
+        paragraphs: custodySourceNotes(),
+        sources: custodySourceKeys(),
+        checked: "30 November 2026 (GoDaddy, and the Dynadot and Porkbun bulk rows: 10 September 2026)",
+      },
+      {
+        id: "who-its-for",
+        heading: "Which registrar fits which investor?",
+        lead: [
+          "The same facts as the table above, read as who each registrar suits and who it does not. Alphabetical; none is ranked.",
+        ],
+        cards: registrarCards(),
+        paragraphs: [
+          "Bottom line: no registrar in the table has a verified value in every row. NameSilo has verified values in the change-check, nameserver-limit, parking and volume rows; Dynadot also has a verified post-login change check, and Cloudflare, Dynadot, GoDaddy (passkeys) and Porkbun publish security-key or passkey sign-in, which we did not find at NameSilo. Compare the rows your portfolio depends on before you move a won name.",
+        ],
+        sources: custodySourceKeys(),
+        checked: "30 November 2026 (GoDaddy: 10 September 2026)",
+      },
     ],
     faqs: [
       {
@@ -1005,7 +1080,7 @@ const HUBS = [
         a: "No. The owner can renew or restore the name, the registrar can sell it in an expired-domain auction first, and another drop-catching service can catch it before yours.",
       },
     ],
-    sources: ["icannErrp", "icannExpiryFaq", "icannEpp", "rfc3915", "namesiloFaq", "catchclubResolved", "catchclubHiw", "icannLookup"],
+    sources: ["icannErrp", "icannExpiryFaq", "icannEpp", "rfc3915", "namesiloFaq", "catchclubResolved", "catchclubHiw", "icannLookup", "dropcatchFaq", "dynadotHelpIndex", "dynadotBackorderAuction", ...custodySourceKeys().filter((key) => !["dynadotBackorderAuction"].includes(key))],
     related: [
       "what-is-a-domain-backorder",
       "how-do-expired-domain-auctions-work",

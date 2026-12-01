@@ -205,7 +205,7 @@ test("backorder guide: harness layout, sourced platform facts and monitored answ
   assert.match(text, /30 days/);
   assert.match(text, /5 days/);
   assert.match(text, /auction/);
-  assert.match(text, /\$59/);
+  assert.doesNotMatch(text, /\$59/); // DropCatch price stays Not verified until a primary fee page is captured.
   assert.match(text, /only charged|pay nothing|costs nothing/);
   assert.match(text, /What happens if several people backorder the same domain\?/);
   assert.match(text, /GoDaddy stopped selling new domain backorders/);

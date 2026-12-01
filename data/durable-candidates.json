@@ -9,9 +9,9 @@
     "auctionUrl": "https://www.namesilo.com/auctions/brooklynpizza.com",
     "currentBid": 120,
     "bidCount": 1,
-    "auctionEndsAt": "2026-06-13T05:09:29.356Z",
-    "statusVerifiedAt": "2026-06-13T05:09:29.356Z",
-    "statusExpiresAt": "2026-06-13T05:12:29.356Z",
+    "auctionEndsAt": "2026-12-01T06:58:09.676Z",
+    "statusVerifiedAt": "2026-12-01T06:58:09.676Z",
+    "statusExpiresAt": "2026-12-01T07:01:09.676Z",
     "canonicalUrl": "https://urlsnatcher.com/domains/brooklynpizza-com",
     "acquisitionPath": {
       "type": "auction",
@@ -19,7 +19,7 @@
       "priceCurrency": "USD",
       "currentBid": 120,
       "bidCount": 1,
-      "auctionEndsAt": "2026-06-13T05:09:29.356Z",
+      "auctionEndsAt": "2026-12-01T06:58:09.676Z",
       "priceType": "current-bid",
       "requiresConfirmation": true,
       "actionUrl": "https://www.namesilo.com/auctions/brooklynpizza.com",
@@ -52,11 +52,11 @@
     "riskFlags": [],
     "riskNotes": [],
     "categoryGuesses": [
-      "Commercial software"
+      "Food & delivery"
     ],
     "buyerUseCases": [
-      "Commercial software brand",
-      "Commercial software SaaS"
+      "Local delivery brand",
+      "Restaurant platform"
     ],
     "comparableDomains": [],
     "graphId": "https://urlsnatcher.com/domains/brooklynpizza-com#graph",
@@ -77,9 +77,9 @@
     "auctionUrl": "https://www.namesilo.com/auctions/slicedelivery.com",
     "currentBid": 140,
     "bidCount": 2,
-    "auctionEndsAt": "2026-06-13T05:09:29.356Z",
-    "statusVerifiedAt": "2026-06-13T05:09:29.356Z",
-    "statusExpiresAt": "2026-06-13T05:12:29.356Z",
+    "auctionEndsAt": "2026-12-01T06:58:09.676Z",
+    "statusVerifiedAt": "2026-12-01T06:58:09.676Z",
+    "statusExpiresAt": "2026-12-01T07:01:09.676Z",
     "canonicalUrl": "https://urlsnatcher.com/domains/slicedelivery-com",
     "acquisitionPath": {
       "type": "auction",
@@ -87,7 +87,7 @@
       "priceCurrency": "USD",
       "currentBid": 140,
       "bidCount": 2,
-      "auctionEndsAt": "2026-06-13T05:09:29.356Z",
+      "auctionEndsAt": "2026-12-01T06:58:09.676Z",
       "priceType": "current-bid",
       "requiresConfirmation": true,
       "actionUrl": "https://www.namesilo.com/auctions/slicedelivery.com",
@@ -119,11 +119,11 @@
     "riskFlags": [],
     "riskNotes": [],
     "categoryGuesses": [
-      "Commercial software"
+      "Food & delivery"
     ],
     "buyerUseCases": [
-      "Commercial software brand",
-      "Commercial software SaaS"
+      "Local delivery brand",
+      "Restaurant platform"
     ],
     "comparableDomains": [],
     "graphId": "https://urlsnatcher.com/domains/slicedelivery-com#graph",
@@ -144,9 +144,9 @@
     "auctionUrl": "https://www.namesilo.com/auctions/aivoicebox.com",
     "currentBid": 2,
     "bidCount": 0,
-    "auctionEndsAt": "2026-06-13T05:09:29.358Z",
-    "statusVerifiedAt": "2026-06-13T05:09:29.358Z",
-    "statusExpiresAt": "2026-06-13T05:12:29.358Z",
+    "auctionEndsAt": "2026-12-01T06:58:09.679Z",
+    "statusVerifiedAt": "2026-12-01T06:58:09.679Z",
+    "statusExpiresAt": "2026-12-01T07:01:09.679Z",
     "canonicalUrl": "https://urlsnatcher.com/domains/aivoicebox-com",
     "acquisitionPath": {
       "type": "auction",
@@ -154,7 +154,7 @@
       "priceCurrency": "USD",
       "currentBid": 2,
       "bidCount": 0,
-      "auctionEndsAt": "2026-06-13T05:09:29.358Z",
+      "auctionEndsAt": "2026-12-01T06:58:09.679Z",
       "priceType": "current-bid",
       "requiresConfirmation": true,
       "actionUrl": "https://www.namesilo.com/auctions/aivoicebox.com",
@@ -186,11 +186,11 @@
     "riskFlags": [],
     "riskNotes": [],
     "categoryGuesses": [
-      "Commercial software"
+      "AI software"
     ],
     "buyerUseCases": [
-      "Commercial software brand",
-      "Commercial software SaaS"
+      "AI product branding",
+      "Automation platform"
     ],
     "comparableDomains": [],
     "graphId": "https://urlsnatcher.com/domains/aivoicebox-com#graph",
@@ -211,9 +211,9 @@
     "auctionUrl": "https://www.namesilo.com/auctions/savingjaiden.com",
     "currentBid": 1,
     "bidCount": 0,
-    "auctionEndsAt": "2026-06-13T05:09:29.358Z",
-    "statusVerifiedAt": "2026-06-13T05:09:29.358Z",
-    "statusExpiresAt": "2026-06-13T05:12:29.358Z",
+    "auctionEndsAt": "2026-12-01T06:58:09.679Z",
+    "statusVerifiedAt": "2026-12-01T06:58:09.679Z",
+    "statusExpiresAt": "2026-12-01T07:01:09.679Z",
     "canonicalUrl": "https://urlsnatcher.com/domains/savingjaiden-com",
     "acquisitionPath": {
       "type": "auction",
@@ -221,7 +221,7 @@
       "priceCurrency": "USD",
       "currentBid": 1,
       "bidCount": 0,
-      "auctionEndsAt": "2026-06-13T05:09:29.358Z",
+      "auctionEndsAt": "2026-12-01T06:58:09.679Z",
       "priceType": "current-bid",
       "requiresConfirmation": true,
       "actionUrl": "https://www.namesilo.com/auctions/savingjaiden.com",
@@ -250,13 +250,8 @@
     "qualityFlags": [],
     "riskFlags": [],
     "riskNotes": [],
-    "categoryGuesses": [
-      "Commercial software"
-    ],
-    "buyerUseCases": [
-      "Commercial software brand",
-      "Commercial software SaaS"
-    ],
+    "categoryGuesses": [],
+    "buyerUseCases": [],
     "comparableDomains": [],
     "graphId": "https://urlsnatcher.com/domains/savingjaiden-com#graph",
     "published": false,
@@ -276,9 +271,9 @@
     "auctionUrl": "https://www.namesilo.com/auctions/anudesk.com",
     "currentBid": 5,
     "bidCount": 1,
-    "auctionEndsAt": "2026-06-13T06:09:29.515Z",
-    "statusVerifiedAt": "2026-06-13T05:09:29.515Z",
-    "statusExpiresAt": "2026-06-13T05:24:29.515Z",
+    "auctionEndsAt": "2026-12-01T07:58:10.176Z",
+    "statusVerifiedAt": "2026-12-01T06:58:10.176Z",
+    "statusExpiresAt": "2026-12-01T07:13:10.176Z",
     "canonicalUrl": "https://urlsnatcher.com/domains/anudesk-com",
     "acquisitionPath": {
       "type": "auction",
@@ -286,7 +281,7 @@
       "priceCurrency": "USD",
       "currentBid": 5,
       "bidCount": 1,
-      "auctionEndsAt": "2026-06-13T06:09:29.515Z",
+      "auctionEndsAt": "2026-12-01T07:58:10.176Z",
       "priceType": "current-bid",
       "requiresConfirmation": true,
       "actionUrl": "https://www.namesilo.com/auctions/anudesk.com",
@@ -316,11 +311,11 @@
     "riskFlags": [],
     "riskNotes": [],
     "categoryGuesses": [
-      "Brandable startup"
+      "Support software"
     ],
     "buyerUseCases": [
-      "Brandable startup brand",
-      "Brandable startup SaaS",
+      "Help desk software",
+      "Customer operations",
       "Workflow operations",
       "Front-office software"
     ],

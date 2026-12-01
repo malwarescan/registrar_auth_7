@@ -69,15 +69,15 @@ const PLATFORMS = [
       "Its advantage is reach: more registrar connections hitting the registry during the drop means more chances to catch a name. DropCatch says its software has captured more than 1,000,000 domains from the drop, and that bulk partners also use its technology and network of registrars, with DropCatch backorder holders getting priority.",
     ],
     fees: [
-      "Backordering costs nothing, and DropCatch charges only if it secures the domain. The price depends on the TLD: DropCatch listed $59 when we checked in a browser on 11 November 2026, and the price includes the first-year registration. If more than one person backordered the name, it goes to a public auction and the winner pays the second-highest bid plus one bid increment. Your account must be verified to bid, which DropCatch says can take up to 72 hours.",
+      "Backordering costs nothing, and DropCatch charges only if it secures the domain. DropCatch says the price depends on the TLD and includes the first-year registration; we have not verified the current price on an official DropCatch page, so we do not quote a figure. If more than one person backordered the name, it goes to a public auction and the winner pays the second-highest bid plus one bid increment. Your account must be verified to bid, which DropCatch says can take up to 72 hours.",
     ],
     bottomLine:
       "DropCatch gives a known price per TLD and a large registrar network; plan on public competition for popular names and on managing the name at NameBright.",
     facts: {
       upfront: { value: "None; charged only if DropCatch secures the domain", sources: ["dropcatchBackorders"] },
       win: {
-        value: "$59 when checked on 11 November 2026; price depends on the TLD; includes the first-year registration",
-        short: "$59 (11 November 2026, varies by TLD), first-year registration included; free to place",
+        value: "Not verified (DropCatch says the price depends on the TLD and includes the first-year registration)",
+        short: "Not verified; varies by TLD, first-year registration included; free to place",
         sources: ["dropcatchBackorders", "dropcatchDiscountClub"],
       },
       auction: {
@@ -90,7 +90,7 @@ const PLATFORMS = [
       renewal: { value: NOT_VERIFIED, sources: [] },
     },
     sources: ["dropcatchBackorders", "dropcatchDiscountClub", "dropcatchAuctions", "dropcatchFaq", "dropcatchAbout"],
-    checked: "30 November 2026 (the $59 price: 11 November 2026, in a browser)",
+    checked: "30 November 2026",
   },
   {
     key: "dynadot",

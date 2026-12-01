@@ -142,7 +142,7 @@ const GUIDES = [
     description:
       "A domain backorder asks a drop-catcher to register a name the moment the registry deletes it. See the 30-day redemption and 5-day pending delete, what DropCatch, catch.club, Dynadot and Park.io charge when you win, and where the domain lands.",
     answer: [
-      "A domain backorder lets you catch an expiring domain at the moment the registry deletes it, without negotiating with its owner: you ask a drop-catching service to register the name for you, and at the services on this page you pay only if it succeeds. For a .com name whose owner stops paying, ICANN describes the sequence: after any renewal window the registrar allows, a deleted name spends 30 days in the redemption period, when only the previous owner can restore it, then 5 days in pending delete, and then the registry releases it and drop-catching services race to register it. If you are the only backorder holder at a service that catches the name, you pay that service's price: DropCatch listed $59 when we checked on 11 November 2026 and says its price varies by TLD, Park.io charges $99 with the registration included, and NameSilo's catch.club charges a 20% commission plus the registration cost.",
+      "A domain backorder lets you catch an expiring domain at the moment the registry deletes it, without negotiating with its owner: you ask a drop-catching service to register the name for you, and at the services on this page you pay only if it succeeds. For a .com name whose owner stops paying, ICANN describes the sequence: after any renewal window the registrar allows, a deleted name spends 30 days in the redemption period, when only the previous owner can restore it, then 5 days in pending delete, and then the registry releases it and drop-catching services race to register it. If you are the only backorder holder at a service that catches the name, you pay that service's price: DropCatch says its price varies by TLD (we have not verified a current figure on an official DropCatch page), Park.io charges $99 with the registration included, and NameSilo's catch.club charges a 20% commission plus the registration cost.",
       "The catch: several drop-catchers chase the same name, each with its own registrar connections, so a backorder is a bet rather than a reservation, and the owner can still renew or the registrar can auction the name before it ever drops. If more than one person backordered the name at the service that catches it, the backorder turns into an auction and the listed price is only the starting point. And where the won domain lands decides what you pay to renew it, how soon you control its DNS, and which account security stands between it and a hijacker: DropCatch wins are managed at NameBright, Dynadot and Park.io wins sit in your account there, and catch.club manages a caught name for 60 days before delivering it.",
       "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and where each platform fits best.",
     ],
@@ -163,18 +163,18 @@ const GUIDES = [
           { name: "Park.io", text: "pick it for the extensions it lists, such as .io, .co and .me, when a flat $99 with registration included matters more than .com coverage." },
         ],
         sources: ["catchclubResolved", "catchclubHiw", "dropcatchBackorders", "dropcatchAuctions", "dropcatchFaq", "dynadotPlaceBackorder", "dynadotBackorderAuction", "parkioPricing", "parkioSupport", "parkioHome", "snapnames", "godaddyBackorderEnd"],
-        checked: "30 November 2026 (DropCatch's $59: 11 November 2026)",
+        checked: "30 November 2026",
       },
       {
         id: "cost",
         heading: "How much does a domain backorder cost?",
         lead: [
-          "At DropCatch, catch.club, Dynadot and Park.io you pay only when the service catches the name. DropCatch listed $59 when we checked on 11 November 2026 and says the price depends on the TLD; the price includes the first-year registration, and DropCatch charges it only if it secures the domain. Park.io charges $99 per backordered domain with the registration included and charges your card only if you get the domain, but its list of extensions does not include .com. NameSilo's catch.club charges a 20% commission plus the domain's registration cost when it catches a name for a single backorder holder. Dynadot charges only if it catches the domain and lists the price per domain; we could not load that list, so we do not quote it.",
+          "At DropCatch, catch.club, Dynadot and Park.io you pay only when the service catches the name. DropCatch says the price depends on the TLD, and we have not verified a current figure on an official DropCatch page; the price includes the first-year registration, and DropCatch charges it only if it secures the domain. Park.io charges $99 per backordered domain with the registration included and charges your card only if you get the domain, but its list of extensions does not include .com. NameSilo's catch.club charges a 20% commission plus the domain's registration cost when it catches a name for a single backorder holder. Dynadot charges only if it catches the domain and lists the price per domain; we could not load that list, so we do not quote it.",
           "The backorder price is the floor, not the final price. When other people backordered the same domain at the same service, the backorder becomes an auction and you pay your winning bid.",
           "Name.com allows only one backorder per domain name, and only for a domain that already has a set drop date (Name.com help page updated 30 July 2025). GoDaddy no longer sells backorders, so lists that still show a GoDaddy backorder price are out of date. SnapNames and NameJet are not priced here because their sites returned a bot challenge to our requests; we do not repeat third-party figures for them.",
         ],
         sources: ["dropcatchBackorders", "dropcatchDiscountClub", "parkioPricing", "parkioHome", "catchclubResolved", "dynadotPlaceBackorder", "namecomBackorder", "godaddyBackorderEnd", "snapnames"],
-        checked: "30 November 2026 (DropCatch's $59: 11 November 2026)",
+        checked: "30 November 2026",
       },
       {
         id: "platforms",
@@ -287,7 +287,7 @@ const GUIDES = [
     faqs: [
       {
         q: "How much does it cost to backorder a domain?",
-        a: "At DropCatch, Park.io, Dynadot and catch.club you pay only if the service catches the name. DropCatch listed $59 on 11 November 2026 and says its price varies by TLD; Park.io charges $99 with the registration included for the extensions it lists; NameSilo's catch.club charges a 20% commission plus the registration cost. If several people backorder the same name, it goes to an auction and you pay your winning bid.",
+        a: "At DropCatch, Park.io, Dynadot and catch.club you pay only if the service catches the name. DropCatch says its price varies by TLD (current figure not verified); Park.io charges $99 with the registration included for the extensions it lists; NameSilo's catch.club charges a 20% commission plus the registration cost. If several people backorder the same name, it goes to an auction and you pay your winning bid.",
       },
       {
         q: "Is a domain backorder a guarantee that I get the domain?",

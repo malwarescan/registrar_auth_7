@@ -59,7 +59,7 @@ const CUSTODY_SOURCES = {
     url: "https://www.dynadot.com/domain/mcp",
   },
   dynadotBackorderAuction: {
-    label: "Dynadot Help: Backorder auctions (public, 7-10 days; the domain is placed in the winner's account)",
+    label: "Dynadot Help: Backorder auctions (public, 7-10 days, 47 hours to pay; the domain is placed in the winner's account; updated 8 December 2025)",
     url: "https://www.dynadot.com/help/question/backorder-auction",
   },
   dynadotOverview: {
@@ -119,7 +119,7 @@ const CUSTODY_SOURCES = {
     url: "https://developer.godaddy.com/",
   },
   dropcatchFaq: {
-    label: "DropCatch: FAQ (domains managed at NameBright.com; network of registrars)",
+    label: "DropCatch: FAQ (domains managed at NameBright.com; network of registrars; more than 1,000,000 domains captured; bulk partners)",
     url: "https://www.dropcatch.com/hiw/faq",
   },
 };

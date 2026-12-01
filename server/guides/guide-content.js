@@ -57,7 +57,7 @@ const SOURCES = {
     url: "https://www.dynadot.com/help/question/place-a-backorder",
   },
   dynadotBackorderAuction: {
-    label: "Dynadot Help: Backorder auctions (public, 7-10 days, 47 hours to pay; updated 8 December 2025)",
+    label: "Dynadot Help: Backorder auctions (public, 7-10 days, 47 hours to pay; the domain is placed in the winner's account; updated 8 December 2025)",
     url: "https://www.dynadot.com/help/question/backorder-auction",
   },
   dynadotAccountLock: {
@@ -807,8 +807,8 @@ const HUBS = [
   {
     hub: true,
     slug: "expired-domains-backorder-guide",
-    published: "2026-11-12",
-    modified: "2026-11-30",
+    published: "2026-12-01",
+    modified: "2026-12-01",
     byline: "URL Snatcher",
     question: "Expired domains and backorders: the complete guide",
     title: "Expired Domains and Backorders: The Complete Guide",

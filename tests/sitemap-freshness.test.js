@@ -64,7 +64,8 @@ test.afterEach(() => resetStorePaths());
 test("expired statusExpiresAt remains sitemap eligible when statusVerifiedAt is recent", () => {
   const tempDir = makeTempStore();
   try {
-    const now = Date.parse("2026-06-13T07:00:00.000Z");
+    // Real clock: promoteToIndexNow checks the auction end against the current time.
+    const now = Date.now();
     seedFreshRecord("freshsitemap.com", {
       auctionEndsAt: new Date(now + 60 * 60 * 1000).toISOString(),
     });

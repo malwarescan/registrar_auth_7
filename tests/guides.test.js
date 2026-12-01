@@ -146,3 +146,67 @@ test("homepage has a descriptive title, meta description and guide links", () =>
   const intentFetch = fs.readFileSync(path.join(ROOT, "experiments", "intent-fetch", "index.html"), "utf8");
   assert.match(intentFetch, /href="\/guides"/);
 });
+
+test("every guide has a Markdown version and a Copy page action", () => {
+  const { renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+  for (const slug of listGuideSlugs()) {
+    assert.deepEqual(resolveGuideRoute(`/guides/${slug}.md`), { type: "markdown", slug });
+    const html = renderGuidePage(slug, BASE);
+    assert.ok(html.includes(`data-copy-md="/guides/${slug}.md"`), `${slug} copy button`);
+    assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="/guides/${slug}.md" />`), `${slug} alternate link`);
+    const md = renderGuideMarkdown(slug, BASE);
+    const guide = GUIDES.find((item) => item.slug === slug) || { question: md.split("\n")[0].slice(2) };
+    assert.ok(md.startsWith(`# ${guide.question}\n`), slug);
+    assert.ok(md.includes(`${BASE}/guides/${slug}`), `${slug} canonical URL in Markdown`);
+    // Every HTML table row also appears in the Markdown version (live auction
+    // statistics are HTML-only, so pages with a data section are skipped).
+    if (!guide.dataSection) {
+      const htmlRows = (html.match(/<tr>/g) || []).length;
+      const mdRows = (md.match(/^\| (?!---)/gm) || []).length;
+      assert.equal(mdRows, htmlRows, `${slug}: Markdown and HTML table rows`);
+    }
+  }
+  assert.equal(resolveGuideRoute("/guides/not-a-guide.md"), null);
+});
+
+test("backorder guide: harness layout, sourced platform facts and monitored answers", () => {
+  const { PLATFORMS, FACT_ROWS, NOT_VERIFIED } = require("../server/guides/backorder-platforms");
+  const { SOURCES } = require("../server/guides/guide-content");
+  const guide = GUIDES.find((item) => item.slug === "what-is-a-domain-backorder");
+  const html = renderGuidePage(guide.slug, BASE);
+  // Three-paragraph opening, contract sentence last, disclosure visible.
+  assert.equal(guide.answer.length, 3);
+  assert.equal(guide.answer[2], "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and where each platform fits best.");
+  assert.match(html, /URL Snatcher is run by NameSilo/);
+  // "The short version" is the first section and holds a table.
+  assert.equal(guide.sections[0].heading, "The short version");
+  assert.ok(guide.sections[0].table && guide.sections[0].picks.length === PLATFORMS.length);
+  // Every platform card: who it's for / isn't for, fees, micro-table, bottom line.
+  for (const platform of PLATFORMS) {
+    assert.ok(html.includes(`id="platform-${platform.key}"`), platform.key);
+    for (const row of FACT_ROWS) {
+      const fact = platform.facts[row.key];
+      assert.ok(fact, `${platform.key}.${row.key}`);
+      // A value is either "Not verified" or backed by a known source.
+      if (fact.value !== NOT_VERIFIED) assert.ok(fact.sources.length && fact.sources.every((key) => SOURCES[key]), `${platform.key}.${row.key}`);
+      assert.notEqual(fact.value, "✗", "unknown is never shown as ✗");
+    }
+    assert.ok(platform.whoFor && platform.whoNot && platform.bottomLine, platform.key);
+  }
+  assert.equal((html.match(/<strong>Who it&#39;s for:<\/strong>/g) || []).length, PLATFORMS.length);
+  assert.equal((html.match(/<strong>Who it isn&#39;t for:<\/strong>/g) || []).length, PLATFORMS.length);
+  // Unverified marketing claims stay off the page.
+  for (const banned of [/76,740/, /Accredited 2009/i, /6M\+/, /465\+/, /utilitarian/i, /\bthe best\b/i, /#1\b/, /recommended/i]) {
+    assert.doesNotMatch(html, banned);
+  }
+  // Monitored questions (citations/tld_hubs/pages.json, urlsnatcher.com-domain-backorders).
+  const text = html.replace(/<[^>]+>/g, " ");
+  assert.match(text, /How does a domain backorder work\?/);
+  assert.match(text, /30 days/);
+  assert.match(text, /5 days/);
+  assert.match(text, /auction/);
+  assert.doesNotMatch(text, /\$59/); // DropCatch price stays Not verified until a primary fee page is captured.
+  assert.match(text, /only charged|pay nothing|costs nothing/);
+  assert.match(text, /What happens if several people backorder the same domain\?/);
+  assert.match(text, /GoDaddy stopped selling new domain backorders/);
+});

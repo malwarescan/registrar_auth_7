@@ -4,6 +4,7 @@ const { describeAuctionData } = require("./auction-data-label");
 const { GUIDES, SOURCES, PUBLISHED, MODIFIED, getGuide } = require("../guides/guide-content");
 const { SITE_NAME, orgId, websiteId } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
+const { renderGuideMarkdown } = require("./guide-markdown");
 const GUIDES_INDEX_TITLE = "Expired Domain Auction Guides: Backorders, Bidding and Due Diligence";
 const GUIDES_INDEX_DESCRIPTION =
   "Decision guides for buying expired domains: how auctions and backorders work, what to check before bidding, how to set a fair maximum bid, and when a new domain is the better choice.";
@@ -102,8 +103,43 @@ function renderSectionSources(section) {
   return `<p class="guide-meta">Source${links.length > 1 ? "s" : ""}${checked}: ${links.join("; ")}</p>`;
 }
 
+// 2-column micro-table: capability (with a one-line caption) | one column per
+// option. Cells hold only a sourced value, a check mark or "Not verified".
+function renderMicroTable(micro) {
+  const head = ["Capability", ...micro.columns].map((cell) => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
+  const rows = micro.rows
+    .map(
+      (row) =>
+        `<tr><th scope="row"><strong>${escapeHtml(row.label)}</strong>${row.caption ? `<br /><span class="guide-meta">${escapeHtml(row.caption)}</span>` : ""}</th>${row.cells
+          .map((cell) => `<td>${escapeHtml(cell)}</td>`)
+          .join("")}</tr>`
+    )
+    .join("");
+  return `<div class="guide-table guide-micro"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// Option card: chips, what it is, how fees work, micro-table, bottom line.
+function renderCard(card, index) {
+  const chips = (card.chips || [])
+    .map((chip) => `<li><strong>${escapeHtml(chip.label)}:</strong> ${escapeHtml(chip.text)}</li>`)
+    .join("");
+  const parts = [`<h3${card.id ? ` id="${escapeHtml(card.id)}"` : ""}>${index + 1}. ${escapeHtml(card.name)}</h3>`];
+  if (chips) parts.push(`<ul class="guide-chips">${chips}</ul>`);
+  (card.blocks || []).forEach((block) => {
+    if (block.heading) parts.push(`<h4>${escapeHtml(block.heading)}</h4>`);
+    (block.paragraphs || []).forEach((text) => parts.push(`<p>${escapeHtml(text)}</p>`));
+    if (block.list) parts.push(renderList(block.list));
+  });
+  if (card.micro) parts.push(renderMicroTable(card.micro));
+  if (card.bottomLine) parts.push(`<p><strong>Bottom line:</strong> ${escapeHtml(card.bottomLine)}</p>`);
+  parts.push(renderSectionSources(card));
+  return `<section class="guide-card">${parts.join("\n")}</section>`;
+}
+
 function renderSection(section) {
-  const parts = [`<h2>${escapeHtml(section.heading)}</h2>`];
+  // Sections may carry a stable id so other pages can link to them.
+  const id = section.id ? ` id="${escapeHtml(section.id)}"` : "";
+  const parts = [`<h2${id}>${escapeHtml(section.heading)}</h2>`];
   // Lead paragraphs answer the heading first, before any list or table.
   (section.lead || []).forEach((text) => parts.push(`<p>${escapeHtml(text)}</p>`));
   const paragraphs = section.paragraphs || [];
@@ -114,6 +150,15 @@ function renderSection(section) {
   }
   if (section.list) parts.push(renderList(section.list));
   if (section.table) parts.push(renderTable(section.table));
+  if (section.micro) parts.push(renderMicroTable(section.micro));
+  if (section.picks) {
+    parts.push(
+      `<ul class="guide-picks">${section.picks
+        .map((pick) => `<li><strong>${escapeHtml(pick.name)}:</strong> ${escapeHtml(pick.text)}</li>`)
+        .join("")}</ul>`
+    );
+  }
+  if (section.cards) parts.push(section.cards.map(renderCard).join("\n"));
   if (!section.ordered) paragraphs.forEach((text) => parts.push(`<p>${escapeHtml(text)}</p>`));
   parts.push(renderSectionSources(section));
   return `<section class="guide-section">${parts.join("\n")}</section>`;
@@ -191,7 +236,30 @@ const PAGE_STYLES = `
       .guide-sources { font-size: 14px; }
       .guides-nav { max-width: 820px; margin: 0 auto; padding: 16px 20px 40px; border-top: 1px solid #e5e7eb; font: 14px/1.6 Inter, -apple-system, sans-serif; }
       .guides-nav ul { padding-left: 18px; }
-      .guides-nav a { color: #0044ff; }`;
+      .guides-nav a { color: #0044ff; }
+      .guide-actions { display: flex; gap: 12px; align-items: center; font-size: 13px; margin: 0 0 16px; }
+      .guide-actions button { font: inherit; padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; }
+      .guide-disclosure { font-size: 14px; color: #374151; border-left: 3px solid #d1d5db; padding-left: 12px; }
+      .guide-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 16px 8px; margin: 20px 0; }
+      .guide-card h3 { font-size: 1.15rem; margin: 14px 0 8px; }
+      .guide-card h4 { font-size: 1rem; margin: 14px 0 4px; }
+      .guide-chips { list-style: none; padding: 0; font-size: 14px; }
+      .guide-chips li { margin: 0 0 6px; }
+      .guide-micro th[scope="row"] { background: #fafafa; font-weight: normal; width: 40%; }`;
+
+// "Copy page" copies the Markdown version (/guides/<slug>.md). The page itself
+// is complete without JavaScript; the button only adds a clipboard shortcut.
+const COPY_PAGE_SCRIPT = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy-md]");if(!b)return;var u=b.getAttribute("data-copy-md");fetch(u).then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent="Copied"},function(){window.location.href=u})});</script>`;
+
+function markdownPath(slug) {
+  return `/guides/${slug}.md`;
+}
+
+function renderPageActions(slug) {
+  const md = escapeHtml(markdownPath(slug));
+  return `<p class="guide-actions"><button type="button" data-copy-md="${md}">Copy page</button> <a href="${md}" type="text/markdown">View as Markdown</a></p>
+        ${COPY_PAGE_SCRIPT}`;
+}
 
 function renderGuidesNav(currentSlug = null) {
   const links = GUIDES.map((guide) =>
@@ -208,7 +276,7 @@ function renderGuidesNav(currentSlug = null) {
     </footer>`;
 }
 
-function renderDocument({ title, description, canonical, schemas, body, currentSlug, ogType = "article", baseUrl }) {
+function renderDocument({ title, description, canonical, schemas, body, currentSlug, ogType = "article", baseUrl, extraHead = "" }) {
   return renderPageDocument({
     title,
     description,
@@ -217,6 +285,7 @@ function renderDocument({ title, description, canonical, schemas, body, currentS
     ogType,
     baseUrl,
     nodes: schemas,
+    extraHead,
     styles: PAGE_STYLES,
     body: `    <main class="guide-main">
 ${body}
@@ -260,7 +329,9 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
   const body = `      <p class="guide-crumbs"><a href="/">Home</a> › <a href="/guides">Guides</a></p>
       <article>
         <h1>${escapeHtml(guide.question)}</h1>
+        ${renderPageActions(guide.slug)}
         ${guide.answer.map((text, index) => `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>`).join("\n        ")}
+        ${guide.disclosure ? `<p class="guide-disclosure">${escapeHtml(guide.disclosure)}</p>` : ""}
         <p class="guide-meta">Updated ${escapeHtml(guide.modified || MODIFIED)}.</p>
         ${guide.sections.map(renderSection).join("\n        ")}
         ${auctionData?.stats ? renderSnapshotSection(auctionData, dataKind) : ""}
@@ -303,6 +374,7 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
     currentSlug: guide.slug,
     ogType: "article",
     baseUrl,
+    extraHead: `<link rel="alternate" type="text/markdown" href="${escapeHtml(markdownPath(guide.slug))}" />`,
   });
 }
 
@@ -359,16 +431,20 @@ function renderGuidesIndexPage(metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL) {
   });
 }
 
-// Returns { type: "index" } or { type: "guide", slug } for guide routes, else null.
+// Returns { type: "index" }, { type: "guide", slug } or { type: "markdown", slug }
+// for guide routes, else null.
 function resolveGuideRoute(pathname) {
   const clean = String(pathname || "").replace(/\/+$/, "");
   if (clean === "/guides") return { type: "index" };
+  const md = clean.match(/^\/guides\/([a-z0-9-]+)\.md$/);
+  if (md && getGuide(md[1])) return { type: "markdown", slug: md[1] };
   const match = clean.match(/^\/guides\/([a-z0-9-]+)$/);
   if (match && getGuide(match[1])) return { type: "guide", slug: match[1] };
   return null;
 }
 
 module.exports = {
+  renderGuideMarkdown,
   renderSnapshotSection,
   renderGuidePage,
   renderGuidesIndexPage,

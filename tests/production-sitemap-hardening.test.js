@@ -89,12 +89,14 @@ test("domain sitemap lastmod prefers statusVerifiedAt", () => {
     const record = seedFreshRecord("lastmod.com");
     record.publishedAt = "2020-01-01T00:00:00.000Z";
     record.updatedAt = "2021-01-01T00:00:00.000Z";
-    record.statusVerifiedAt = "2026-06-12T12:00:00.000Z";
+    // Recent relative to the real clock, so the record stays inside the sitemap freshness window.
+    const verifiedAt = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    record.statusVerifiedAt = verifiedAt;
     upsertProductRecord(record);
     promoteCandidate("lastmod-com");
-    assert.equal(resolveDomainLastmod(record), "2026-06-12T12:00:00.000Z");
+    assert.equal(resolveDomainLastmod(record), verifiedAt);
     const xml = buildIndexedDomainSitemap({ isProduction: true });
-    assert.match(xml, /<lastmod>2026-06-12T12:00:00.000Z<\/lastmod>/);
+    assert.ok(xml.includes(`<lastmod>${verifiedAt}</lastmod>`));
     assert.doesNotMatch(xml, /<lastmod>2020-01-01/);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

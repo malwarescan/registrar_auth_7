@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { GUIDES, listGuideSlugs } = require("../server/guides/guide-content");
+const { GUIDES, HUBS, listGuideSlugs } = require("../server/guides/guide-content");
 const { buildAuctionStore } = require("../server/candidate-store/auction-snapshot");
 const {
   renderGuidePage,
@@ -25,7 +25,7 @@ function jsonLdBlocks(html) {
 
 test("eight guides with unique slugs and complete decision sections", () => {
   assert.equal(GUIDES.length, 8);
-  assert.equal(new Set(listGuideSlugs()).size, 8);
+  assert.equal(new Set(listGuideSlugs()).size, GUIDES.length + HUBS.length); // slugs unique across guides and hubs
   for (const guide of GUIDES) {
     assert.ok(guide.question.endsWith("?"), guide.slug);
     assert.ok(guide.answer.length >= 1 && guide.answer.length <= 3, guide.slug);
@@ -209,4 +209,119 @@ test("backorder guide: harness layout, sourced platform facts and monitored answ
   assert.match(text, /only charged|pay nothing|costs nothing/);
   assert.match(text, /What happens if several people backorder the same domain\?/);
   assert.match(text, /GoDaddy stopped selling new domain backorders/);
+});
+
+test("hub page: answer-first structure, stable anchors, sourced facts and schema", () => {
+  assert.equal(HUBS.length, 1);
+  for (const hub of HUBS) {
+    const html = renderGuidePage(hub.slug, BASE);
+    assert.equal((html.match(/<h1>/g) || []).length, 1, hub.slug);
+    assert.match(html, new RegExp(`<link rel="canonical" href="${BASE}/guides/${hub.slug}" />`));
+    assert.ok(hub.title.length < 60, "title under 60 characters before the brand");
+    assert.ok(hub.description.length >= 140 && hub.description.length <= 160, "meta description length");
+    const words = hub.answer[0].split(/\s+/).length;
+    assert.ok(words >= 40 && words <= 60, `direct answer is ${words} words`);
+    assert.ok(hub.keyFacts.length >= 3 && hub.keyFacts.length <= 6);
+    assert.ok(hub.faqs.length >= 6 && hub.faqs.length <= 10);
+    // Every fact block names at least one known source.
+    const { SOURCES } = require("../server/guides/guide-content");
+    for (const block of [...hub.keyFacts, ...hub.sections]) {
+      assert.ok(block.sources.length >= 1 && block.sources.every((key) => SOURCES[key]), block.id || block.text);
+    }
+    // Every H2 has a stable id, and every contents link points at one.
+    const h2s = [...html.matchAll(/<h2([^>]*)>/g)].map((match) => match[1]);
+    assert.ok(h2s.every((attrs) => /id="[a-z0-9-]+"/.test(attrs)));
+    const ids = new Set([...html.matchAll(/<h2 id="([^"]+)"/g)].map((match) => match[1]));
+    for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(anchor), anchor);
+    assert.ok(html.includes("<table>") && html.includes("<ol>"));
+    assert.match(html, /Last updated <time datetime="\d{4}-\d{2}-\d{2}">/);
+    assert.match(html, /URL Snatcher is run by NameSilo/);
+    for (const slug of hub.related) assert.ok(html.includes(`href="/guides/${slug}"`), slug);
+
+    const nodes = jsonLdBlocks(html);
+    const article = nodes.find((block) => block["@type"] === "Article");
+    assert.equal(article.datePublished, hub.published);
+    assert.equal(article.dateModified, hub.modified);
+    assert.ok(article.author);
+    const faq = nodes.find((block) => block["@type"] === "FAQPage");
+    assert.deepEqual(faq.mainEntity.map((item) => item.name), hub.faqs.map((item) => item.q));
+    assert.ok(nodes.some((block) => block["@type"] === "BreadcrumbList"));
+  }
+});
+
+test("hubs are on the guides index but not in the guide footer navigation", () => {
+  const index = renderGuidesIndexPage(BASE);
+  const guidePage = renderGuidePage("what-is-a-domain-backorder", BASE);
+  for (const hub of HUBS) {
+    assert.ok(index.includes(`href="/guides/${hub.slug}"`), hub.slug);
+    assert.ok(!guidePage.includes(`/guides/${hub.slug}`), `${hub.slug} not linked from guide pages yet`);
+  }
+});
+
+test("every guide has a Markdown version and a Copy page action", () => {
+  const { renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+  for (const slug of listGuideSlugs()) {
+    assert.deepEqual(resolveGuideRoute(`/guides/${slug}.md`), { type: "markdown", slug });
+    const html = renderGuidePage(slug, BASE);
+    assert.ok(html.includes(`data-copy-md="/guides/${slug}.md"`), `${slug} copy button`);
+    assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="/guides/${slug}.md" />`), `${slug} alternate link`);
+    const md = renderGuideMarkdown(slug, BASE);
+    const guide = GUIDES.find((item) => item.slug === slug) || { question: md.split("\n")[0].slice(2) };
+    assert.ok(md.startsWith(`# ${guide.question}\n`), slug);
+    assert.ok(md.includes(`${BASE}/guides/${slug}`), `${slug} canonical URL in Markdown`);
+    // Every HTML table row also appears in the Markdown version (live auction
+    // statistics are HTML-only, so pages with a data section are skipped).
+    if (!guide.dataSection) {
+      const htmlRows = (html.match(/<tr>/g) || []).length;
+      const mdRows = (md.match(/^\| (?!---)/gm) || []).length;
+      assert.equal(mdRows, htmlRows, `${slug}: Markdown and HTML table rows`);
+    }
+  }
+  assert.equal(resolveGuideRoute("/guides/not-a-guide.md"), null);
+});
+
+test("hub: harness opening, short version, sourced custody check and frozen questions", () => {
+  const { REGISTRARS, ROWS, NOT_VERIFIED, CUSTODY_SOURCES } = require("../server/guides/registrar-custody");
+  const { SOURCES } = require("../server/guides/guide-content");
+  const { renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+  const hub = HUBS[0];
+  const html = renderGuidePage(hub.slug, BASE);
+  assert.equal(hub.answer.length, 3);
+  assert.match(hub.answer[2], /^This guide compares .*what each option does better, where it falls short, and who it's actually for\.$/);
+  assert.match(html, /class="guide-disclosure">Disclosure: URL Snatcher is run by NameSilo/);
+  // "The short version" comes straight after the opening, before key facts.
+  assert.equal(hub.sections[0].id, "short-version");
+  assert.ok(html.indexOf('id="short-version"') < html.indexOf('aria-label="Key facts"'));
+  // Custody table: every registrar has a value for every row; values are
+  // sourced and dated, or "Not verified" (never a bare ✗ for unknowns).
+  for (const registrar of REGISTRARS) {
+    for (const row of ROWS) {
+      const cell = registrar.cells[row.key];
+      assert.ok(cell, `${registrar.key}.${row.key}`);
+      if (cell.value === NOT_VERIFIED) continue;
+      assert.ok(CUSTODY_SOURCES[cell.source] && SOURCES[cell.source], `${registrar.key}.${row.key} source`);
+      assert.match(cell.checked, /^2026-\d{2}-\d{2}$/);
+    }
+    assert.ok(registrar.whoFor && registrar.whoNot, registrar.key);
+    assert.ok(html.includes(`id="custody-${registrar.key}"`), registrar.key);
+  }
+  assert.ok(html.includes('id="custody-check"') && html.includes('class="guide-table guide-micro"'));
+  assert.equal((html.match(/<strong>Who it&#39;s for:<\/strong>/g) || []).length, REGISTRARS.length);
+  assert.equal((html.match(/<strong>Who it isn&#39;t for:<\/strong>/g) || []).length, REGISTRARS.length);
+  for (const banned of [/76,740/, /Accredited 2009/i, /6M\+/, /465\+/, /utilitarian/i, /\bthe best\b/i, /#1\b/, /recommended/i, /\$11\.05|\$8\.75|\$8\.50|\$8\.25|\$7\.75/]) {
+    assert.doesNotMatch(html, banned);
+  }
+  // Frozen prelaunch questions (analysis/hub1-urlsnatcher-2026-11-12/page-config.json).
+  const text = html.replace(/<[^>]+>/g, " ");
+  assert.match(text, /30 days/);
+  assert.match(text, /5 days/);
+  assert.match(text, /pendingDelete/);
+  assert.match(text, /released for registration|available for registration/);
+  assert.match(text, /depends on the registrar|set by each registrar/i);
+  assert.match(text, /Can I transfer a domain that is in the redemption period\?\s+No\./);
+  assert.match(text, /expired-domain auction/);
+  // The Markdown copy carries the same tables.
+  const md = renderGuideMarkdown(hub.slug, BASE);
+  assert.match(md, /\| Capability \| Cloudflare \| Dynadot \| GoDaddy \| NameSilo \| Porkbun \|/);
+  assert.match(md, /^## The short version/m);
 });

@@ -74,16 +74,32 @@ function renderGuideMarkdown(slug, baseUrl) {
   const guide = getGuide(slug);
   if (!guide) return null;
   const url = `${baseUrl}/guides/${guide.slug}`;
-  const out = [`# ${guide.question}`, `_${SITE_NAME} · Updated ${guide.modified || MODIFIED} · ${url}_`];
+  const byline = guide.byline ? `By ${guide.byline} · Last updated` : `${SITE_NAME} · Updated`;
+  const out = [`# ${guide.question}`, `_${byline} ${guide.modified || MODIFIED} · ${url}_`];
   guide.answer.forEach((text) => out.push(text));
   if (guide.disclosure) out.push(`> ${guide.disclosure}`);
-  guide.sections.forEach((section) => out.push(mdSection(section)));
+  // Hubs: "The short version" first, then key facts, then the other sections.
+  const [first, ...rest] = guide.sections;
+  const lead = first && first.id === "short-version" ? [first] : [];
+  lead.forEach((section) => out.push(mdSection(section)));
+  if (guide.keyFacts?.length) {
+    const facts = guide.keyFacts.map((fact) => {
+      const links = fact.sources.map((key) => SOURCES[key]).filter(Boolean).map((source) => `[${source.label}](${source.url})`);
+      return `${fact.text} (${links.join("; ")})`;
+    });
+    out.push(`**Key facts**\n\n${mdList(facts)}`);
+  }
+  (lead.length ? rest : guide.sections).forEach((section) => out.push(mdSection(section)));
   if (guide.checklist) out.push(`## Decision checklist\n\n${mdList(guide.checklist)}`);
   if (guide.whenNot) out.push(`## When not to do it\n\n${mdList(guide.whenNot)}`);
   if (guide.mistakes) out.push(`## Common mistakes\n\n${mdList(guide.mistakes)}`);
   if (guide.nextStep) out.push(`## Next step\n\n${guide.nextStep}`);
   if (guide.faqs?.length) {
     out.push(`## Frequently asked questions\n\n${guide.faqs.map((faq) => `### ${faq.q}\n\n${faq.a}`).join("\n\n")}`);
+  }
+  if (guide.related?.length) {
+    const related = guide.related.map(getGuide).filter(Boolean).map((item) => `- [${item.question}](${baseUrl}/guides/${item.slug})`);
+    if (guide.hub) out.push(`## Related guides\n\n${related.join("\n")}`);
   }
   const sources = guide.sources
     .map((key) => SOURCES[key])

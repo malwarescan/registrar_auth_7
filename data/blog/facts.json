@@ -337,14 +337,15 @@
    ],
    "unit": "days",
    "source": "dynadotBackorderAuction",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03",
+   "note": "Public backorder auction when a caught domain had several backorder requests; lasts 7-10 days. The first backorder holder gets a starting bid at the backorder price."
   },
   {
    "id": "dynadot.backorderPrice",
    "value": "Not verified",
-   "source": "dynadotBackorderAuction",
-   "checked": "2026-11-30",
-   "note": "Charged only if Dynadot catches the name; the per-domain price list could not be loaded."
+   "source": "dynadotBackorderList",
+   "checked": "2026-12-03",
+   "note": "Charged only if Dynadot catches the name. Dynadot help pages state no backorder price; the backorder list page returned HTTP 403 on 2026-12-03."
   },
   {
    "id": "namecheap.graceDays",
@@ -506,8 +507,8 @@
    "value": 20,
    "unit": "percent",
    "source": "catchclubResolved",
-   "checked": "2026-11-30",
-   "note": "20% commission plus registration cost if caught for a single backorder holder; you prefund enough to cover the backorder fee and the registration cost; pay only if caught, and the prefunded balance stays yours otherwise."
+   "checked": "2026-12-03",
+   "note": "20% commission plus registration cost if caught for a single backorder holder; the highest bidder in an auction pays the winning bid plus registration and the 20% commission. You prefund enough to cover the backorder fee and the registration cost; pay only if caught, and the prefunded balance stays yours otherwise."
   },
   {
    "id": "catchclub.auctionDays",
@@ -517,15 +518,15 @@
    ],
    "unit": "days",
    "source": "catchclubResolved",
-   "checked": "2026-11-30",
-   "note": "Private auction among catch.club backorder holders, typically three to seven days."
+   "checked": "2026-12-03",
+   "note": "Private auction among catch.club backorder holders only, not open to the public, typically three to seven days."
   },
   {
    "id": "dropcatch.price",
    "value": "Not verified",
    "source": "dropcatchBackorders",
-   "checked": "2026-11-30",
-   "note": "Price depends on the TLD and includes the first-year registration; charged only if DropCatch secures the domain. No current figure verified."
+   "checked": "2026-12-03",
+   "note": "Price depends on the TLD and includes the first-year registration; charged only if DropCatch secures the domain. The per-TLD price list did not load in the page text on 2026-12-03, so no current figure is verified."
   },
   {
    "id": "dropcatch.auctionDays",
@@ -535,8 +536,8 @@
    ],
    "unit": "days",
    "source": "dropcatchAuctions",
-   "checked": "2026-11-30",
-   "note": "Public auction when more than one backorder."
+   "checked": "2026-12-03",
+   "note": "Public auction when more than one backorder; open 3 to 5 days, ending at 1:00 PM Mountain Time, never on a weekend. The backorders page summary says a public 3-day auction."
   },
   {
    "id": "icann.pendingRestoreDays",
@@ -587,6 +588,342 @@
    "source": "dynadotPlaceBackorder",
    "checked": "2026-11-30",
    "note": "Dynadot charges for a backorder only if it catches the domain."
+  },
+  {
+   "id": "drop.oneCatcher",
+   "value": "first registration request wins",
+   "source": "catchclubResolved",
+   "checked": "2026-12-03",
+   "note": "Whichever catching service submits the winning registration request first captures the domain; if a competitor catches it, the other services have nothing to award."
+  },
+  {
+   "id": "parkio.extensionList",
+   "value": ".io, .co, .us, .to, .gg, .ly, .vc, .me, .sh, .bz, .ag, .sc, .ac, .lc, .je, .mn, .pro, .info, .red",
+   "source": "parkioHome",
+   "checked": "2026-12-03",
+   "note": "Available domain extensions listed on the Park.io home page; .com and .ai are not in the list."
+  },
+  {
+   "id": "parkio.auctionTrigger",
+   "value": "same price",
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "If more than one person backorders the same domain for the same price, Park.io creates an auction; the first person who backordered has the first bid and gets the domain if no one else bids."
+  },
+  {
+   "id": "parkio.auctionDays",
+   "value": "Not verified",
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "The FAQ states no auction length; auctions end at 12:40pm ET."
+  },
+  {
+   "id": "parkio.extendMinutes",
+   "value": 60,
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "A bid with less than one hour left moves the close to one hour after the last bid (5 minutes for partner hot auctions)."
+  },
+  {
+   "id": "parkio.creditRefundFeePct",
+   "value": 10,
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "Refunds on account credit are subject to a 10% transaction fee and possibly a holding period. Orders can be deleted before the drop date; bids cannot be canceled."
+  },
+  {
+   "id": "parkio.maxPriceNote",
+   "value": "premium",
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "For registry premium domains you set a maximum price and Park.io pre-authorizes the card for it; the charge completes only if it gets the domain."
+  },
+  {
+   "id": "catchclub.extensions",
+   "value": ".com, .org, .net, .tv",
+   "source": "catchclubHowItWorks",
+   "checked": "2026-12-03",
+   "note": "Supported TLDs include .com, .org, .net, .tv and more; full list not stated."
+  },
+  {
+   "id": "catchclub.platforms",
+   "value": 10,
+   "source": "catchclubHowItWorks",
+   "checked": "2026-12-03",
+   "note": "Works with over 10 major and many minor drop-catch platforms; the platforms are not named."
+  },
+  {
+   "id": "catchclub.trusteeDays",
+   "value": 60,
+   "source": "catchclubHowItWorks",
+   "checked": "2026-12-03",
+   "note": "catch.club manages a caught domain for the first 60 days (trustee service), then delivers it; restrictions are removed 66 days after delivery."
+  },
+  {
+   "id": "catchclub.whoisDays",
+   "value": 66,
+   "source": "catchclubHowItWorks",
+   "checked": "2026-12-03",
+   "note": "Whois is updated 66 days after delivery."
+  },
+  {
+   "id": "catchclub.commissionBase",
+   "value": "Not verified",
+   "source": "catchclubResolved",
+   "checked": "2026-12-03",
+   "note": "The page states a 20% commission but not what amount the 20% is taken from."
+  },
+  {
+   "id": "catchclub.payHours",
+   "value": [
+    24,
+    72
+   ],
+   "source": "catchclubResolved",
+   "checked": "2026-12-03",
+   "note": "Payment deadlines typically range from 24 to 72 hours after the auction closes; losing bidders pay nothing and their backorder fees are refunded or credited."
+  },
+  {
+   "id": "catchclub.prefund",
+   "value": "Not verified",
+   "source": "catchclubResolved",
+   "checked": "2026-12-03",
+   "note": "The prefund must cover the backorder fee and registration cost; no amount is stated, and whether a prefunded balance can be withdrawn is not stated."
+  },
+  {
+   "id": "dynadot.backorderExtensions",
+   "value": ".com, .net, .org, .co",
+   "source": "dynadotBackorderService",
+   "checked": "2026-12-03",
+   "note": "Backorders offered for .COM, .NET, .ORG, .CO and more; full list on the backorder page (not loaded)."
+  },
+  {
+   "id": "dynadot.backorderPayHours",
+   "value": 48,
+   "source": "dynadotBackorderService",
+   "checked": "2026-12-03",
+   "note": "For most TLDs payment must be received within 48 hours after a single-backorder order is created or the order is cancelled; not paying gets you banned from Dynadot auctions."
+  },
+  {
+   "id": "dynadot.auctionPayHours",
+   "value": 47,
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-12-03",
+   "note": "The highest bidder has 47 hours to pay; if not, the second-highest bidder gets 24 hours."
+  },
+  {
+   "id": "dynadot.auctionSecondHours",
+   "value": 24,
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-12-03",
+   "note": "Hours the second-highest bidder gets to pay if the highest bidder does not."
+  },
+  {
+   "id": "dynadot.extendMinutes",
+   "value": 5,
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-12-03",
+   "note": "A bid in the last 5 minutes extends the end by 5 minutes, with no limit on extensions; proxy bidding."
+  },
+  {
+   "id": "dynadot.depositThreshold",
+   "value": 2000,
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-12-03",
+   "note": "Bids over $2,000 need a deposit of 10% of the bid, locked until outbid or paid and forfeited if the highest bidder does not pay."
+  },
+  {
+   "id": "dynadot.depositPct",
+   "value": 10,
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-12-03",
+   "note": "Deposit as a percentage of a bid over $2,000."
+  },
+  {
+   "id": "dynadot.backorderEligibility",
+   "value": 5,
+   "source": "dynadotPlaceBackorder",
+   "checked": "2026-12-03",
+   "note": "To place a backorder: $5 in account balance or a completed order of $5 or more in the last 365 days, marketplace default payment settings set, and not banned from auctions."
+  },
+  {
+   "id": "dynadot.eligibilityDays",
+   "value": 365,
+   "source": "dynadotPlaceBackorder",
+   "checked": "2026-12-03",
+   "note": "Look-back window for the $5 order requirement."
+  },
+  {
+   "id": "dynadot.backorderRefund",
+   "value": "Not verified",
+   "source": "dynadotBackorderService",
+   "checked": "2026-12-03",
+   "note": "No refund terms for backorders are stated on the help pages read."
+  },
+  {
+   "id": "dropcatch.placeFree",
+   "value": true,
+   "source": "dropcatchBackorders",
+   "checked": "2026-12-03",
+   "note": "Backordering costs nothing; you are charged only if DropCatch secures the domain. A sole backorder holder pays the backorder price."
+  },
+  {
+   "id": "dropcatch.extensions",
+   "value": ".com, .net, .org, .tv, .cc",
+   "source": "dropcatchBackorders",
+   "checked": "2026-12-03",
+   "note": "Cutoff times are given for .COM, .NET, .TV, .CC, .ORG and Identity Digital TLDs; the full priced TLD list did not load."
+  },
+  {
+   "id": "dropcatch.cutoffUtc",
+   "value": "11:30 UTC",
+   "source": "dropcatchBackorders",
+   "checked": "2026-12-03",
+   "note": "Cutoff to place, change or cancel a .COM or .NET backorder on drop day, since October 1, 2026; after the cutoff backorders are binding."
+  },
+  {
+   "id": "dropcatch.extendMinutes",
+   "value": 5,
+   "source": "dropcatchAuctions",
+   "checked": "2026-12-03",
+   "note": "A new high bid in the last 5 minutes moves the end to 5 minutes after that bid."
+  },
+  {
+   "id": "dropcatch.verifyHours",
+   "value": 72,
+   "source": "dropcatchAuctions",
+   "checked": "2026-12-03",
+   "note": "Auctions are open to any verified DropCatch user; verification is manual and may take up to 72 hours."
+  },
+  {
+   "id": "dropcatch.payDays",
+   "value": 4,
+   "source": "dropcatchAuctions",
+   "checked": "2026-12-03",
+   "note": "The highest bidder has four days to pay; otherwise the account is suspended and the domain is re-auctioned."
+  },
+  {
+   "id": "dropcatch.proxyRule",
+   "value": "second-highest bid plus one increment",
+   "source": "dropcatchAuctions",
+   "checked": "2026-12-03",
+   "note": "All bids are proxy bids; the highest bidder pays the second-highest bid plus a predefined increment."
+  },
+  {
+   "id": "dropcatch.increments",
+   "value": [
+    [
+     0,
+     99,
+     5
+    ],
+    [
+     100,
+     199,
+     10
+    ],
+    [
+     200,
+     499,
+     20
+    ],
+    [
+     500,
+     999,
+     50
+    ],
+    [
+     1000,
+     4999,
+     100
+    ],
+    [
+     5000,
+     9999,
+     250
+    ],
+    [
+     10000,
+     24999,
+     500
+    ],
+    [
+     25000,
+     49999,
+     1000
+    ],
+    [
+     50000,
+     null,
+     2500
+    ]
+   ],
+   "source": "dropcatchAuctions",
+   "checked": "2026-12-03",
+   "note": "Bid increments by current max bid: [from, to, increment] in USD; the top tier has no upper bound."
+  },
+  {
+   "id": "dropcatch.refund",
+   "value": "Not verified",
+   "source": "dropcatchBackorders",
+   "checked": "2026-12-03",
+   "note": "No refund terms stated; after a chargeback DropCatch reclaims the domains and suspends the account."
+  },
+  {
+   "id": "snapnames.terms",
+   "value": "Not verified",
+   "source": "snapnamesFaq",
+   "checked": "2026-12-03",
+   "note": "Price, charge timing, extensions, auction rules and refunds not verified: the site returned HTTP 403."
+  },
+  {
+   "id": "namejet.terms",
+   "value": "Not verified",
+   "source": "namejetHome",
+   "checked": "2026-12-03",
+   "note": "Price, charge timing, extensions, auction rules and refunds not verified: the site returned HTTP 403."
+  },
+  {
+   "id": "godaddy.terms",
+   "value": "Not verified",
+   "source": "godaddyBackorder",
+   "checked": "2026-12-03",
+   "note": "Price, charge timing, extensions, auction rules and refunds not verified: the site returned HTTP 403."
+  },
+  {
+   "id": "dropcatch.discountClub",
+   "value": "name-your-price",
+   "source": "dropcatchBackorders",
+   "checked": "2026-12-03",
+   "note": "Discount Club backorders on .com and .net at a price you name, first-year registration included; awarded only when no Regular or Bulk Partner backorder exists, no auctions; DropCatch says highly contested names have a low chance of being caught through it. Priority: Regular, then Bulk Partner, then Discount Club."
+  },
+  {
+   "id": "dropcatch.soleOwnership",
+   "value": "immediate",
+   "source": "dropcatchBackorders",
+   "checked": "2026-12-03",
+   "note": "A sole backorder holder is charged a one-time fee on a catch and assumes immediate ownership. All domains purchased through DropCatch are managed at NameBright; fulfilled backorders are paid just after 2:00 AM (MST) and delivered to the NameBright account as soon as payment is taken."
+  },
+  {
+   "id": "dynadot.delivery",
+   "value": "placed in your account once the order is paid",
+   "source": "dynadotBackorderService",
+   "checked": "2026-12-03",
+   "note": "Single backorder: the domain is placed in your account once your order is complete; auctions: placed in the highest bidder's account once the order is complete."
+  },
+  {
+   "id": "parkio.ownership",
+   "value": "full, sole owner",
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "After a successful backorder or auction the card is charged and you are the full, sole owner; transfer auth code after 2 weeks for new users."
+  },
+  {
+   "id": "dropcatch.photoId",
+   "value": true,
+   "source": "dropcatchAuctions",
+   "checked": "2026-12-03",
+   "note": "A photo ID is required in account creation; backorders can be placed while verification (up to 72 hours) is pending, but auctions need a verified account."
   }
  ]
 }

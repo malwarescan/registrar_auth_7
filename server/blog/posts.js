@@ -9,6 +9,7 @@ const BLOG_POSTS = [
   require("./posts/domain-expired-what-to-do-today"),
   require("./posts/should-you-backorder-check-rdap-status"),
   require("./posts/stop-domain-expiring-by-accident"),
+  require("./posts/which-backorder-service-to-use"),
 ].sort((a, b) => b.datePublished.localeCompare(a.datePublished) || a.title.localeCompare(b.title));
 
 function isProduction() {

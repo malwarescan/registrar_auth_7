@@ -52,8 +52,8 @@ function sentences(text) {
 }
 
 test("Layer 0: every post declares an archetype and a full evidence pack", () => {
-  assert.equal(BLOG_POSTS.length, 3);
-  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 3);
+  assert.equal(BLOG_POSTS.length, 4);
+  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 4);
   for (const post of BLOG_POSTS) {
     assert.ok(post.archetype && post.primaryChannel, post.slug);
     assert.ok(post.evidence.trigger.length > 40, post.slug);
@@ -84,13 +84,18 @@ test("data: every fact cites a dated source and every post cites only known sour
 
 test("decision structure: lead rule, situation table, inputs, walkthrough, cost by day, what would change it, FAQ", () => {
   const ORDER = ["answer-by-situation", "what-you-need-to-decide", "walkthrough", "cost-by-day", "what-would-change-this-answer", "faq"];
+  // The cost section is per day for expiry posts and per number of services for the backorder-service post.
+  const COST_IDS = ["cost-by-day", "cost-at-several-services"];
   for (const post of posts()) {
     // Lead: 2-3 sentences, stating the rule with its numbers.
     assert.equal(post.lead.length, 1, post.slug);
     const leadSentences = sentences(post.lead[0]).length;
     assert.ok(leadSentences >= 2 && leadSentences <= 3, `${post.slug}: lead has ${leadSentences} sentences`);
     assert.match(post.lead[0], /\d/, post.slug);
-    assert.deepEqual(post.blocks.filter((block) => block.type === "h2").map((block) => block.id), ORDER, post.slug);
+    const h2s = post.blocks.filter((block) => block.type === "h2").map((block) => block.id);
+    const costId = h2s.find((id) => COST_IDS.includes(id));
+    assert.ok(costId, `${post.slug}: cost section`);
+    assert.deepEqual(h2s, ORDER.map((id) => (id === "cost-by-day" ? costId : id)), post.slug);
 
     const section = (id) => {
       const at = post.blocks.findIndex((block) => block.type === "h2" && block.id === id);
@@ -118,7 +123,7 @@ test("decision structure: lead rule, situation table, inputs, walkthrough, cost 
     const titleCount = post.title.match(/\bthe (\d+) /);
     if (titleCount) assert.equal(walkthrough.items.length, Number(titleCount[1]), `${post.slug}: title count`);
     for (const item of walkthrough.items) assert.match(plainText(item), /\bday|\d/i, `${post.slug}: step without a deadline: ${item.slice(0, 50)}`);
-    const cost = section("cost-by-day");
+    const cost = section(costId);
     assert.ok(cost.some((block) => block.type === "table"), `${post.slug}: cost-by-day table`);
     assert.match(cost.flatMap(blockText).join(" "), /\$\d/, `${post.slug}: cost-by-day shows prices`);
     assert.ok(section("what-would-change-this-answer").some((block) => block.type === "list" && block.items.length >= 3), post.slug);
@@ -190,7 +195,14 @@ test("gate 5: unverified values are never printed as numbers", () => {
   for (const post of posts()) {
     const text = prose(post);
     assert.doesNotMatch(text, /\$59\b/, `${post.slug}: DropCatch $59 is not verified`);
-    assert.doesNotMatch(text, /DropCatch[^.]{0,80}\$\d/, `${post.slug}: DropCatch price`);
+    // A DropCatch dollar figure may only be an auction increment or a computed bid, never its backorder price.
+    assert.doesNotMatch(text, /DropCatch[^.\n]{0,80}(backorder price|price is|charges?|costs?|fee)[^.\n]{0,30}\$\d/i, `${post.slug}: DropCatch price`);
+    // In any table column about the charge on a catch or the price, DropCatch's cell carries no dollar figure (its verified placement fee of zero is exempt).
+    for (const block of post.blocks.filter((item) => item.type === "table")) {
+      const priceColumns = block.columns.map((column, index) => (/charge|price/i.test(column) && !/at placement/i.test(column) ? index : -1)).filter((index) => index >= 0);
+      for (const row of block.rows.filter((cells) => /^DropCatch\b/.test(cells[0])))
+        for (const index of priceColumns) assert.doesNotMatch(row[index], /\$\d/, `${post.slug}: DropCatch price cell in "${block.caption}"`);
+    }
     assert.doesNotMatch(text, /NameSilo[^.]{0,60}restore[^.]{0,40}\$\d/i, `${post.slug}: NameSilo restore fee`);
     assert.doesNotMatch(text, /\.ai[^.]{0,40}restore[^.]{0,30}\$\d/, `${post.slug}: .ai restore price`);
   }

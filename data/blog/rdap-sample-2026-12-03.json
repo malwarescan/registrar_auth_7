@@ -1,0 +1,701 @@
+{
+ "description": "RDAP lookups of a sample of .com names from the committed NameSilo expired-domain auction snapshot (data/namesilo-auctions-snapshot.json, fetched 2026-11-04). Sample rule: every 100th .com row in file order, starting with the first. Each name was queried once at the Verisign .com RDAP server listed in the IANA RDAP bootstrap file.",
+ "method": {
+  "snapshot": "data/namesilo-auctions-snapshot.json",
+  "sampleRule": "every 100th .com row in file order, starting at index 0",
+  "endpoint": "https://rdap.verisign.com/com/v1/domain/{name}",
+  "bootstrap": "https://data.iana.org/rdap/dns.json"
+ },
+ "queriedAt": "2026-12-03T14:38:23Z",
+ "rows": [
+  {
+   "domain": "authenticvegastours.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2013-09-29T04:10:08Z",
+   "expiration": "2026-09-29T04:10:08Z",
+   "lastChanged": "2026-11-10T11:54:06Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "embracenepal.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2018-09-29T16:10:11Z",
+   "expiration": "2026-09-29T16:10:11Z",
+   "lastChanged": "2026-11-10T11:54:55Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "webdesigninabox.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2022-09-29T08:31:25Z",
+   "expiration": "2026-09-29T08:31:25Z",
+   "lastChanged": "2026-11-10T11:56:51Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "sdzyjdsb.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2022-09-29T07:01:43Z",
+   "expiration": "2026-09-29T07:01:43Z",
+   "lastChanged": "2026-11-10T11:59:26Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "roupuyuan.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2024-09-29T08:57:43Z",
+   "expiration": "2026-09-29T08:57:43Z",
+   "lastChanged": "2026-11-10T12:12:39Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "v6v4383.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited"
+   ],
+   "registration": "2025-09-29T05:33:49Z",
+   "expiration": "2027-09-29T05:33:49Z",
+   "lastChanged": "2026-11-05T18:52:42Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "verdiafrvip.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T07:41:43Z",
+   "expiration": "2026-09-29T07:41:43Z",
+   "lastChanged": "2026-11-10T12:53:28Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "melon873.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T09:06:49Z",
+   "expiration": "2026-09-29T09:06:49Z",
+   "lastChanged": "2026-11-10T13:02:36Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "sanfordstriping.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T10:38:23Z",
+   "expiration": "2026-09-29T10:38:23Z",
+   "lastChanged": "2026-11-10T13:17:33Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "getrisesms.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T12:10:11Z",
+   "expiration": "2026-09-29T12:10:11Z",
+   "lastChanged": "2026-11-10T13:22:08Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "meetselectors.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T13:08:13Z",
+   "expiration": "2026-09-29T13:08:13Z",
+   "lastChanged": "2026-11-10T13:32:14Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "countoroid.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T14:57:27Z",
+   "expiration": "2026-09-29T14:57:27Z",
+   "lastChanged": "2026-11-11T11:49:23Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "asotecadom.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T15:42:55Z",
+   "expiration": "2026-09-29T15:42:55Z",
+   "lastChanged": "2026-11-11T11:52:30Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "zeissinductiondesk.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T18:26:10Z",
+   "expiration": "2026-09-29T18:26:10Z",
+   "lastChanged": "2026-11-11T12:04:44Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "clbaudio.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T21:25:45Z",
+   "expiration": "2026-09-29T21:25:45Z",
+   "lastChanged": "2026-11-11T12:23:27Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "quizdumps.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited"
+   ],
+   "registration": "2016-09-30T06:58:15Z",
+   "expiration": "2027-09-30T06:58:15Z",
+   "lastChanged": "2026-11-16T15:12:53Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "studyexplora.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2021-09-30T04:57:26Z",
+   "expiration": "2026-09-30T04:57:26Z",
+   "lastChanged": "2026-11-09T11:56:13Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "problemasjuridicos.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2022-09-30T20:29:46Z",
+   "expiration": "2026-09-30T20:29:46Z",
+   "lastChanged": "2026-11-09T11:57:56Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "ecoallergy.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2024-09-30T08:10:38Z",
+   "expiration": "2026-09-30T08:10:38Z",
+   "lastChanged": "2026-11-09T12:16:08Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "syrianoilgroup.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2024-09-30T21:19:07Z",
+   "expiration": "2026-09-30T21:19:07Z",
+   "lastChanged": "2026-11-09T12:18:37Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "healthysixtv.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2025-09-30T02:12:48Z",
+   "expiration": "2026-09-30T02:12:48Z",
+   "lastChanged": "2026-11-09T13:15:09Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "thejolgroup.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-30T07:30:00Z",
+   "expiration": "2026-09-30T07:30:00Z",
+   "lastChanged": "2026-11-09T13:38:05Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "xvc7u5.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2025-09-30T08:51:29Z",
+   "expiration": "2026-09-30T08:51:29Z",
+   "lastChanged": "2026-11-09T14:01:19Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "gdockshrbur.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-30T09:13:31Z",
+   "expiration": "2026-09-30T09:13:31Z",
+   "lastChanged": "2026-11-09T14:04:08Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "sendpathz.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-30T09:31:37Z",
+   "expiration": "2026-09-30T09:31:37Z",
+   "lastChanged": "2026-11-09T14:08:22Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "absansemd.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-30T12:09:53Z",
+   "expiration": "2026-09-30T12:09:53Z",
+   "lastChanged": "2026-11-09T14:17:48Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "connectwithbenchbymainstreet.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-30T12:57:49Z",
+   "expiration": "2026-09-30T12:57:49Z",
+   "lastChanged": "2026-11-09T14:24:23Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "fone61.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-30T14:59:59Z",
+   "expiration": "2026-09-30T14:59:59Z",
+   "lastChanged": "2026-11-09T14:35:44Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "findthebestcams.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2025-09-30T15:21:03Z",
+   "expiration": "2026-09-30T15:21:03Z",
+   "lastChanged": "2026-11-09T14:37:02Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "nbkprimekaraganda.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-30T18:00:28Z",
+   "expiration": "2026-09-30T18:00:28Z",
+   "lastChanged": "2026-11-09T14:42:10Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "valuefeast.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2025-09-30T21:58:50Z",
+   "expiration": "2026-09-30T21:58:50Z",
+   "lastChanged": "2026-11-09T14:48:14Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "peapodpeople.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2003-10-01T22:00:37Z",
+   "expiration": "2026-10-01T22:00:37Z",
+   "lastChanged": "2026-11-10T11:54:46Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "qdqizhiyi.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited"
+   ],
+   "registration": "2016-10-01T18:34:28Z",
+   "expiration": "2027-10-01T18:34:28Z",
+   "lastChanged": "2026-11-07T23:02:48Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "northgeorgiarvcenter.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2021-10-01T02:49:12Z",
+   "expiration": "2026-10-01T02:49:12Z",
+   "lastChanged": "2026-11-12T11:16:25Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "bookie188.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2023-10-01T12:41:07Z",
+   "expiration": "2026-10-01T12:41:07Z",
+   "lastChanged": "2026-11-12T11:18:34Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "50ansdageetplus.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2024-10-01T18:32:21Z",
+   "expiration": "2026-10-01T18:32:21Z",
+   "lastChanged": "2026-11-12T11:27:26Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "xh98507432.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-01T03:45:34Z",
+   "expiration": "2026-10-01T03:45:34Z",
+   "lastChanged": "2026-11-12T11:43:51Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "devlexgroup.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-01T07:38:12Z",
+   "expiration": "2026-10-01T07:38:12Z",
+   "lastChanged": "2026-11-12T11:54:47Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "yourhighsmart.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-01T09:42:33Z",
+   "expiration": "2026-10-01T09:42:33Z",
+   "lastChanged": "2026-11-12T12:07:00Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "sepatu69.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-01T12:41:42Z",
+   "expiration": "2026-10-01T12:41:42Z",
+   "lastChanged": "2026-11-12T12:21:34Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "mystartsupcfo.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-01T13:50:20Z",
+   "expiration": "2026-10-01T13:50:20Z",
+   "lastChanged": "2026-11-12T12:26:17Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "desuss.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-01T16:46:52Z",
+   "expiration": "2026-10-01T16:46:52Z",
+   "lastChanged": "2026-11-12T12:40:23Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "rifasentreamigosdechalco.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-01T20:53:40Z",
+   "expiration": "2026-10-01T20:53:40Z",
+   "lastChanged": "2026-11-12T12:45:21Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "techmeets.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited"
+   ],
+   "registration": "2008-11-14T05:34:27Z",
+   "expiration": "2027-10-02T03:59:59Z",
+   "lastChanged": "2026-11-08T17:56:19Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "medicosparamascotas.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2016-10-02T00:26:16Z",
+   "expiration": "2026-10-02T00:26:16Z",
+   "lastChanged": "2026-11-13T11:14:33Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "campcookingsupplies.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2023-10-02T17:13:57Z",
+   "expiration": "2026-10-02T17:13:57Z",
+   "lastChanged": "2026-11-13T11:17:44Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "convertmasterscard.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2024-10-02T13:26:49Z",
+   "expiration": "2026-10-02T13:26:49Z",
+   "lastChanged": "2026-11-13T11:21:59Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "itigere.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-02T01:35:06Z",
+   "expiration": "2026-10-02T01:35:06Z",
+   "lastChanged": "2026-11-13T11:37:02Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "gemilang55.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-02T05:35:14Z",
+   "expiration": "2026-10-02T05:35:14Z",
+   "lastChanged": "2026-11-13T11:49:04Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "woodcurrentsystems.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-02T07:51:16Z",
+   "expiration": "2026-10-02T07:51:16Z",
+   "lastChanged": "2026-11-13T11:54:29Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "singahold.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-02T10:30:02Z",
+   "expiration": "2026-10-02T10:30:02Z",
+   "lastChanged": "2026-11-13T12:13:05Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "babyswapwu.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-10-02T11:23:43Z",
+   "expiration": "2026-10-02T11:23:43Z",
+   "lastChanged": "2026-11-13T12:16:15Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "winmatik573.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2025-10-02T12:26:34Z",
+   "expiration": "2026-10-02T12:26:34Z",
+   "lastChanged": "2026-11-13T12:22:49Z",
+   "registrar": "NameSilo, LLC"
+  },
+  {
+   "domain": "biicbienchi.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "httpStatus": 200,
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2025-10-02T13:11:21Z",
+   "expiration": "2026-10-02T13:11:21Z",
+   "lastChanged": "2026-11-13T12:28:50Z",
+   "registrar": "NameSilo, LLC"
+  }
+ ]
+}

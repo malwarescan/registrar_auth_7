@@ -1,0 +1,303 @@
+// /blog gates (BLOG-HARNESS.md Layer 0 and Layer 4, plus the owner's decision-post structure).
+// Gate 6, the skeptical critic pass, is recorded on each post and enforced for approved posts.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary } = require("../server/blog/store");
+const { BLOG_POSTS, listPosts, renderPost } = require("../server/blog/posts");
+const {
+  disclosureFor,
+  plainText,
+  postToMarkdown,
+  postSchemaNodes,
+  renderBlogPostPage,
+  renderBlogIndexPage,
+  resolveBlogRoute,
+} = require("../server/renderers/blog-renderer");
+const { listBlogSitemapEntries, getCoreSitemapPaths } = require("../server/sitemap");
+
+const BASE = "https://urlsnatcher.com";
+const posts = () => BLOG_POSTS.map(renderPost);
+const words = (value) => String(value).split(/\s+/).filter(Boolean);
+
+function blockText(block) {
+  switch (block.type) {
+    case "p":
+    case "h2":
+    case "h3":
+      return [plainText(block.text)];
+    case "list":
+      return block.items.map(plainText);
+    case "table":
+      return [block.caption, ...block.columns, ...block.rows.flat().map(plainText)];
+    case "faq":
+      return block.items.flatMap((item) => [item.question, plainText(item.answer)]);
+    case "code":
+      return [block.caption];
+    default:
+      return [];
+  }
+}
+
+/** Everything a reader reads, except the disclosure (checked separately) and code bodies. */
+const prose = (post) => [post.title, post.description, ...post.lead.map(plainText), ...post.blocks.flatMap(blockText)].join("\n");
+const headings = (post) => post.blocks.filter((block) => block.type === "h2" || block.type === "h3");
+
+function sentences(text) {
+  return plainText(text)
+    .replace(/\b(e\.g|i\.e|vs)\./gi, "X")
+    .replace(/\.(com|net|org|io|co|ai|uk|de|cx|am|me|tv|club|txt|md|json)\b/gi, "X")
+    .replace(/\d\.\d/g, "0")
+    .split(/[.!?](?:\s|$)/)
+    .filter((part) => part.trim().length > 1);
+}
+
+test("Layer 0: every post declares an archetype and a full evidence pack", () => {
+  assert.equal(BLOG_POSTS.length, 3);
+  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 3);
+  for (const post of BLOG_POSTS) {
+    assert.ok(post.archetype && post.primaryChannel, post.slug);
+    assert.ok(post.evidence.trigger.length > 40, post.slug);
+    assert.ok(post.evidence.rejectedAlternatives.length >= 2, post.slug);
+    assert.ok(post.evidence.artifacts.length >= 1, post.slug);
+    for (const number of post.evidence.numbers) {
+      assert.ok(number.source.length > 10, number.label);
+      assert.match(number.date, /^\d{4}-\d{2}-\d{2}$/, number.label);
+    }
+  }
+});
+
+test("data: every fact cites a dated source and every post cites only known sources", () => {
+  for (const [key, source] of Object.entries(SOURCES)) {
+    assert.match(source.checked, /^\d{4}-\d{2}-\d{2}$/, key);
+    assert.ok(source.url && source.label, key);
+  }
+  for (const record of FACTS) {
+    assert.ok(SOURCES[record.source], `${record.id} -> ${record.source}`);
+    assert.match(record.checked, /^\d{4}-\d{2}-\d{2}$/, record.id);
+    assert.ok(record.value !== undefined && record.value !== "", record.id);
+  }
+  for (const post of posts()) {
+    assert.ok(post.sources.length >= 5, post.slug);
+    for (const source of post.sources) assert.ok(source.url, `${post.slug}: ${source.key}`);
+  }
+});
+
+test("decision structure: lead rule, situation table, inputs, walkthrough, cost by day, what would change it, FAQ", () => {
+  const ORDER = ["answer-by-situation", "what-you-need-to-decide", "walkthrough", "cost-by-day", "what-would-change-this-answer", "faq"];
+  for (const post of posts()) {
+    // Lead: 2-3 sentences, stating the rule with its numbers.
+    assert.equal(post.lead.length, 1, post.slug);
+    const leadSentences = sentences(post.lead[0]).length;
+    assert.ok(leadSentences >= 2 && leadSentences <= 3, `${post.slug}: lead has ${leadSentences} sentences`);
+    assert.match(post.lead[0], /\d/, post.slug);
+    assert.deepEqual(post.blocks.filter((block) => block.type === "h2").map((block) => block.id), ORDER, post.slug);
+
+    const section = (id) => {
+      const at = post.blocks.findIndex((block) => block.type === "h2" && block.id === id);
+      const next = post.blocks.findIndex((block, index) => index > at && block.type === "h2");
+      return post.blocks.slice(at + 1, next === -1 ? undefined : next);
+    };
+
+    const situation = section("answer-by-situation").find((block) => block.type === "table");
+    assert.ok(situation, `${post.slug}: situation table`);
+    assert.deepEqual(situation.columns, ["Your situation", "What to do", "Why (sourced)", "Check first"]);
+    assert.ok(situation.rows.length >= 5, post.slug);
+    // Every conditional names the extension, the phase and the number.
+    for (const row of situation.rows) {
+      const cell = plainText(row[0]);
+      assert.match(cell, /(^|\s)\.(com|net|org|io|co|ai|uk|de)\b/, `${post.slug}: extension in "${cell}"`);
+      assert.match(cell, /\d/, `${post.slug}: number in "${cell}"`);
+      assert.match(cell, /expir|grace|redemption|pending|delete|day|auto renew|client hold|status/i, `${post.slug}: phase in "${cell}"`);
+      for (const value of row) assert.ok(plainText(value).trim().length > 3, `${post.slug}: empty cell`);
+    }
+
+    assert.ok(section("what-you-need-to-decide").some((block) => block.type === "list" && block.items.length >= 3), post.slug);
+    const walkthrough = section("walkthrough").find((block) => block.type === "list" && block.ordered);
+    assert.ok(walkthrough && walkthrough.items.length >= 4, `${post.slug}: ordered walkthrough`);
+    // A count in the title ("the 6 settings") must match the walkthrough.
+    const titleCount = post.title.match(/\bthe (\d+) /);
+    if (titleCount) assert.equal(walkthrough.items.length, Number(titleCount[1]), `${post.slug}: title count`);
+    for (const item of walkthrough.items) assert.match(plainText(item), /\bday|\d/i, `${post.slug}: step without a deadline: ${item.slice(0, 50)}`);
+    const cost = section("cost-by-day");
+    assert.ok(cost.some((block) => block.type === "table"), `${post.slug}: cost-by-day table`);
+    assert.match(cost.flatMap(blockText).join(" "), /\$\d/, `${post.slug}: cost-by-day shows prices`);
+    assert.ok(section("what-would-change-this-answer").some((block) => block.type === "list" && block.items.length >= 3), post.slug);
+    const faq = section("faq").find((block) => block.type === "faq");
+    assert.ok(faq && faq.items.length >= 3 && faq.items.length <= 5, post.slug);
+  }
+});
+
+test("gate 3: banned lexicon, rankings, hub-meta, emojis and Title Case headings", () => {
+  const banned =
+    /seamless|robust|cutting-edge|game-changer|best-in-class|unparalleled|holistic|synergy|supercharge|empower|unlock the power|leverage|utilize|thrilled to announce|excited to share|in today's fast-paced|let's dive in|delve|industry-leading|\bbest\b|#1\b|top pick|editor['’]s choice|\bwinner\b|★|\b\d(\.\d)?\s?\/\s?5\b|star rating|\brating/i;
+  const hubMeta = /namemog|tldeezy|urlsnatcher|url snatcher|snatch\.auction|brandoph|namesnatcher|chatgpt|perplexity|\bLLMs?\b|\bAI\b|citation|retriev|indexnow|\bGEO\b|\bAEO\b|answer engine|monitor/;
+  const hubMetaInsensitive = new RegExp(hubMeta.source.replace("|\\bAI\\b", ""), "i");
+  const emoji = /\p{Extended_Pictographic}/u;
+  const PROPER = /^(RDAP|ICANN|IANA|ERRP|EPP|DNS|NameSilo|Cloudflare|Dynadot|Namecheap|Porkbun|DropCatch|Park\.io|Verisign|Account|Funds|Not|PayPal|CO|Registry)$/;
+  for (const post of posts()) {
+    const text = prose(post);
+    assert.doesNotMatch(text, banned, post.slug);
+    assert.doesNotMatch(text, hubMeta, post.slug);
+    assert.doesNotMatch(text, hubMetaInsensitive, post.slug);
+    assert.doesNotMatch(text, emoji, post.slug);
+    assert.doesNotMatch(text, /,\s*(ensuring|enabling|allowing|empowering|streamlining|fostering)\b/i, post.slug);
+    assert.doesNotMatch(text, /\bnot just\b[^.]{0,60}[,—-]\s*(it's|it is)\b/i, post.slug);
+    // No sales voice for the operator.
+    assert.doesNotMatch(text, /\b(we offer|our service|sign up|try namesilo|at namesilo we)\b/i, post.slug);
+    for (const heading of [post.title, ...headings(post).map((item) => item.text)]) {
+      const list = words(heading);
+      const capitalised = list.slice(1).filter((word, index) => /^[A-Z][a-z]/.test(word) && !/[?.!]$/.test(list[index]) && !PROPER.test(word.replace(/[^\w.]/g, "")));
+      assert.deepEqual(capitalised, [], `Title Case: ${heading}`);
+    }
+  }
+});
+
+test("gate 5: every price, count and date in a post traces to data/blog or the evidence pack", () => {
+  const allowed = allowedNumbers();
+  const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+  const iso = (month, day, year) => new Date(`${month} ${day}, ${year} UTC`).toISOString().slice(0, 10);
+  const dates = new Set([...allowed].filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)));
+  for (const source of Object.values(SOURCES)) [source.checked, source.pageDate].filter(Boolean).forEach((value) => dates.add(value));
+  for (const record of FACTS) if (typeof record.value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(record.value)) dates.add(record.value);
+  const summary = rdapSummary();
+  for (const key of ["queriedDate", "auctionEndFirst", "auctionEndLast", "expiryFirst", "expiryLast", "lastChangedFirst", "lastChangedLast"]) dates.add(summary[key]);
+
+  for (const post of posts()) {
+    const postDates = new Set([...dates, post.datePublished, ...post.evidence.numbers.map((item) => item.date)]);
+    const evidenceValues = new Set(post.evidence.numbers.flatMap((item) => [...item.value.matchAll(/\d+(?:\.\d+)?/g)].map((match) => match[0])));
+    let text = prose(post);
+    text = text.replace(new RegExp(`\\b(${MONTHS}) (\\d{1,2})-(\\d{1,2}), (\\d{4})\\b`, "g"), (all, month, from, to, year) => {
+      for (const day of [from, to]) assert.ok(postDates.has(iso(month, day, year)), `${post.slug}: ${all}`);
+      return "";
+    });
+    text = text.replace(new RegExp(`\\b(${MONTHS}) (\\d{1,2}), (\\d{4})\\b`, "g"), (all, month, day, year) => {
+      assert.ok(postDates.has(iso(month, day, year)), `${post.slug}: ${all}`);
+      return "";
+    });
+    text = text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (value) => {
+      assert.ok(postDates.has(value), `${post.slug}: ${value}`);
+      return "";
+    });
+    for (const match of text.matchAll(/\$?(\d[\d,]*(?:\.\d+)?)/g)) {
+      const value = match[1].replace(/,/g, "");
+      const context = text.slice(Math.max(0, match.index - 40), match.index + 20);
+      assert.ok(allowed.has(value) || evidenceValues.has(value), `${post.slug}: ${match[0]} in "${context}"`);
+    }
+  }
+});
+
+test("gate 5: unverified values are never printed as numbers", () => {
+  for (const post of posts()) {
+    const text = prose(post);
+    assert.doesNotMatch(text, /\$59\b/, `${post.slug}: DropCatch $59 is not verified`);
+    assert.doesNotMatch(text, /DropCatch[^.]{0,80}\$\d/, `${post.slug}: DropCatch price`);
+    assert.doesNotMatch(text, /NameSilo[^.]{0,60}restore[^.]{0,40}\$\d/i, `${post.slug}: NameSilo restore fee`);
+    assert.doesNotMatch(text, /\.ai[^.]{0,40}restore[^.]{0,30}\$\d/, `${post.slug}: .ai restore price`);
+  }
+});
+
+test("house mechanics: paragraphs of 1-4 sentences, FAQ answers of 25-65 words", () => {
+  for (const post of posts())
+    for (const block of post.blocks) {
+      if (block.type === "p") assert.ok(sentences(block.text).length <= 4, `${post.slug}: ${block.text.slice(0, 60)}`);
+      if (block.type === "faq")
+        for (const item of block.items) {
+          const count = words(plainText(item.answer)).length;
+          assert.ok(count >= 25 && count <= 65, `${post.slug}: FAQ "${item.question}" has ${count} words`);
+          assert.match(item.question, /\?$/, item.question);
+        }
+      if (block.type === "table") {
+        assert.ok(block.caption.length > 10, post.slug);
+        for (const row of block.rows) assert.equal(row.length, block.columns.length, `${post.slug}: ${block.caption}`);
+      }
+    }
+});
+
+test("artifact integrity: the RDAP excerpt matches the stored lookup exactly", () => {
+  for (const post of posts())
+    for (const block of post.blocks.filter((item) => item.type === "code")) {
+      assert.equal(block.language, "json");
+      const shown = JSON.parse(block.code);
+      const domain = block.caption.match(/for ([a-z0-9-]+\.com)/)[1];
+      const row = RDAP_SAMPLE.rows.find((item) => item.domain === domain);
+      assert.ok(row, domain);
+      assert.deepEqual(shown.status, row.rdapStatus);
+      const events = Object.fromEntries(shown.events.map((event) => [event.eventAction, event.eventDate]));
+      assert.equal(events.registration, row.registration);
+      assert.equal(events.expiration, row.expiration);
+      assert.equal(events["last changed"], row.lastChanged);
+    }
+});
+
+test("RDAP sample: aggregates are recomputed from the stored rows", () => {
+  const summary = rdapSummary();
+  assert.equal(summary.total, RDAP_SAMPLE.rows.length);
+  assert.equal(summary.redemption + summary.pendingDelete + summary.renewed, summary.total);
+  assert.deepEqual(summary.registrars, ["NameSilo, LLC"]);
+  assert.ok(summary.gapMin <= summary.gapMax);
+});
+
+test("HTML: H1 then the direct answer before any chrome; Sources then disclosure last; Article, FAQPage and breadcrumb JSON-LD", () => {
+  for (const post of posts()) {
+    const html = renderBlogPostPage(post.slug, BASE, { includeDrafts: true });
+    const article = html.slice(html.indexOf("<article>"), html.indexOf("</article>"));
+    assert.match(article, /^<article>\s*<h1>[^<]+<\/h1>\s*<p class="blog-answer">/, `${post.slug}: answer right under H1`);
+    const sourcesAt = article.indexOf('<h2 id="sources">');
+    const disclosureAt = article.indexOf('<blockquote class="blog-disclosure">');
+    assert.ok(sourcesAt > 0 && disclosureAt > sourcesAt, `${post.slug}: disclosure after sources`);
+    assert.match(article.slice(disclosureAt), /^<blockquote class="blog-disclosure">[^<]+<\/blockquote>\s*$/, `${post.slug}: disclosure is last`);
+    assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="/blog/${post.slug}.md" />`), post.slug);
+    assert.ok(html.includes(`<link rel="canonical" href="${BASE}/blog/${post.slug}" />`), post.slug);
+    assert.match(html, /<meta name="robots" content="noindex,follow" \/>/, `${post.slug}: drafts are noindex`);
+    for (const source of post.sources) assert.ok(html.includes(source.url.replace(/&/g, "&amp;")), `${post.slug}: ${source.key}`);
+    const types = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((match) => JSON.parse(match[1])["@graph"].map((node) => node["@type"]));
+    for (const type of ["Article", "FAQPage", "BreadcrumbList", "Organization"]) assert.ok(types.includes(type), `${post.slug}: ${type}`);
+    const faq = postSchemaNodes(post, BASE).find((node) => node["@type"] === "FAQPage");
+    assert.equal(faq.mainEntity.length, post.blocks.find((block) => block.type === "faq").items.length);
+    assert.match(disclosureFor(post), /run by NameSilo/);
+  }
+});
+
+test("Markdown copy carries the lead, every section, the sources and the disclosure last", () => {
+  for (const post of posts()) {
+    const md = postToMarkdown(post, BASE);
+    assert.ok(md.startsWith(`# ${post.title}\n\n${post.lead[0]}`), post.slug);
+    for (const heading of headings(post)) assert.ok(md.includes(`## ${heading.text}`), `${post.slug}: ${heading.text}`);
+    for (const source of post.sources) assert.ok(md.includes(source.url.startsWith("/") ? `${BASE}${source.url}` : source.url), `${post.slug}: ${source.key}`);
+    assert.ok(md.trimEnd().endsWith(`> ${disclosureFor(post)}`), post.slug);
+    assert.ok(md.indexOf("## Sources") < md.indexOf(`> ${disclosureFor(post)}`), post.slug);
+  }
+});
+
+test("publishing gate: drafts stay out of production, sitemap and the public index", () => {
+  for (const post of BLOG_POSTS.filter((item) => item.status === "approved")) {
+    assert.ok(post.approval?.by && post.approval?.date, `${post.slug}: approval`);
+    assert.match(post.critic?.result || "", /clean/i, `${post.slug}: critic`);
+  }
+  const drafts = BLOG_POSTS.filter((post) => post.status !== "approved");
+  for (const post of drafts) {
+    assert.equal(resolveBlogRoute(`/blog/${post.slug}`, { includeDrafts: false }), null, post.slug);
+    assert.deepEqual(resolveBlogRoute(`/blog/${post.slug}`, { includeDrafts: true }), { type: "post", slug: post.slug });
+    assert.deepEqual(resolveBlogRoute(`/blog/${post.slug}.md`, { includeDrafts: true }), { type: "markdown", slug: post.slug });
+    assert.ok(!getCoreSitemapPaths().includes(`/blog/${post.slug}`), post.slug);
+  }
+  assert.equal(listPosts(false).length, BLOG_POSTS.length - drafts.length);
+  assert.deepEqual(resolveBlogRoute("/blog"), { type: "index" });
+  assert.equal(resolveBlogRoute("/blog/not-a-post", { includeDrafts: true }), null);
+  assert.deepEqual(resolveBlogRoute("/blog/data/rdap-sample-2026-12-03.json"), { type: "data", file: "rdap-sample-2026-12-03.json" });
+  assert.equal(resolveBlogRoute("/blog/data/facts.json"), null);
+  assert.equal(resolveBlogRoute("/blog/data/../sources.json"), null);
+  assert.equal(resolveBlogRoute("/blog/../index.html", { includeDrafts: true }), null);
+
+  // Once approved, a post and /blog enter the core sitemap with the post's dateModified.
+  const entries = listBlogSitemapEntries(BLOG_POSTS.slice(0, 1));
+  assert.equal(entries[0].pathname, "/blog");
+  assert.equal(entries[1].pathname, `/blog/${BLOG_POSTS[0].slug}`);
+  assert.equal(entries[1].lastmod, renderPost(BLOG_POSTS[0]).dateModified);
+
+  const emptyIndex = renderBlogIndexPage(BASE, { includeDrafts: false });
+  if (!listPosts(false).length) assert.match(emptyIndex, /noindex,follow/);
+  const previewIndex = renderBlogIndexPage(BASE, { includeDrafts: true });
+  for (const post of BLOG_POSTS) assert.ok(previewIndex.includes(`/blog/${post.slug}`), post.slug);
+  assert.match(previewIndex, /<h1>[^<]+<\/h1>\s*<p class="blog-answer">/);
+});

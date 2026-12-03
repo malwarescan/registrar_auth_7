@@ -1,0 +1,198 @@
+// Decision post: an owner whose domain just expired. Every price and day count
+// is read from data/blog/facts.json through the store.
+const { val, usd, range, dynadotPrice, restoreMultiple } = require("../store");
+
+/** @type {import("../types").BlogPost} */
+module.exports = {
+  slug: "domain-expired-what-to-do-today",
+  title: "Your domain just expired: what to do today, and what waiting costs",
+  description:
+    "Renew an expired .com inside the registrar's grace window at the regular price; after deletion, restoring costs far more and pending delete ends all options. Day counts and prices from registrar and registry pages.",
+  archetype: "explainer_guide",
+  primaryChannel: "seo_aeo",
+  datePublished: "2026-12-09",
+  status: "draft",
+  critic: { date: "2026-12-03", passes: 5, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 5)" },
+  approval: null,
+  evidence: {
+    trigger:
+      "Owners of a just-expired name need one rule and its deadlines. The site's guides explain the expiry lifecycle for buyers (server/guides/guide-content.js) but carry no restore prices and no registrar-by-registrar day counts for owners.",
+    numbers: [
+      { label: "Dynadot .com renew / restore", value: "$11.62 / $100.92", source: "https://www.dynadot.com/domain/tlds", date: "2026-12-03" },
+      { label: "Cloudflare redemption window", value: "days 41-70 after expiry", source: "https://developers.cloudflare.com/registrar/faq/", date: "2026-12-03" },
+      { label: "Porkbun deletion window", value: "35-45 days after expiry", source: "https://kb.porkbun.com/article/37-what-happens-after-a-domain-expires", date: "2026-12-03" },
+    ],
+    rejectedAlternatives: [
+      { option: "Quote restore fees from reseller blogs and forums", why: "Not official pages; the brief allows registry, registrar and ICANN pages only." },
+      { option: "Publish one typical restore fee for all registrars", why: "No official page publishes one; only Dynadot lists restore prices on a page we could read." },
+      { option: "Quote a NameSilo restore fee from community posts", why: "NameSilo's FAQ states none and its support and pricing pages returned HTTP 403, so the value stays Not verified." },
+    ],
+    artifacts: ["data/blog/facts.json", "data/blog/sources.json", "https://www.dynadot.com/domain/tlds"],
+  },
+  build() {
+    const com = dynadotPrice("com");
+    const net = dynadotPrice("net");
+    const org = dynadotPrice("org");
+    const io = dynadotPrice("io");
+    const co = dynadotPrice("co");
+    const rgp = val("icann.rgpDays");
+    const pd = val("icann.pendingDeleteDays");
+    const nsDay = val("namesilo.renewBeforeDay");
+    const [porkListFrom] = val("porkbun.auctionListDays");
+    const priceRow = (tld, price) => [`.${tld}`, usd(price.renew), usd(price.restore), `${restoreMultiple(tld)}x`, tld === "io" ? "Not verified" : "No restore possible", usd(price.register)];
+
+    return {
+      lead: [
+        `Renew an expired .com inside your registrar's renewal window, which can close before the name is deleted: before day ${nsDay} at NameSilo, and at Porkbun before an auction bid, possible from day ${porkListFrom}. Dynadot, Namecheap and Porkbun state that renewing in that window costs the regular price (${usd(com.renew)} at Dynadot), while restoring a .com from the ${rgp}-day redemption after deletion costs ${usd(com.restore)} at Dynadot, ${restoreMultiple("com")} times as much. After redemption come ${pd} days of pending delete, when nobody can restore it.`,
+      ],
+      blocks: [
+        { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
+        {
+          type: "table",
+          caption: "What to do with an expired name, by extension, registrar and phase",
+          columns: ["Your situation", "What to do", "Why (sourced)", "Check first"],
+          rows: [
+            [
+              `.com, .net or .org at Cloudflare, days ${range("cloudflare.graceDays")} or ${range("cloudflare.suspensionDays")} after expiry`,
+              "Renew in the Cloudflare dashboard now",
+              `Cloudflare lists days ${range("cloudflare.graceDays")} as grace and days ${range("cloudflare.suspensionDays")} as suspension, and renewal works in both (Cloudflare FAQ)`,
+              "The primary payment method on the account",
+            ],
+            [
+              `.com at NameSilo, days 1-${nsDay - 1} after expiry`,
+              `Renew before day ${nsDay}; renewing cancels any NameSilo expired-domain auction for the name`,
+              `For most domains NameSilo lets the registrant renew up to, and not including, day ${nsDay}. Its auctions run from day ${val("namesilo.auctionDays")[0]} to day ${val("namesilo.auctionDays")[1]}, so from day ${nsDay} the auction continues without you and the top bidder gets the domain (NameSilo FAQ)`,
+              "The expiry date shown in your NameSilo account",
+            ],
+            [
+              `.com at Porkbun, before day ${porkListFrom} after expiry`,
+              "Renew at the normal price before an auction bid arrives",
+              `Porkbun may queue the name for auction around day ${val("porkbun.auctionQueueDay")} and list it on days ${range("porkbun.auctionListDays")}; you can renew until a bid is placed, and after a bid the name leaves your account (Porkbun knowledge base)`,
+              "That the domain is still in your Porkbun account",
+            ],
+            [
+              `.com at Dynadot, days 1-${val("dynadot.graceDays")} after expiry`,
+              `Renew at ${usd(com.renew)}`,
+              `Dynadot's grace period is typically ${val("dynadot.graceDays")} days at the regular renewal price (Dynadot Help and pricing page)`,
+              "Account credit or the card the renewal will charge",
+            ],
+            [
+              `.com, .net or .org in the ${rgp}-day redemption period`,
+              `Restore through the registrar that deleted it; at Dynadot ${usd(com.restore)} for .com, ${usd(net.restore)} for .net, ${usd(org.restore)} for .org`,
+              `ICANN requires every gTLD registry to offer ${rgp} days of redemption after deletion (ERRP); Dynadot states every restore includes a one-year renewal`,
+              "RDAP or ICANN Lookup shows `redemption period`, not `pending delete`",
+            ],
+            [
+              `.co in its ${val("co.rgpDays")}-day redemption period, or .io in redemption, at Dynadot`,
+              `Restore at ${usd(co.restore)} for .co or ${usd(io.restore)} for .io`,
+              `Dynadot's pricing page lists both restore prices; the .CO Registry publishes a ${val("co.rgpDays")}-day redemption and ${val("co.pendingDeleteDays")}-day pending delete`,
+              "For .io the registry's own lifecycle is Not verified, so ask the registrar how many redemption days remain",
+            ],
+            [
+              `.com, .net or .org in the ${pd}-day pending delete`,
+              "Stop trying to restore; backorder the name or register it after the drop",
+              `ICANN: after redemption the name sits ${pd} days in pendingDelete, then is released first come, first served`,
+              "RDAP or ICANN Lookup shows `pending delete`",
+            ],
+          ],
+        },
+
+        { type: "h2", id: "what-you-need-to-decide", text: "What you need to decide" },
+        { type: "p", text: "Five inputs settle the answer. You can read the first four from your registrar account or from ICANN Lookup in a few minutes. For .io and .co, which are not in the IANA RDAP bootstrap file, ICANN Lookup may show no status, so use the registrar account." },
+        {
+          type: "list",
+          items: [
+            `**Extension.** .com, .net and .org fall under ICANN's Expired Registration Recovery Policy, which is written for gTLDs. The .CO Registry sets .co's rules: a ${val("co.autoRenewGraceDays")}-day auto-renew grace period between registry and registrar (your registrar's own renewal window can be shorter), ${val("co.rgpDays")} days of redemption and ${val("co.pendingDeleteDays")} days of pending delete. Porkbun notes a .co may stop resolving right after expiry. For .io and .ai, the registry pages we read state no periods, so they are Not verified.`,
+            "**Registrar.** Each registrar sets its own grace window before it deletes the name; the registration record names the registrar.",
+            "**Days since expiry.** Count from the expiry date in your registrar account.",
+            "**Current status.** `redemption period` means you can still restore; `pending delete` means you cannot.",
+            `**What the name is worth to you.** Compare it with the restore price, for example ${usd(com.restore)} for a .com at Dynadot.`,
+          ],
+        },
+
+        { type: "h2", id: "walkthrough", text: "Walkthrough: from expiry day to the drop" },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "**Day 0, the expiry date.** Look the name up in ICANN Lookup (for .io and .co, in your registrar account) and note the registrar and the status.",
+            `**Days 1-${val("dynadot.graceDays")}, renew now.** Dynadot and Namecheap state the regular renewal price for about ${val("namecheap.graceDays")} days. NameSilo allows renewal before day ${nsDay} and Cloudflare through day ${val("cloudflare.suspensionDays")[1]}; neither grace-period price is verified, so check the amount shown before you confirm. At Porkbun, renew at the normal price before day ${porkListFrom}, when an auction listing can start.`,
+            `**Deletion day.** NameSilo's auctions run to day ${val("namesilo.auctionDays")[1]}; Porkbun typically deletes on days ${range("porkbun.deleteDays")}; Cloudflare's redemption covers days ${range("cloudflare.redemptionDays")}. From deletion you have ${rgp} days to restore through the same registrar (Porkbun handles it through support, Cloudflare in the dashboard).`,
+            `**Days ${rgp + 1}-${rgp + pd} after deletion, pending delete.** For ${pd} days no restore or renewal is possible.`,
+            `**After the drop.** The name is open to anyone, first come, first served, and drop-catching services race for it. Namecheap says names are normally released ${range("namecheap.releaseDays")} days after expiry.`,
+          ],
+        },
+
+        { type: "h2", id: "cost-by-day", text: "What acting costs on each day" },
+        { type: "p", text: "Dynadot is the one registrar here whose pricing page lists a restore price per extension. These are its regular account prices for one year, for names held at Dynadot; your registrar's prices will differ." },
+        {
+          type: "table",
+          caption: "Dynadot regular prices, checked December 3, 2026: one year of the name, by phase",
+          columns: ["Extension", "Days 1-30, renew", "Redemption, restore", "Restore vs renew", "Pending delete", "After the drop, register (if nobody catches it)"],
+          rows: [priceRow("com", com), priceRow("net", net), priceRow("org", org), priceRow("io", io), priceRow("co", co)],
+        },
+        {
+          type: "p",
+          text: `The multiple is lowest on .io (${restoreMultiple("io")}x) because its renewal is already ${usd(io.renew)}. The other registrars publish no restore amount on the pages we read: Cloudflare says the fee varies by TLD and is shown before you confirm, Namecheap adds a ${usd(val("namecheap.icannFee"))} ICANN fee for gTLDs to its redemption price, and Porkbun charges the renewal fee plus a registry-set redemption fee.`,
+        },
+        { type: "p", text: "NameSilo's restore fee is Not verified: its expired-domain FAQ does not state one." },
+
+        { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },
+        {
+          type: "list",
+          items: [
+            `**An auction bid.** At Porkbun, a bid on days ${range("porkbun.auctionListDays")} removes the name from your account. At NameSilo, renewing before day ${nsDay} cancels the auction; from day ${nsDay} to day ${val("namesilo.auctionDays")[1]} it runs without you.`,
+            `**A .co name after October 1, 2026.** The .CO Registry's Expired Domain Policy bars registrars from auctioning or transferring an expired .co without the registry's written authorization; your right to renew or restore is unchanged.`,
+            `**A .uk name at Cloudflare.** It cannot use the standard redemption process, but Cloudflare renews it without a restore fee up to ${val("cloudflare.ukRenewDays")} days after expiry.`,
+            "**A restore already underway.** `pending restore` means the registrar has asked the registry to restore the name; it goes back to `redemption period` if the paperwork is not filed.",
+            "**Your price tier.** The Dynadot table shows regular account prices; its page also lists other account tiers.",
+          ],
+        },
+
+        { type: "h2", id: "faq", text: "Frequently asked questions" },
+        {
+          type: "faq",
+          items: [
+            {
+              question: "Is renewing in the grace period cheaper than restoring from redemption?",
+              answer: `Yes. Dynadot charges ${usd(com.renew)} to renew a .com in its grace period and ${usd(com.restore)} to restore it from redemption, a restore that includes one year. Porkbun and Namecheap also charge the regular renewal price during grace and add a redemption fee after deletion, but neither page states that fee's amount.`,
+            },
+            {
+              question: "Can someone else buy my expired .com before I renew it?",
+              answer: `Yes, in a registrar auction before deletion. At NameSilo, renewing before day ${nsDay} cancels the auction, but from day ${nsDay} to day ${val("namesilo.auctionDays")[1]} it can sell without you. At Porkbun you can renew until a bid lands on days ${range("porkbun.auctionListDays")}. After deletion, only you can restore it during the ${rgp}-day redemption.`,
+            },
+            {
+              question: "Does an expired .co follow the same timeline as an expired .com?",
+              answer: `The day counts match after deletion, but the rules come from different places. A .com follows ICANN's ERRP: ${rgp} days of redemption, then ${pd} of pending delete. The .CO Registry publishes ${val("co.rgpDays")} and ${val("co.pendingDeleteDays")} days too, and since October 1, 2026 bars registrar auctions of expired .co names without its authorization.`,
+            },
+            {
+              question: "What happens to an expired .io or .ai name?",
+              answer: "The registry pages we read for .io (nic.io) and .ai (nic.ai) state no expiry, redemption or pending-delete periods, so those are Not verified here. Namecheap says both follow its general domain life cycle. Renew before the expiry date rather than counting on a grace period.",
+            },
+            {
+              question: "Can I transfer a .com to another registrar while it is in redemption?",
+              answer: `No. Under ICANN's ERRP, during the ${rgp}-day redemption of a .com, .net or .org the registry must block transfers and disable the domain's DNS. Restore it through the registrar that deleted it first. For .io and .ai this rule is Not verified; ask your registrar.`,
+            },
+          ],
+        },
+      ],
+      sources: [
+        "icannErrp",
+        "icannExpiryFaq",
+        "icannEpp",
+        "icannLookup",
+        "coRegistrarGuide",
+        "coExpiredPolicy",
+        "nicIoTerms",
+        "nicAiFaq",
+        "cloudflareFaq",
+        "dynadotRestore",
+        "dynadotTlds",
+        "namecheapGrace",
+        "namecheapRedemptionFee",
+        "namesiloFaq",
+        "porkbunExpiry",
+      ],
+    };
+  },
+};

@@ -91,6 +91,99 @@ function rdapSummary() {
   };
 }
 
+const SNAPSHOT_PATH = path.join(DATA_DIR, "..", "namesilo-auctions-snapshot.json");
+let snapshotCache = null;
+/** The NameSilo expired-auction snapshot (data/namesilo-auctions-snapshot.json), read once. */
+function auctionSnapshot() {
+  if (!snapshotCache) snapshotCache = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, "utf8"));
+  return snapshotCache;
+}
+
+/** One-decimal percentage of part in whole ("1.1"). */
+const pct = (part, whole) => ((part / whole) * 100).toFixed(1);
+
+/**
+ * Aggregates of the auction snapshot, recomputed from its rows every time:
+ * bid rate, opening bids, creation-year mix (with the bid rate per age band)
+ * and the extension mix. Bids are as of the fetch, before the auctions closed.
+ */
+function auctionSnapshotSummary() {
+  const snap = auctionSnapshot();
+  const col = Object.fromEntries(snap.fields.map((name, index) => [name, index]));
+  const rows = snap.rows.map((row) => ({
+    domain: row[col.domain],
+    tld: row[col.domain].slice(row[col.domain].indexOf(".") + 1),
+    openingBid: row[col.openingBid],
+    currentBid: row[col.currentBid],
+    bids: row[col.bidsQuantity],
+    createdYear: Number(String(row[col.domainCreatedOn]).slice(0, 4)),
+    createdMonth: String(row[col.domainCreatedOn]).slice(0, 7),
+    endsOn: String(row[col.auctionEndsOnUtc]).slice(0, 10),
+  }));
+  const total = rows.length;
+  const withBid = (list) => list.filter((row) => row.bids > 0).length;
+  const band = (label, test) => {
+    const list = rows.filter(test);
+    const bid = withBid(list);
+    return { label, count: list.length, share: pct(list.length, total), withBid: bid, bidRate: pct(bid, list.length) };
+  };
+  const openings = new Map();
+  for (const row of rows) openings.set(row.openingBid, (openings.get(row.openingBid) || 0) + 1);
+  const [commonOpening, commonOpeningCount] = [...openings.entries()].sort((a, b) => b[1] - a[1])[0];
+  const tldCounts = new Map();
+  for (const row of rows) {
+    const entry = tldCounts.get(row.tld) || { tld: row.tld, count: 0, withBid: 0 };
+    entry.count += 1;
+    if (row.bids > 0) entry.withBid += 1;
+    tldCounts.set(row.tld, entry);
+  }
+  const tlds = [...tldCounts.values()].sort((a, b) => b.count - a.count || a.tld.localeCompare(b.tld)).map((entry) => ({ ...entry, share: pct(entry.count, total), bidRate: pct(entry.withBid, entry.count) }));
+  const bidCount = withBid(rows);
+  const latestYear = Math.max(...rows.map((row) => row.createdYear));
+  const latestMonths = [...new Set(rows.filter((row) => row.createdYear === latestYear).map((row) => row.createdMonth))].sort();
+  const top = [...rows].sort((a, b) => b.currentBid - a.currentBid)[0];
+  const ends = rows.map((row) => row.endsOn).sort();
+  /** Age mix within one extension: listings, share first registered in the latest year, count before 2015. */
+  const tldAge = (tld) => {
+    const list = rows.filter((row) => row.tld === tld);
+    const latestCount = list.filter((row) => row.createdYear === latestYear).length;
+    return { tld, count: list.length, latestCount, latestShare: pct(latestCount, list.length), old: list.filter((row) => row.createdYear < 2015).length };
+  };
+  const oldTlds = new Set(rows.filter((row) => row.createdYear < 2015).map((row) => row.tld)).size;
+  return {
+    fetchedDate: snap.fetchedAtUtc.slice(0, 10),
+    fetched: snap.fetchedCount,
+    excluded: snap.excludedBrandSafety,
+    total,
+    withBid: bidCount,
+    bidRate: pct(bidCount, total),
+    noBid: total - bidCount,
+    multiBid: rows.filter((row) => row.bids >= 2).length,
+    aboveOpening: rows.filter((row) => row.currentBid > row.openingBid).length,
+    bidStillAtOpening: rows.filter((row) => row.bids > 0 && row.currentBid === row.openingBid).length,
+    commonOpening,
+    commonOpeningCount,
+    otherOpenings: total - commonOpeningCount,
+    topBid: { domain: top.domain, amount: top.currentBid, bids: top.bids, createdYear: top.createdYear },
+    latestYear,
+    latestMonths,
+    years: {
+      latest: band(String(latestYear), (row) => row.createdYear === latestYear),
+      middle: band(`2015-${latestYear - 1}`, (row) => row.createdYear >= 2015 && row.createdYear < latestYear),
+      old: band("before 2015", (row) => row.createdYear < 2015),
+    },
+    oldest: Math.min(...rows.map((row) => row.createdYear)),
+    tldCount: tlds.length,
+    tlds,
+    endFirst: ends[0],
+    endLast: ends.at(-1),
+    daysToFirstEnd: daysBetween(snap.fetchedAtUtc.slice(0, 10), ends[0]),
+    daysToLastEnd: daysBetween(snap.fetchedAtUtc.slice(0, 10), ends.at(-1)),
+    com: tldAge("com"),
+    oldTlds,
+  };
+}
+
 /** Newest checked date among the sources a post cites (its dateModified). */
 function newestChecked(sourceKeys) {
   return sourceKeys.map((key) => SOURCES[key].checked).sort().at(-1);
@@ -133,6 +226,14 @@ function allowedNumbers() {
     add(source.pageDate);
   }
   for (const date of [summary.expiryFirst, summary.expiryLast, summary.lastChangedFirst, summary.lastChangedLast, summary.auctionEndFirst, summary.auctionEndLast]) add(date);
+  // Auction snapshot aggregates.
+  const auctions = auctionSnapshotSummary();
+  for (const key of ["fetched", "excluded", "total", "withBid", "bidRate", "noBid", "multiBid", "aboveOpening", "bidStillAtOpening", "commonOpening", "commonOpeningCount", "otherOpenings", "latestYear", "oldest", "tldCount", "fetchedDate", "endFirst", "endLast", "daysToFirstEnd", "daysToLastEnd", "oldTlds"]) add(auctions[key]);
+  add(auctions.com);
+  add(auctions.topBid);
+  add(auctions.latestMonths);
+  add(Object.values(auctions.years));
+  add(auctions.tlds.slice(0, 12));
   // RFC numbers and the RDAP example the posts show.
   add([8056]);
   if (summary.example) add([summary.example.registration, summary.example.expiration, summary.example.lastChanged]);
@@ -152,6 +253,7 @@ module.exports = {
   restoreMultiple,
   restorePremium,
   rdapSummary,
+  auctionSnapshotSummary,
   newestChecked,
   allowedNumbers,
   daysBetween,

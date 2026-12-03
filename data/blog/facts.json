@@ -924,6 +924,118 @@
    "source": "dropcatchAuctions",
    "checked": "2026-12-03",
    "note": "A photo ID is required in account creation; backorders can be placed while verification (up to 72 hours) is pending, but auctions need a verified account."
+  },
+  {
+   "id": "google.expiredDomainAbuse",
+   "value": "Expired domain abuse is where an expired domain name is purchased and repurposed primarily to manipulate search rankings by hosting content that provides little to no value to users.",
+   "source": "googleSpamPolicies",
+   "checked": "2026-12-04",
+   "note": "Verbatim definition from the 'Expired domain abuse' section. Illustrative examples on the page: affiliate content on a site previously used by a government agency; commercial medical products sold on a site previously used by a non-profit medical charity; casino-related content on a former elementary school site."
+  },
+  {
+   "id": "google.spamConsequence",
+   "value": "Sites that violate our policies may rank lower in results or not appear in results at all.",
+   "source": "googleSpamPolicies",
+   "checked": "2026-12-04",
+   "note": "Verbatim. Google detects violations through automated systems and, as needed, human review that can result in a manual action."
+  },
+  {
+   "id": "namesilo.auctionRenewCancels",
+   "value": "auction canceled on renewal",
+   "source": "namesiloFaq",
+   "checked": "2026-12-04",
+   "note": "If the domain is renewed while you have an active bid, the auction is canceled and you are notified."
+  },
+  {
+   "id": "namesilo.auctionPayOrder",
+   "value": "account funds, then the default credit card, then an active PayPal Billing Agreement",
+   "source": "namesiloFaq",
+   "checked": "2026-12-04",
+   "note": "When you win, the system attempts to deduct bid price plus renewal from account funds; if short, the default credit card, then an active PayPal Billing Agreement. If all fail, you do not win the auction."
+  },
+  {
+   "id": "namesilo.auctionBidNeedsFunds",
+   "value": "bid plus renewal",
+   "source": "namesiloFaq",
+   "checked": "2026-12-04",
+   "note": "Bidding requires an adequate account funds balance to cover the cost of your bid plus the cost of renewing the domain; the high end of the bid range is Account Balance + Credit Limit - Outstanding Bids."
+  },
+  {
+   "id": "namesilo.auctionMaxBid",
+   "value": "every auction has a maximum bid",
+   "source": "namesiloFaq",
+   "checked": "2026-12-04",
+   "note": "It is not possible to bid more than the max bid; factors include domain length and age."
+  },
+  {
+   "id": "namesilo.auctionDelivery",
+   "value": "moved to your account, creation date unchanged",
+   "source": "namesiloFaq",
+   "checked": "2026-12-04",
+   "note": "The domain is moved to your account and the creation date remains unchanged. The FAQ gives no delivery timeline and mentions no escrow."
+  },
+  {
+   "id": "dynadot.expiredAuctionDays",
+   "value": 7,
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "Dynadot auction duration in the page's table; partner auctions run longer. A domain goes to expired auction once it has passed its grace renewal period (no day count stated)."
+  },
+  {
+   "id": "dynadot.expiredWinnerPays",
+   "value": "winning bid plus the renewal fee",
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "You pay your winning bid plus the renewal fee within 48 hours."
+  },
+  {
+   "id": "dynadot.expiredPayHours",
+   "value": 48,
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "If you are the highest bidder when the auction ends, you have 48 hours to pay."
+  },
+  {
+   "id": "dynadot.expiredDeliveryDays",
+   "value": 4,
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "Once you pay, the domain will be transferred to your Dynadot account in about 4 days."
+  },
+  {
+   "id": "dynadot.auctionLockDays",
+   "value": 15,
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "The domain is placed in an Auction Lock status for about 15 days."
+  },
+  {
+   "id": "dynadot.expiredMinSpend",
+   "value": 5,
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "At least $5 account spending before you can participate in expired domain auctions."
+  },
+  {
+   "id": "dynadot.expiredDepositThreshold",
+   "value": 2000,
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "A bid of $2,000 or more needs a deposit of 10% of the bid amount."
+  },
+  {
+   "id": "dynadot.expiredDepositPct",
+   "value": 10,
+   "source": "dynadotExpiredAuction",
+   "checked": "2026-12-04",
+   "note": "Deposit percentage for bids of $2,000 or more."
+  },
+  {
+   "id": "dynadot.expiredNotAddedCredit",
+   "value": "credited the full amount",
+   "source": "dynadotExpiredAuctionsHelp",
+   "checked": "2026-12-04",
+   "note": "If the domain is not added to your account, your account is credited the full amount of the order (updated Nov 13, 2026)."
   }
  ]
 }

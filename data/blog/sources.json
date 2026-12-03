@@ -125,7 +125,7 @@
   "namesiloFaq": {
    "label": "NameSilo: Expired Domain Auction FAQ",
    "url": "https://www.namesilo.com/Support/Expired-Domain-Auction-Frequently-Asked-Questions",
-   "checked": "2026-12-03"
+   "checked": "2026-12-04"
   },
   "namesiloAccountFunds": {
    "label": "NameSilo Blog: Preventing expiration, how NameSilo Account Funds work (October 8, 2026)",
@@ -222,6 +222,29 @@
    "label": "GoDaddy: Domain backorder page (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
    "url": "https://www.godaddy.com/domains/domain-backorder",
    "checked": "2026-12-03"
+  },
+  "googleSpamPolicies": {
+   "label": "Google Search Central: Spam policies for Google web search, section \"Expired domain abuse\" (last updated 2026-11-23)",
+   "url": "https://developers.google.com/search/docs/essentials/spam-policies#expired-domain-abuse",
+   "checked": "2026-12-04",
+   "pageDate": "2026-11-23"
+  },
+  "dynadotExpiredAuction": {
+   "label": "Dynadot Help: What is an expired domain auction? (updated November 24, 2026)",
+   "url": "https://www.dynadot.com/help/question/what-is-expired-auction",
+   "checked": "2026-12-04",
+   "pageDate": "2026-11-24"
+  },
+  "dynadotExpiredAuctionsHelp": {
+   "label": "Dynadot Help: How do I participate in your expired domain auctions? (updated November 13, 2026)",
+   "url": "https://www.dynadot.com/help/question/expired-auctions",
+   "checked": "2026-12-04",
+   "pageDate": "2026-11-13"
+  },
+  "namesiloMarketplace": {
+   "label": "NameSilo: Marketplace auction listings (returned HTTP 403 to our requests on 2026-12-04; not bypassed, so the November 4, 2026 snapshot was not refreshed)",
+   "url": "https://www.namesilo.com/marketplace",
+   "checked": "2026-12-04"
   }
  }
 }

@@ -23,10 +23,14 @@ function disclosureFor(post) {
       : catchClub
         ? `${O} runs the catch.club backorder service this post mentions, and also runs ${O}'s expired-domain auctions.`
         : `${O} also runs the catch.club backorder service and ${O}'s expired-domain auctions, which other posts on this site cover.`;
-  const ownData = post.sources.some((source) => source.key === "rdapSample")
+  const cites = (key) => post.sources.some((source) => source.key === key);
+  const ownData = cites("rdapSample")
     ? " Sample figures come from this site's own RDAP lookups; the data file is linked in the sources."
-    : "";
-  return `Disclosure: ${SITE_NAME} is run by ${OPERATOR_NAME}. ${services} Registrars and services are not ranked. Every fee, day count and rule comes from the provider's, registry's or ICANN's own pages, with the date we checked it.${ownData}`;
+    : cites("auctionSnapshot")
+      ? ` Auction figures come from this site's dated snapshot of ${OPERATOR_NAME}'s expired-domain auction listings, listed in the sources.`
+      : "";
+  const ruleSources = cites("googleSpamPolicies") ? "the provider's, registry's, ICANN's or Google's own pages" : "the provider's, registry's or ICANN's own pages";
+  return `Disclosure: ${SITE_NAME} is run by ${OPERATOR_NAME}. ${services} Registrars and services are not ranked. Every fee, day count and rule comes from ${ruleSources}, with the date we checked it.${ownData}`;
 }
 // Data files a post links to, served read-only at /blog/data/<name>.
 const BLOG_DATA_FILES = { "rdap-sample-2026-12-03.json": "rdap-sample-2026-12-03.json" };

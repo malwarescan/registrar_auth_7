@@ -248,7 +248,8 @@ test("HTML: H1 then the direct answer before any chrome; Sources then disclosure
     assert.match(article.slice(disclosureAt), /^<blockquote class="blog-disclosure">[^<]+<\/blockquote>\s*$/, `${post.slug}: disclosure is last`);
     assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="/blog/${post.slug}.md" />`), post.slug);
     assert.ok(html.includes(`<link rel="canonical" href="${BASE}/blog/${post.slug}" />`), post.slug);
-    assert.match(html, /<meta name="robots" content="noindex,follow" \/>/, `${post.slug}: drafts are noindex`);
+    if (post.status === "draft") assert.match(html, /<meta name="robots" content="noindex,follow" \/>/, `${post.slug}: drafts are noindex`);
+    else assert.doesNotMatch(html, /noindex/, `${post.slug}: approved posts are indexable`);
     for (const source of post.sources) assert.ok(html.includes(source.url.replace(/&/g, "&amp;")), `${post.slug}: ${source.key}`);
     const types = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((match) => JSON.parse(match[1])["@graph"].map((node) => node["@type"]));
     for (const type of ["Article", "FAQPage", "BreadcrumbList", "Organization"]) assert.ok(types.includes(type), `${post.slug}: ${type}`);

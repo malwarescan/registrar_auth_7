@@ -6,6 +6,7 @@ const BLOG_PATH = "/blog";
 
 /** @type {import("./types").BlogPost[]} Newest first by datePublished, then title. */
 const BLOG_POSTS = [
+  require("./posts/buying-an-expired-domain-auctions-age-spam"),
   require("./posts/domain-expired-what-to-do-today"),
   require("./posts/should-you-backorder-check-rdap-status"),
   require("./posts/stop-domain-expiring-by-accident"),

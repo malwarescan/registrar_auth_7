@@ -2,7 +2,7 @@
 // Gate 6, the skeptical critic pass, is recorded on each post and enforced for approved posts.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary } = require("../server/blog/store");
+const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary, auctionSnapshotSummary } = require("../server/blog/store");
 const { BLOG_POSTS, listPosts, renderPost } = require("../server/blog/posts");
 const {
   disclosureFor,
@@ -52,8 +52,8 @@ function sentences(text) {
 }
 
 test("Layer 0: every post declares an archetype and a full evidence pack", () => {
-  assert.equal(BLOG_POSTS.length, 4);
-  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 4);
+  assert.equal(BLOG_POSTS.length, 5);
+  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 5);
   for (const post of BLOG_POSTS) {
     assert.ok(post.archetype && post.primaryChannel, post.slug);
     assert.ok(post.evidence.trigger.length > 40, post.slug);
@@ -84,8 +84,9 @@ test("data: every fact cites a dated source and every post cites only known sour
 
 test("decision structure: lead rule, situation table, inputs, walkthrough, cost by day, what would change it, FAQ", () => {
   const ORDER = ["answer-by-situation", "what-you-need-to-decide", "walkthrough", "cost-by-day", "what-would-change-this-answer", "faq"];
-  // The cost section is per day for expiry posts and per number of services for the backorder-service post.
-  const COST_IDS = ["cost-by-day", "cost-at-several-services"];
+  // The cost section is per day for expiry posts, per number of services for the backorder-service post,
+  // and the computed auction-snapshot figures for the expired-domain buying post.
+  const COST_IDS = ["cost-by-day", "cost-at-several-services", "what-the-auction-data-shows"];
   for (const post of posts()) {
     // Lead: 2-3 sentences, stating the rule with its numbers.
     assert.equal(post.lead.length, 1, post.slug);
@@ -138,7 +139,7 @@ test("gate 3: banned lexicon, rankings, hub-meta, emojis and Title Case headings
   const hubMeta = /namemog|tldeezy|urlsnatcher|url snatcher|snatch\.auction|brandoph|namesnatcher|chatgpt|perplexity|\bLLMs?\b|\bAI\b|citation|retriev|indexnow|\bGEO\b|\bAEO\b|answer engine|monitor/;
   const hubMetaInsensitive = new RegExp(hubMeta.source.replace("|\\bAI\\b", ""), "i");
   const emoji = /\p{Extended_Pictographic}/u;
-  const PROPER = /^(RDAP|ICANN|IANA|ERRP|EPP|DNS|NameSilo|Cloudflare|Dynadot|Namecheap|Porkbun|DropCatch|Park\.io|Verisign|Account|Funds|Not|PayPal|CO|Registry)$/;
+  const PROPER = /^(RDAP|ICANN|IANA|ERRP|EPP|DNS|NameSilo|Cloudflare|Dynadot|Namecheap|Porkbun|DropCatch|Park\.io|Verisign|Account|Funds|Not|PayPal|CO|Registry|Google)$/;
   for (const post of posts()) {
     const text = prose(post);
     assert.doesNotMatch(text, banned, post.slug);
@@ -166,6 +167,8 @@ test("gate 5: every price, count and date in a post traces to data/blog or the e
   for (const record of FACTS) if (typeof record.value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(record.value)) dates.add(record.value);
   const summary = rdapSummary();
   for (const key of ["queriedDate", "auctionEndFirst", "auctionEndLast", "expiryFirst", "expiryLast", "lastChangedFirst", "lastChangedLast"]) dates.add(summary[key]);
+  const auctions = auctionSnapshotSummary();
+  for (const key of ["fetchedDate", "endFirst", "endLast"]) dates.add(auctions[key]);
 
   for (const post of posts()) {
     const postDates = new Set([...dates, post.datePublished, ...post.evidence.numbers.map((item) => item.date)]);
@@ -247,6 +250,23 @@ test("RDAP sample: aggregates are recomputed from the stored rows", () => {
   assert.equal(summary.redemption + summary.pendingDelete + summary.renewed, summary.total);
   assert.deepEqual(summary.registrars, ["NameSilo, LLC"]);
   assert.ok(summary.gapMin <= summary.gapMax);
+});
+
+test("auction snapshot: aggregates are recomputed from the stored rows", () => {
+  const snapshot = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "namesilo-auctions-snapshot.json"), "utf8"));
+  const summary = auctionSnapshotSummary();
+  const bidIndex = snapshot.fields.indexOf("bidsQuantity");
+  assert.equal(summary.total, snapshot.rows.length);
+  assert.equal(summary.total, snapshot.count);
+  assert.equal(summary.fetched - summary.excluded, summary.total);
+  assert.equal(summary.withBid, snapshot.rows.filter((row) => row[bidIndex] > 0).length);
+  assert.equal(summary.withBid + summary.noBid, summary.total);
+  const { latest, middle, old } = summary.years;
+  assert.equal(latest.count + middle.count + old.count, summary.total);
+  assert.equal(latest.withBid + middle.withBid + old.withBid, summary.withBid);
+  assert.equal(summary.tlds.reduce((sum, entry) => sum + entry.count, 0), summary.total);
+  assert.equal(summary.commonOpeningCount + summary.otherOpenings, summary.total);
+  assert.equal(summary.fetchedDate, SOURCES.auctionSnapshot.checked);
 });
 
 test("HTML: H1 then the direct answer before any chrome; Sources then disclosure last; Article, FAQPage and breadcrumb JSON-LD", () => {

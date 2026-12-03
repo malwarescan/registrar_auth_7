@@ -20,7 +20,7 @@ module.exports = {
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-03",
   status: "approved",
-  critic: { date: "2026-12-03", passes: 3, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 3)" },
+  critic: { date: "2026-12-04", passes: 17, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 3 on 2026-12-03; new first lead sentence of 2026-12-04 re-checked, clean on pass 17)" },
   approval: { by: "site owner (in chat: \"publish all of them now\")", date: "2026-12-03" },
   evidence: {
     trigger:
@@ -60,7 +60,7 @@ module.exports = {
 
     return {
       lead: [
-        `Backorder a .com once its RDAP status reads \`redemption period\` or \`pending delete\`: from deletion it has ${rgp} days of redemption, when only the previous owner can restore it, then ${pd} days of pending delete before it drops. In a sample of ${s.total} expired .com names from NameSilo auctions that ended ${dateSpan(s.auctionEndFirst, s.auctionEndLast)}, our lookups on ${longDate(s.queriedDate)} found ${s.redemption} in \`redemption period\` and ${s.renewed} with a ${s.renewedExpiryYears.join(", ")} expiry, renewed or sold at auction before deletion, which no backorder can catch.`,
+        `An expired .com cannot be registered right away at any registrar: it stays registered until deleted and drops only after the redemption and pending-delete periods, and before deletion its registrar may auction it (NameSilo on days ${nsFrom}-${nsTo} after expiry, cancelled if the owner renews by day ${val("namesilo.renewBeforeDay") - 1}; Porkbun possibly at a third-party auction on days ${range("porkbun.auctionListDays")}). Backorder a .com once its RDAP status reads \`redemption period\` or \`pending delete\`: from deletion it has ${rgp} days of redemption, when only the previous owner can restore it, then ${pd} days of pending delete before it drops. In a sample of ${s.total} expired .com names from NameSilo auctions that ended ${dateSpan(s.auctionEndFirst, s.auctionEndLast)}, our lookups on ${longDate(s.queriedDate)} found ${s.redemption} in \`redemption period\` and ${s.renewed} with a ${s.renewedExpiryYears.join(", ")} expiry, renewed or sold at auction before deletion, which no backorder can catch.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },

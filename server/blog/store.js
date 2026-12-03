@@ -172,6 +172,12 @@ function auctionSnapshotSummary() {
       middle: band(`2015-${latestYear - 1}`, (row) => row.createdYear >= 2015 && row.createdYear < latestYear),
       old: band("before 2015", (row) => row.createdYear < 2015),
     },
+    // The same age bands within .com only, so the age gap is not just the extension mix.
+    comYears: {
+      latest: band(String(latestYear), (row) => row.tld === "com" && row.createdYear === latestYear),
+      middle: band(`2015-${latestYear - 1}`, (row) => row.tld === "com" && row.createdYear >= 2015 && row.createdYear < latestYear),
+      old: band("before 2015", (row) => row.tld === "com" && row.createdYear < 2015),
+    },
     oldest: Math.min(...rows.map((row) => row.createdYear)),
     tldCount: tlds.length,
     tlds,
@@ -233,6 +239,7 @@ function allowedNumbers() {
   add(auctions.topBid);
   add(auctions.latestMonths);
   add(Object.values(auctions.years));
+  add(Object.values(auctions.comYears));
   add(auctions.tlds.slice(0, 12));
   // RFC numbers and the RDAP example the posts show.
   add([8056]);

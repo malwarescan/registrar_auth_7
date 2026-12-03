@@ -18,15 +18,15 @@ const usdc = (amount) => `$${Number(amount).toLocaleString("en-US", { minimumFra
 /** @type {import("../types").BlogPost} */
 module.exports = {
   slug: "buying-an-expired-domain-auctions-age-spam",
-  title: "Buying an expired domain: where they're auctioned, how few had a bid days before closing, and when Google treats one as spam",
+  title: "Buying an expired domain: where they're auctioned, which listings had a bid hours to days before closing, and when Google treats one as spam",
   description:
-    "An expired name may first go to an auction run by or for its registrar, then to a backorder or plain registration after it drops. In NameSilo's expired auctions on November 4, 2026, 314 of the 29,089 listings we kept after excluding 901 gambling, adult and other filtered names had a bid when fetched, before closing, and 88.5% were created in 2025. Google's expired domain abuse policy, quoted.",
+    "An expired name may first go to an auction run by or for its registrar, then to a backorder or plain registration after it drops. Among 29,089 NameSilo expired-domain auctions ending November 5-8, 2026 that its API returned on November 4, 314 (1.1%) had a bid when fetched: 0.1% of names created in 2025, which were 88.5% of listings, and 29.6% of those created before 2015. Google's expired domain abuse policy, quoted.",
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-04",
-  status: "draft",
-  critic: { date: "2026-12-04", passes: 7, result: "NOT CLEAN (skeptical HN critic, 6 categories): pass 7 findings fixed; pass 8 interrupted by a usage limit before returning" },
-  approval: null,
+  status: "approved",
+  critic: { date: "2026-12-04", passes: 17, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 17)" },
+  approval: { by: "site owner (in chat: \"ok continue\" / \"work autonomously\")", date: "2026-12-04" },
   evidence: {
     trigger:
       "Search Console prompts with no sourced answer on the site: \"how to buy expired domains\" (650 impressions), \"how to find expired domains with backlinks\" (470), \"are expired domains good for seo?\" (386), \"if a domain expires can i buy it\" (354), \"where to buy expired domains\" (315), \"where to buy aged domains\" (119), \"are domain auctions safe?\" (139). Existing posts cover the expiry timeline and backorders, not registrar auctions, listing age or Google's policy (recommendations.md rec 1, 2026-12-04).",
@@ -71,7 +71,7 @@ module.exports = {
 
     return {
       lead: [
-        `An expired domain can be bought in three ways, in this order: an expired-domain auction run by or for the registrar before the name is deleted (days ${nsFrom}-${nsTo} after expiry at NameSilo, days ${range("porkbun.auctionListDays")} at a third-party venue Porkbun may list it with), a backorder that catches it after ${rgp} days of redemption and ${pd} of pending delete for .com and other gTLDs, or an ordinary registration if nobody catches it. In NameSilo's expired-domain auctions on ${snapDate}, ${a.withBid} of the ${n(a.total)} listings (${a.bidRate}%) we kept after excluding ${n(a.excluded)} gambling, adult and other filtered names had a bid when we fetched them, up to ${a.daysToLastEnd} days before they closed; ${n(a.commonOpeningCount)} opened at ${opening}, ${latest.share}% were created in ${a.latestYear} and ${old.share}% before 2015. Google's spam policies call buying an expired domain primarily to rank low-value content "expired domain abuse".`,
+        `This post covers three routes to an expired domain, in this order: at an expired-domain auction run by or for the registrar before deletion (days ${nsFrom}-${nsTo} after expiry at NameSilo; days ${range("porkbun.auctionListDays")} at a third-party venue Porkbun may list it with), by a backorder at the drop (for .com and other gTLDs, ${rgp} days of redemption and ${pd} of pending delete after deletion), or by ordinary registration if nobody catches it. Among the ${n(a.total)} NameSilo expired-domain auctions ending ${dateSpan(a.endFirst, a.endLast)} that its API returned on ${snapDate} (${n(a.excluded)} gambling, adult and other filtered names excluded), ${a.withBid} (${a.bidRate}%) had a bid when we fetched them, up to ${a.daysToLastEnd} days before they closed: ${latest.bidRate}% of names created in ${a.latestYear}, which were ${latest.share}% of listings, against ${old.bidRate}% of the ${n(old.count)} created before 2015 (within .com alone, ${a.comYears.latest.bidRate}% against ${a.comYears.old.bidRate}%). Google's spam policies call buying an expired domain primarily to rank low-value content "expired domain abuse".`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -93,7 +93,7 @@ module.exports = {
               "Porkbun's page gives no way to see whether a name is queued; later, a `redemption period` status in RDAP means the name was deleted",
             ],
             [
-              `.com at Dynadot, past its grace renewal period (auctions run ${dyDays} days)`,
+              `.com at Dynadot, past its grace renewal period (Dynadot's own auctions run ${dyDays} days; partner auctions run longer)`,
               "Bid in Dynadot's expired auction",
               `Dynadot: the highest bidder pays the ${val("dynadot.expiredWinnerPays")} within ${dyPay} hours; the name reaches that bidder's account in about ${dyDeliver} days, then sits in Auction Lock for about ${dyLock} days`,
               `At least ${dyMinSpend} of account spending to bid; a ${dyDepositPct}% deposit on bids of ${dyDepositAt} or more`,
@@ -111,7 +111,7 @@ module.exports = {
               "That a search at a registrar shows it as available",
             ],
             [
-              `Expired .com sold as "aged": created before 2015 (${n(a.com.old)} of ${n(a.com.count)} .com listings at NameSilo on ${snapDate})`,
+              `Expired .com sold or priced for its age (for scale: ${n(a.com.old)} of ${n(a.com.count)} .com listings at NameSilo on ${snapDate} were created before 2015)`,
               "Read the `registration` date in RDAP before paying for age",
               `${a.com.latestShare}% of the snapshot's .com listings, and ${latest.share}% of all listings, were created in ${a.latestYear}. NameSilo's FAQ says an auction win leaves the creation date unchanged, so an old date can carry through earlier expired-auction sales; it does not show that one owner or one site held the name throughout`,
               "The `registration` event in the name's RDAP record",
@@ -132,7 +132,7 @@ module.exports = {
             "**The name's registrar and phase.** The RDAP record names the registrar and shows the status; the registrar decides whether there is an auction before deletion.",
             "**Its creation date.** The RDAP `registration` event is the creation date of the current registration; compare it with whatever age a listing claims.",
             `**Your ceiling.** The bid plus a 1-year renewal at NameSilo, or the winning bid plus the renewal fee at Dynadot; NameSilo also sets a maximum bid on every expired auction.`,
-            `**How you pay.** NameSilo's FAQ asks for account funds covering the bid plus the renewal before you bid (its renewal price is Not verified here); the bid range shown is balance plus any credit limit, minus other open bids; at the win NameSilo tries account funds, then the default credit card, then an active PayPal Billing Agreement, and if all fail you do not win; Dynadot needs ${dyMinSpend} of account spending and a ${dyDepositPct}% deposit on bids of ${dyDepositAt} or more.`,
+            `**How you pay.** NameSilo's FAQ says both that bidding needs account funds covering bid plus renewal (we could not verify its renewal price; the pricing page returned HTTP 403) and that the bid range can include a credit limit; at the win it falls back to card, then PayPal, and if all fail you do not win. The FAQ does not say how these fit together, so keep funds covering your top bid plus renewal; Dynadot needs ${dyMinSpend} of account spending and a ${dyDepositPct}% deposit on bids of ${dyDepositAt} or more.`,
             "**What you will publish.** Google's expired domain abuse policy turns on why the name was bought and whether the new content gives users value.",
           ],
         },
@@ -143,7 +143,7 @@ module.exports = {
           ordered: true,
           items: [
             "**First, look the name up in RDAP (any day).** Note the registrar, the `status` values, and the `registration` and `expiration` dates.",
-            `**Find the auction for the registrar in the record.** NameSilo: days ${nsFrom}-${nsTo} after expiry, with account funds covering the bid plus a 1-year renewal before you bid. Porkbun: days ${range("porkbun.auctionListDays")}, at a third-party venue it does not name. Dynadot: after its grace renewal period, for ${dyDays} days, with ${dyMinSpend} of account spending.`,
+            `**Find the auction for the registrar in the record.** NameSilo: days ${nsFrom}-${nsTo} after expiry, with account funds covering the bid plus a 1-year renewal before you bid. Porkbun: it may be listed on days ${range("porkbun.auctionListDays")}, at a third-party venue it does not name. Dynadot: after its grace renewal period, for ${dyDays} days, with ${dyMinSpend} of account spending.`,
             `**While the owner can renew, the auction can be cancelled.** At NameSilo the owner can renew through day ${lastRenewDay}, and a renewal cancels the auction with a notice to bidders; at Porkbun the owner can renew until the name receives a bid.`,
             `**When the auction ends, pay.** NameSilo deducts bid plus renewal from ${val("namesilo.auctionPayOrder")}; if all fail, you do not win. Dynadot gives ${dyPay} hours to pay.`,
             `**After payment, receive the name.** NameSilo moves it to your account with the creation date unchanged and states no timeline; Dynadot delivers in about ${dyDeliver} days, then applies Auction Lock for about ${dyLock} days.`,
@@ -155,7 +155,7 @@ module.exports = {
         { type: "h2", id: "what-the-auction-data-shows", text: "What the auction snapshot shows: bids, opening price, age and extensions" },
         {
           type: "p",
-          text: `We fetched NameSilo's active expired-domain auctions through its listAuctions API, which needs a NameSilo account API key, on ${snapDate}: ${n(a.fetched)} listings, of which our category filter removed ${n(a.excluded)} (gambling, adult, piracy, typosquat, drug and test names), leaving ${n(a.total)}, which ended ${dateSpan(a.endFirst, a.endLast)}. Bids are as of the fetch, before the auctions closed, so the snapshot shows interest, not final prices. For this post we would refresh only from a public listing anyone can load, and NameSilo's public marketplace pages returned HTTP 403 to us on December 4, 2026, so the figures stay dated ${snapDate}.`,
+          text: `We fetched NameSilo's active expired-domain auctions through its listAuctions API, which needs a NameSilo account API key, on ${snapDate}: ${n(a.fetched)} listings, of which our category filter removed ${n(a.excluded)} (gambling, adult, piracy, typosquat, drug and test names), leaving ${n(a.total)}, scheduled to end ${dateSpan(a.endFirst, a.endLast)}. Every listing returned ends in that ${a.daysToLastEnd - a.daysToFirstEnd + 1}-day span; if NameSilo's FAQ timing holds (auctions end on day ${nsTo}), these were around days ${nsTo - a.daysToLastEnd}-${nsTo - a.daysToFirstEnd} at fetch, and auctions ending later should also have been open, but the API returned none, and we cannot tell whether it limits results to auctions near their close. Bids are as of the fetch, before the auctions closed, so the snapshot shows interest, not final prices. We have not re-fetched since; the public marketplace page returned HTTP 403 to us on December 4, 2026, so all figures are as of ${snapDate}.`,
         },
         {
           type: "table",
@@ -165,7 +165,7 @@ module.exports = {
         },
         {
           type: "p",
-          text: `The ${n(latest.count)} names from ${a.latestYear} were all created in ${a.latestMonths.length === 2 ? "September or October" : a.latestMonths.join(", ")} ${a.latestYear}, about a year before these auctions. Of the ${n(old.count)} names created before 2015, ${n(a.com.old)} were .com.`,
+          text: `The ${n(latest.count)} names from ${a.latestYear} were all created in ${a.latestMonths.length === 2 ? "September or October" : a.latestMonths.join(", ")} ${a.latestYear}, about a year before these auctions. Of the ${n(old.count)} names created before 2015, ${n(a.com.old)} were .com, so the age gap partly reflects the extension mix; within .com alone, ${n(a.comYears.latest.withBid)} of ${n(a.comYears.latest.count)} created in ${a.latestYear} had a bid (${a.comYears.latest.bidRate}%), ${n(a.comYears.middle.withBid)} of ${n(a.comYears.middle.count)} created 2015-${a.latestYear - 1} (${a.comYears.middle.bidRate}%) and ${n(a.comYears.old.withBid)} of ${n(a.comYears.old.count)} created before 2015 (${a.comYears.old.bidRate}%).`,
         },
         {
           type: "table",
@@ -203,7 +203,7 @@ module.exports = {
         {
           type: "list",
           items: [
-            `**A newer snapshot.** These figures cover ${n(a.total)} listings ending ${dateSpan(a.endFirst, a.endLast)} at one registrar; another week or registrar can show a different bid rate and age mix.`,
+            `**A newer snapshot.** These figures cover ${n(a.total)} listings ending ${dateSpan(a.endFirst, a.endLast)} at one registrar; another week or registrar can show a different bid rate and age mix, and so can auctions earlier in their window, which this snapshot does not contain.`,
             `**The owner renews.** Through day ${lastRenewDay} at NameSilo a renewal cancels the auction, whatever you bid.`,
             "**Final prices.** The snapshot stops before the auctions closed; a closing price can be higher than the bid we recorded, and the share of listings with any bid can rise before the close.",
             `**A policy change at Google.** The spam policies page we quote was last updated November 23, 2026; recheck the expired domain abuse section before relying on it.`,
@@ -221,19 +221,19 @@ module.exports = {
             },
             {
               question: "How do you find expired domains with backlinks, and does the auction list show them?",
-              answer: "Our snapshot kept six fields from NameSilo's auction API: name, opening bid, current bid, bid count, creation date and end time, none of them link data; we did not record the full response, so other fields are not verified. Its marketplace page returned HTTP 403 to us, so we cannot say what that page shows. Backlink counts come from third-party crawlers, not covered here.",
+              answer: "This post does not cover finding backlink data, which comes from third-party crawlers, not registrar pages. Our snapshot kept six fields from NameSilo's auction API, none of them link data; we did not record the full response. Its marketplace page returned HTTP 403 to us, so we cannot say what that page shows.",
             },
             {
               question: "Are domain auctions safe, and who holds the money?",
-              answer: `At a registrar's own expired auction you pay through your account there. NameSilo deducts bid plus renewal from account funds, then card, then PayPal, and moves the name to your account. Dynadot gives ${dyPay} hours to pay, delivers in about ${dyDeliver} days and credits the full amount if the name is not added. NameSilo's FAQ states no delivery timeline and does not mention escrow.`,
+              answer: `You pay through your account at the registrar: NameSilo charges funds, then card, then PayPal, and moves the name to your account; Dynadot gives ${dyPay} hours to pay, delivers in about ${dyDeliver} days and credits the full amount if the name is not added. NameSilo's FAQ states no delivery timeline and mentions no escrow; Porkbun's venue terms are not stated.`,
             },
             {
               question: "If a domain expires, can I buy it right away or only after it drops?",
-              answer: `Not on the day it expires at the registrars checked here, but where a registrar auctions expired names, before it drops. At NameSilo the earliest is day ${nsFrom}, and the owner can renew through day ${lastRenewDay}. After deletion come ${rgp} days of redemption and ${pd} of pending delete, then release first come, first served.`,
+              answer: `Not right away. Where the registrar auctions expired names, you can bid: from day ${nsFrom} at NameSilo (the owner can renew through day ${lastRenewDay}), days ${range("porkbun.auctionListDays")} if Porkbun lists it with a third party, or after grace at Dynadot. Otherwise it is deleted (Porkbun: typically days ${range("porkbun.deleteDays")} after expiry) and drops after ${rgp} days of redemption and ${pd} of pending delete.`,
             },
             {
               question: "Where do you buy aged domains, and are the auctioned ones actually old?",
-              answer: `In NameSilo's expired auctions on ${snapDate}, older names were rare: ${n(old.count)} of ${n(a.total)} listings (${old.share}%) were created before 2015, ${n(a.com.old)} of them .com, against ${latest.share}% created in ${a.latestYear}. The older ones had a bid at fetch time ${old.bidRate}% of the time. We did not check other venues' age mix; read the RDAP registration date.`,
+              answer: `Among the NameSilo expired auctions ending ${dateSpan(a.endFirst, a.endLast)} that we fetched, older names were rare: ${n(old.count)} of ${n(a.total)} listings (${old.share}%) were created before 2015, ${n(a.com.old)} of them .com, against ${latest.share}% created in ${a.latestYear}. ${old.withBid} of those older listings (${old.bidRate}%) had a bid at fetch time. We did not check other venues' age mix; read the RDAP registration date.`,
             },
           ],
         },

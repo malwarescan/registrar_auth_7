@@ -99,9 +99,10 @@
    "pageDate": "2026-11-25"
   },
   "dynadotBackorderAuction": {
-   "label": "Dynadot Help: Backorder auctions",
+   "label": "Dynadot Help: What is a backorder auction? (updated December 8, 2025)",
    "url": "https://www.dynadot.com/help/question/backorder-auction",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03",
+   "pageDate": "2025-12-08"
   },
   "namecheapGrace": {
    "label": "Namecheap Knowledgebase: TLDs' grace periods (updated November 12, 2026)",
@@ -133,9 +134,10 @@
    "pageDate": "2026-10-08"
   },
   "catchclubResolved": {
-   "label": "NameSilo: How multiple domain backorders are resolved (catch.club)",
+   "label": "NameSilo Blog: How multiple backorders are resolved (catch.club; January 15, 2026)",
    "url": "https://www.namesilo.com/blog/en/domain-backorder/how-multiple-backorders-are-resolved",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03",
+   "pageDate": "2026-01-15"
   },
   "porkbunExpiry": {
    "label": "Porkbun Knowledge Base: What happens after a domain expires? (updated March 20, 2026)",
@@ -150,24 +152,24 @@
    "pageDate": "2026-08-19"
   },
   "dropcatchBackorders": {
-   "label": "DropCatch: How it works, backorders",
+   "label": "DropCatch: How it works, backorders (page text; the per-TLD price list did not load)",
    "url": "https://www.dropcatch.com/hiw/backorders",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03"
   },
   "dropcatchAuctions": {
    "label": "DropCatch: How it works, public auctions",
    "url": "https://www.dropcatch.com/hiw/auctions",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03"
   },
   "parkioPricing": {
    "label": "Park.io: Pricing",
    "url": "https://park.io/pricing",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03"
   },
   "parkioHome": {
    "label": "Park.io: Home page (list of available extensions)",
    "url": "https://park.io/",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03"
   },
   "auctionSnapshot": {
    "label": "URL Snatcher data: NameSilo expired-domain auction snapshot (fetched November 4, 2026)",
@@ -175,13 +177,50 @@
    "checked": "2026-11-04"
   },
   "dynadotPlaceBackorder": {
-   "label": "Dynadot Help: How do I place a backorder request for a pending delete domain?",
+   "label": "Dynadot Help: How do I place a backorder request for a pending delete domain? (updated November 12, 2026)",
    "url": "https://www.dynadot.com/help/question/place-a-backorder",
-   "checked": "2026-11-30"
+   "checked": "2026-12-03",
+   "pageDate": "2026-11-12"
   },
   "rdapSample": {
    "label": "URL Snatcher's own RDAP lookups: 54 sample .com names from the November 4, 2026 auction snapshot, queried at Verisign RDAP on December 3, 2026 (data file)",
    "url": "/blog/data/rdap-sample-2026-12-03.json",
+   "checked": "2026-12-03"
+  },
+  "parkioFaq": {
+   "label": "Park.io: Support / FAQ",
+   "url": "https://park.io/faq",
+   "checked": "2026-12-03"
+  },
+  "catchclubHowItWorks": {
+   "label": "catch.club: How to backorder domains with catch.club",
+   "url": "https://catch.club/how-it-works",
+   "checked": "2026-12-03"
+  },
+  "dynadotBackorderService": {
+   "label": "Dynadot Help: Do you have a backordering service? (updated July 22, 2025)",
+   "url": "https://www.dynadot.com/help/question/backorder-service",
+   "checked": "2026-12-03",
+   "pageDate": "2025-07-22"
+  },
+  "dynadotBackorderList": {
+   "label": "Dynadot: Backorder list with prices (returned an HTTP 403 browser-check page to our request on 2026-12-03; not bypassed)",
+   "url": "https://www.dynadot.com/market/backorder",
+   "checked": "2026-12-03"
+  },
+  "snapnamesFaq": {
+   "label": "SnapNames: FAQ (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
+   "url": "https://www.snapnames.com/faq",
+   "checked": "2026-12-03"
+  },
+  "namejetHome": {
+   "label": "NameJet: Home page (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
+   "url": "https://www.namejet.com/",
+   "checked": "2026-12-03"
+  },
+  "godaddyBackorder": {
+   "label": "GoDaddy: Domain backorder page (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
+   "url": "https://www.godaddy.com/domains/domain-backorder",
    "checked": "2026-12-03"
   }
  }

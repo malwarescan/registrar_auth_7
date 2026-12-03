@@ -1,0 +1,188 @@
+{
+ "description": "Official sources behind /blog posts. Every fact in data/blog/facts.json points to one of these keys. checked = the date the page was read (YYYY-MM-DD); pageDate = the date the page itself shows, when it shows one.",
+ "sources": {
+  "icannErrp": {
+   "label": "ICANN: Expired Registration Recovery Policy (ERRP)",
+   "url": "https://www.icann.org/en/resources/registrars/consensus-policies/errp",
+   "checked": "2026-12-03"
+  },
+  "icannExpiryFaq": {
+   "label": "ICANN: FAQs for registrants, domain name renewals and expiration",
+   "url": "https://www.icann.org/resources/pages/domain-name-renewal-expiration-faqs-2018-12-07-en",
+   "checked": "2026-11-12"
+  },
+  "icannEpp": {
+   "label": "ICANN: EPP status codes, what they mean and why you should know",
+   "url": "https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en",
+   "checked": "2026-11-12"
+  },
+  "icannWdrp": {
+   "label": "ICANN: Whois Data Reminder Policy (WDRP)",
+   "url": "https://www.icann.org/resources/pages/wdrp-2012-02-25-en",
+   "checked": "2026-12-03"
+  },
+  "icannLookup": {
+   "label": "ICANN Lookup (registration data)",
+   "url": "https://lookup.icann.org/",
+   "checked": "2026-12-03"
+  },
+  "rfc8056": {
+   "label": "IETF RFC 8056: EPP and RDAP status mapping (January 2017)",
+   "url": "https://www.rfc-editor.org/rfc/rfc8056",
+   "checked": "2026-12-03"
+  },
+  "ianaBootstrap": {
+   "label": "IANA: RDAP bootstrap file for domain names (publication 2026-12-02)",
+   "url": "https://data.iana.org/rdap/dns.json",
+   "checked": "2026-12-03",
+   "pageDate": "2026-12-02"
+  },
+  "verisignRdap": {
+   "label": "Verisign: .com RDAP server (listed for .com in the IANA bootstrap file)",
+   "url": "https://rdap.verisign.com/com/v1/",
+   "checked": "2026-12-03"
+  },
+  "coRegistrarGuide": {
+   "label": ".CO Registry: Registrar guide, version 3.00.00 (January 2026)",
+   "url": "https://registry.co/registrar-guide",
+   "checked": "2026-12-03",
+   "pageDate": "2026-01"
+  },
+  "coExpiredPolicy": {
+   "label": ".CO Registry: Expired Domain Policy (takes effect October 1, 2026)",
+   "url": "https://registry.co/co-expired-domain-policy",
+   "checked": "2026-12-03"
+  },
+  "nicIoTerms": {
+   "label": "NIC.IO: Terms and conditions (no expiry, redemption or pending-delete periods stated)",
+   "url": "https://nic.io/terms.htm",
+   "checked": "2026-12-03"
+  },
+  "nicAiFaq": {
+   "label": "nic.ai: FAQ (no expiry, redemption or pending-delete periods stated)",
+   "url": "https://www.nic.ai/faq",
+   "checked": "2026-12-03"
+  },
+  "cloudflareFaq": {
+   "label": "Cloudflare Registrar: FAQ, expiration timeline and restores (page modified 2026-08-03)",
+   "url": "https://developers.cloudflare.com/registrar/faq/",
+   "checked": "2026-12-03",
+   "pageDate": "2026-08-03"
+  },
+  "cloudflareRenew": {
+   "label": "Cloudflare Registrar: Renew domains (page modified 2026-04-24)",
+   "url": "https://developers.cloudflare.com/registrar/account-options/renew-domains/",
+   "checked": "2026-12-03",
+   "pageDate": "2026-04-24"
+  },
+  "dynadotRestore": {
+   "label": "Dynadot Help: What is a restore? (updated November 12, 2026)",
+   "url": "https://www.dynadot.com/community/help/question/what-is-a-restore",
+   "checked": "2026-12-03",
+   "pageDate": "2026-11-12"
+  },
+  "dynadotTlds": {
+   "label": "Dynadot: Domain pricing by TLD, regular account prices in USD",
+   "url": "https://www.dynadot.com/domain/tlds",
+   "checked": "2026-12-03"
+  },
+  "dynadotSetAutoRenew": {
+   "label": "Dynadot Help: How do I set my domain to auto-renew? (updated November 16, 2026)",
+   "url": "https://www.dynadot.com/help/question/set-auto-renew",
+   "checked": "2026-12-03",
+   "pageDate": "2026-11-16"
+  },
+  "dynadotAutoRenewPayment": {
+   "label": "Dynadot Help: Auto-renew payment (updated November 25, 2026)",
+   "url": "https://www.dynadot.com/help/question/auto-renew-payment",
+   "checked": "2026-12-03",
+   "pageDate": "2026-11-25"
+  },
+  "dynadotBackorderAuction": {
+   "label": "Dynadot Help: Backorder auctions",
+   "url": "https://www.dynadot.com/help/question/backorder-auction",
+   "checked": "2026-11-30"
+  },
+  "namecheapGrace": {
+   "label": "Namecheap Knowledgebase: TLDs' grace periods (updated November 12, 2026)",
+   "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/9916/2207/tlds-grace-periods/",
+   "checked": "2026-12-03",
+   "pageDate": "2026-11-12"
+  },
+  "namecheapAfterExpiry": {
+   "label": "Namecheap Knowledgebase: What happens to my domain name after it expires? (updated July 11, 2024)",
+   "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/10064/2207/what-happens-to-my-domain-name-after-it-expires/",
+   "checked": "2026-12-03",
+   "pageDate": "2024-07-11"
+  },
+  "namecheapRedemptionFee": {
+   "label": "Namecheap Knowledgebase: Why is the redemption fee so high? (updated January 22, 2026)",
+   "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/1420/2207/why-is-the-redemption-fee-so-high/",
+   "checked": "2026-12-03",
+   "pageDate": "2026-01-22"
+  },
+  "namesiloFaq": {
+   "label": "NameSilo: Expired Domain Auction FAQ",
+   "url": "https://www.namesilo.com/Support/Expired-Domain-Auction-Frequently-Asked-Questions",
+   "checked": "2026-12-03"
+  },
+  "namesiloAccountFunds": {
+   "label": "NameSilo Blog: Preventing expiration, how NameSilo Account Funds work (October 8, 2026)",
+   "url": "https://www.namesilo.com/blog/en/domain-name-search/preventing-expiration-how-namesilo-account-funds-work",
+   "checked": "2026-12-03",
+   "pageDate": "2026-10-08"
+  },
+  "catchclubResolved": {
+   "label": "NameSilo: How multiple domain backorders are resolved (catch.club)",
+   "url": "https://www.namesilo.com/blog/en/domain-backorder/how-multiple-backorders-are-resolved",
+   "checked": "2026-11-30"
+  },
+  "porkbunExpiry": {
+   "label": "Porkbun Knowledge Base: What happens after a domain expires? (updated March 20, 2026)",
+   "url": "https://kb.porkbun.com/article/37-what-happens-after-a-domain-expires",
+   "checked": "2026-12-03",
+   "pageDate": "2026-03-20"
+  },
+  "porkbunAutoRenew": {
+   "label": "Porkbun Knowledge Base: How to toggle auto-renew (updated August 19, 2026)",
+   "url": "https://kb.porkbun.com/article/70-how-to-turn-off-auto-renew",
+   "checked": "2026-12-03",
+   "pageDate": "2026-08-19"
+  },
+  "dropcatchBackorders": {
+   "label": "DropCatch: How it works, backorders",
+   "url": "https://www.dropcatch.com/hiw/backorders",
+   "checked": "2026-11-30"
+  },
+  "dropcatchAuctions": {
+   "label": "DropCatch: How it works, public auctions",
+   "url": "https://www.dropcatch.com/hiw/auctions",
+   "checked": "2026-11-30"
+  },
+  "parkioPricing": {
+   "label": "Park.io: Pricing",
+   "url": "https://park.io/pricing",
+   "checked": "2026-11-30"
+  },
+  "parkioHome": {
+   "label": "Park.io: Home page (list of available extensions)",
+   "url": "https://park.io/",
+   "checked": "2026-11-30"
+  },
+  "auctionSnapshot": {
+   "label": "URL Snatcher data: NameSilo expired-domain auction snapshot (fetched November 4, 2026)",
+   "url": "/data/domain-listings",
+   "checked": "2026-11-04"
+  },
+  "dynadotPlaceBackorder": {
+   "label": "Dynadot Help: How do I place a backorder request for a pending delete domain?",
+   "url": "https://www.dynadot.com/help/question/place-a-backorder",
+   "checked": "2026-11-30"
+  },
+  "rdapSample": {
+   "label": "URL Snatcher's own RDAP lookups: 54 sample .com names from the November 4, 2026 auction snapshot, queried at Verisign RDAP on December 3, 2026 (data file)",
+   "url": "/blog/data/rdap-sample-2026-12-03.json",
+   "checked": "2026-12-03"
+  }
+ }
+}

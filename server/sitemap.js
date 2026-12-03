@@ -2,6 +2,15 @@ const { listPublishedIntents } = require("./published-catalog");
 const { listSitemapCandidates } = require("./candidate-store/durable-candidates");
 const { toAbsolutePublicUrl } = require("./public-url");
 const { listGuideSlugs, getGuide, MODIFIED: GUIDES_MODIFIED } = require("./guides/guide-content");
+const { listPublishedPosts, renderPost, blogPostPath } = require("./blog/posts");
+
+// Approved blog posts only; /blog itself is listed once at least one is approved.
+function listBlogSitemapEntries(posts = listPublishedPosts()) {
+  if (!posts.length) return [];
+  const rendered = posts.map(renderPost);
+  const newest = rendered.map((post) => post.dateModified).sort().at(-1);
+  return [{ pathname: "/blog", lastmod: newest }, ...rendered.map((post) => ({ pathname: blogPostPath(post.slug), lastmod: post.dateModified }))];
+}
 
 // Loaded lazily: the hub renderer pulls in the store modules.
 function listIndexableHubEntries() {
@@ -61,6 +70,7 @@ function getCoreSitemapPaths() {
     "/data/domain-graph",
     "/guides",
     ...listGuideSlugs().map((slug) => `/guides/${slug}`),
+    ...listBlogSitemapEntries().map((entry) => entry.pathname),
     // Auction hubs: /auctions always, sub-hubs only while they list enough
     // running auctions to be worth indexing.
     ...listIndexableHubEntries().map((entry) => entry.pathname),
@@ -145,11 +155,12 @@ function guideLastmod(pathname) {
 function buildCoreSitemapEntries(options = {}) {
   // Hub lastmod is when the auction data was fetched.
   const hubLastmod = new Map(listIndexableHubEntries().map((entry) => [entry.pathname, formatLastmod(entry.lastmod)]));
+  const blogLastmod = new Map(listBlogSitemapEntries().map((entry) => [entry.pathname, entry.lastmod]));
   return getCoreSitemapPaths().map((pathname) => ({
     pathname: toAbsolutePublicUrl(pathname, options),
     lastmod: hubLastmod.has(pathname)
       ? hubLastmod.get(pathname)
-      : CORE_PAGE_LASTMOD[pathname] || (pathname.startsWith("/guides/") ? guideLastmod(pathname) : null),
+      : CORE_PAGE_LASTMOD[pathname] || blogLastmod.get(pathname) || (pathname.startsWith("/guides/") ? guideLastmod(pathname) : null),
     changefreq: hubLastmod.has(pathname) ? "daily" : "monthly",
   }));
 }
@@ -243,4 +254,5 @@ module.exports = {
   resolveSitemapResponse,
   resolveDomainLastmod,
   formatLastmod,
+  listBlogSitemapEntries,
 };

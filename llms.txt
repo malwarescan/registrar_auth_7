@@ -19,6 +19,7 @@ Live site: https://urlsnatcher.com
   - `/guides/expired-domain-vs-new-domain`
   - `/guides/how-to-estimate-a-fair-bid-for-an-expired-domain`
   - every guide also has a Markdown version at `/guides/{slug}.md` with the same text, tables and sources
+- `/blog` — decision posts on expiring domains (what to do when a name expires, when to backorder by RDAP status, the settings that stop an accidental lapse); each post also has a Markdown version at `/blog/{slug}.md`. Every price and day count comes from registry, registrar or ICANN pages, with the date checked
 - `/methodology/` — how every score is calculated, data source, indexing rules, limitations, glossary
 - `/data/` — data hub: the listing, catalog and graph feeds explained in plain language
 - `/about/` — who runs the site (NameSilo)

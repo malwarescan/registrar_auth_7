@@ -46,6 +46,7 @@ const { resolveUrlVariant } = require("./server/url-variants");
 const { renderCandidatePageHtml } = require("./server/candidate-detail-page");
 const { renderGuideMarkdown, renderGuidePage, renderGuidesIndexPage, resolveGuideRoute } = require("./server/renderers/guides-renderer");
 const { renderAuctionHubPage, resolveAuctionHubRoute } = require("./server/renderers/auction-hubs");
+const { renderBlogIndexPage, renderBlogMarkdown, renderBlogPostPage, resolveBlogRoute } = require("./server/renderers/blog-renderer");
 const { startAuctionRefreshLoop, getAuctionDataMeta, getLastRefreshError } = require("./server/candidate-store/auction-snapshot");
 const { resolveLocalProductAssetPath } = require("./server/product-asset");
 
@@ -597,6 +598,31 @@ const server = http.createServer(async (req, res) => {
       guideRoute.type === "index"
         ? renderGuidesIndexPage(metadataBaseUrl)
         : renderGuidePage(guideRoute.slug, metadataBaseUrl);
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" });
+    res.end(req.method === "HEAD" ? undefined : html);
+    return;
+  }
+
+  // /blog: drafts render outside production only (server/blog/posts.js).
+  const blogRoute = resolveBlogRoute(pathname);
+  if ((req.method === "GET" || req.method === "HEAD") && blogRoute) {
+    const metadataBaseUrl = getMetadataBaseUrl({ port: PORT, isProduction: IS_PRODUCTION });
+    if (blogRoute.type === "data") {
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex" });
+      res.end(req.method === "HEAD" ? undefined : fs.readFileSync(path.join(ROOT, "data", "blog", blogRoute.file)));
+      return;
+    }
+    if (blogRoute.type === "markdown") {
+      res.writeHead(200, {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+        Link: `<${metadataBaseUrl}/blog/${blogRoute.slug}>; rel="canonical"`,
+        "X-Robots-Tag": "noindex",
+      });
+      res.end(req.method === "HEAD" ? undefined : renderBlogMarkdown(blogRoute.slug, metadataBaseUrl));
+      return;
+    }
+    const html = blogRoute.type === "index" ? renderBlogIndexPage(metadataBaseUrl) : renderBlogPostPage(blogRoute.slug, metadataBaseUrl);
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" });
     res.end(req.method === "HEAD" ? undefined : html);
     return;

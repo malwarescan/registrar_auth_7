@@ -1,0 +1,592 @@
+{
+ "description": "Typed facts for /blog posts. Each fact has one value (a number, a day range or the string \"Not verified\"), the source key from sources.json and the date it was checked there. Posts render every price, day count and limit from these records; tests/blog.test.js fails on any number in a post that is not here, computed from here, or in the post's evidence pack.",
+ "facts": [
+  {
+   "id": "icann.rgpDays",
+   "value": 30,
+   "unit": "days",
+   "source": "icannErrp",
+   "checked": "2026-12-03",
+   "note": "All gTLD registries must offer a Redemption Grace Period of 30 days immediately following deletion."
+  },
+  {
+   "id": "icann.errpScope",
+   "value": "gTLD",
+   "source": "icannErrp",
+   "checked": "2026-12-03",
+   "note": "ERRP's provisions are written for gTLD registrations and registries; the page does not mention ccTLDs."
+  },
+  {
+   "id": "icann.pendingDeleteDays",
+   "value": 5,
+   "unit": "days",
+   "source": "icannExpiryFaq",
+   "checked": "2026-11-12",
+   "note": "After redemption, pendingDelete lasts 5 days, then the name is released first come, first served."
+  },
+  {
+   "id": "icann.noticeMonthBefore",
+   "value": [
+    26,
+    35
+   ],
+   "unit": "days before expiry",
+   "source": "icannErrp",
+   "checked": "2026-11-12",
+   "note": "First required renewal notice, about one month before expiry."
+  },
+  {
+   "id": "icann.noticeWeekBefore",
+   "value": [
+    4,
+    10
+   ],
+   "unit": "days before expiry",
+   "source": "icannErrp",
+   "checked": "2026-11-12",
+   "note": "Second required renewal notice, about one week before expiry."
+  },
+  {
+   "id": "icann.noticeAfterExpiry",
+   "value": 5,
+   "unit": "days after expiry",
+   "source": "icannErrp",
+   "checked": "2026-11-12",
+   "note": "At least one more notice within five days after expiry."
+  },
+  {
+   "id": "icann.dnsInterruptDays",
+   "value": 8,
+   "unit": "days",
+   "source": "icannErrp",
+   "checked": "2026-11-12",
+   "note": "If deleted eight or more days after expiry, DNS must be interrupted for at least the last eight days the owner can still renew."
+  },
+  {
+   "id": "icann.wdrp",
+   "value": "at least annually",
+   "source": "icannWdrp",
+   "checked": "2026-12-03",
+   "note": "Registrars must present current registration data to the registrant at least annually; false data can be grounds for cancellation."
+  },
+  {
+   "id": "co.autoRenewGraceDays",
+   "value": 45,
+   "unit": "days",
+   "source": "coRegistrarGuide",
+   "checked": "2026-12-03",
+   "note": "Registry Auto-Renew Grace Period."
+  },
+  {
+   "id": "co.rgpDays",
+   "value": 30,
+   "unit": "days",
+   "source": "coRegistrarGuide",
+   "checked": "2026-12-03",
+   "note": "Redemption Grace Period; restorable during these 30 days."
+  },
+  {
+   "id": "co.pendingDeleteDays",
+   "value": 5,
+   "unit": "days",
+   "source": "coRegistrarGuide",
+   "checked": "2026-12-03",
+   "note": "Purged five days after entering Pending Delete."
+  },
+  {
+   "id": "co.expiredPolicyEffective",
+   "value": "2026-10-01",
+   "source": "coExpiredPolicy",
+   "checked": "2026-12-03",
+   "note": "Registrars may not auction, sell or transfer an expiring or expired .co name without prior written registry authorization; backorders that act only after deletion are not prohibited; the registrant's right to renew or restore is not limited."
+  },
+  {
+   "id": "io.registryLifecycle",
+   "value": "Not verified",
+   "source": "nicIoTerms",
+   "checked": "2026-12-03",
+   "note": "nic.io terms, policy, rules and FAQ pages state no expiry, redemption or pending-delete periods."
+  },
+  {
+   "id": "ai.registryLifecycle",
+   "value": "Not verified",
+   "source": "nicAiFaq",
+   "checked": "2026-12-03",
+   "note": "nic.ai home and FAQ pages state no expiry, redemption or pending-delete periods."
+  },
+  {
+   "id": "rdap.bootstrapTldCount",
+   "value": 1205,
+   "unit": "extensions",
+   "source": "ianaBootstrap",
+   "checked": "2026-12-03",
+   "note": "Extensions listed in the IANA RDAP bootstrap file published 2026-12-02."
+  },
+  {
+   "id": "rdap.bootstrapHasCom",
+   "value": true,
+   "source": "ianaBootstrap",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "rdap.bootstrapHasAi",
+   "value": true,
+   "source": "ianaBootstrap",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "rdap.bootstrapHasIo",
+   "value": false,
+   "source": "ianaBootstrap",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "rdap.bootstrapHasCo",
+   "value": false,
+   "source": "ianaBootstrap",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "cloudflare.graceDays",
+   "value": [
+    1,
+    30
+   ],
+   "unit": "days after expiry",
+   "source": "cloudflareFaq",
+   "checked": "2026-12-03",
+   "note": "Grace period, domain resolves normally."
+  },
+  {
+   "id": "cloudflare.suspensionDays",
+   "value": [
+    31,
+    40
+   ],
+   "unit": "days after expiry",
+   "source": "cloudflareFaq",
+   "checked": "2026-12-03",
+   "note": "Suspension page; renewal still possible."
+  },
+  {
+   "id": "cloudflare.redemptionDays",
+   "value": [
+    41,
+    70
+   ],
+   "unit": "days after expiry",
+   "source": "cloudflareFaq",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "cloudflare.pendingDeleteDays",
+   "value": [
+    71,
+    75
+   ],
+   "unit": "days after expiry",
+   "source": "cloudflareFaq",
+   "checked": "2026-12-03",
+   "note": "Cannot be restored or renewed."
+  },
+  {
+   "id": "cloudflare.restoreFee",
+   "value": "Not verified",
+   "source": "cloudflareFaq",
+   "checked": "2026-12-03",
+   "note": "In most cases there is a restore fee; the amount varies by TLD and is shown before you confirm. No amount is published on the page."
+  },
+  {
+   "id": "cloudflare.ukRenewDays",
+   "value": 90,
+   "unit": "days after expiry",
+   "source": "cloudflareFaq",
+   "checked": "2026-12-03",
+   "note": ".uk names cannot use the standard redemption process but can be renewed, with no restore fee, up to 90 days after expiry."
+  },
+  {
+   "id": "cloudflare.firstAutoRenewDays",
+   "value": 30,
+   "unit": "days before expiry",
+   "source": "cloudflareRenew",
+   "checked": "2026-12-03",
+   "note": "Auto-renew is on by default; first attempt about 30 days before expiry, final attempt the day before."
+  },
+  {
+   "id": "cloudflare.autoRenewRetries",
+   "value": 3,
+   "unit": "retries",
+   "source": "cloudflareRenew",
+   "checked": "2026-12-03",
+   "note": "After a failed charge, three more attempts; then manual renewal."
+  },
+  {
+   "id": "cloudflare.maxRenewYears",
+   "value": 10,
+   "unit": "years",
+   "source": "cloudflareRenew",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "dynadot.graceDays",
+   "value": 30,
+   "unit": "days",
+   "source": "dynadotRestore",
+   "checked": "2026-12-03",
+   "note": "Renewal grace period, typically 30 days, at the regular renewal price."
+  },
+  {
+   "id": "dynadot.redemptionDays",
+   "value": 30,
+   "unit": "days",
+   "source": "dynadotRestore",
+   "checked": "2026-12-03",
+   "note": "Redemption period typically 30 days; all restores include a one-year renewal."
+  },
+  {
+   "id": "dynadot.pendingDeleteDays",
+   "value": 5,
+   "unit": "days",
+   "source": "dynadotRestore",
+   "checked": "2026-12-03",
+   "note": "Pending delete typically 5 days, then released for public registration."
+  },
+  {
+   "id": "dynadot.price.com",
+   "value": {
+    "register": 11.62,
+    "renew": 11.62,
+    "restore": 100.92
+   },
+   "unit": "USD",
+   "source": "dynadotTlds",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "dynadot.price.net",
+   "value": {
+    "register": 7.49,
+    "renew": 12.52,
+    "restore": 103.72
+   },
+   "unit": "USD",
+   "source": "dynadotTlds",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "dynadot.price.org",
+   "value": {
+    "register": 7.99,
+    "renew": 11.64,
+    "restore": 100.26
+   },
+   "unit": "USD",
+   "source": "dynadotTlds",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "dynadot.price.io",
+   "value": {
+    "register": 28.89,
+    "renew": 53.5,
+    "restore": 170.0
+   },
+   "unit": "USD",
+   "source": "dynadotTlds",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "dynadot.price.co",
+   "value": {
+    "register": 2.2,
+    "renew": 31.2,
+    "restore": 260.0
+   },
+   "unit": "USD",
+   "source": "dynadotTlds",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "dynadot.price.ai",
+   "value": "Not verified",
+   "source": "dynadotTlds",
+   "checked": "2026-12-03",
+   "note": ".ai is not in the table on the pricing page."
+  },
+  {
+   "id": "dynadot.autoRenewDaysBefore",
+   "value": 15,
+   "unit": "days before expiry",
+   "source": "dynadotSetAutoRenew",
+   "checked": "2026-12-03",
+   "note": "On failure Dynadot emails and retries every day until the domain leaves the account; setting an expired domain to auto-renew starts a renewal attempt."
+  },
+  {
+   "id": "dynadot.autoRenewPaymentTypes",
+   "value": 3,
+   "unit": "payment types",
+   "source": "dynadotAutoRenewPayment",
+   "checked": "2026-12-03",
+   "note": "Account credit (the default), credit card or linked PayPal; keep enough credit to cover auto-renewals."
+  },
+  {
+   "id": "dynadot.backorderAuctionDays",
+   "value": [
+    7,
+    10
+   ],
+   "unit": "days",
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-11-30"
+  },
+  {
+   "id": "dynadot.backorderPrice",
+   "value": "Not verified",
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-11-30",
+   "note": "Charged only if Dynadot catches the name; the per-domain price list could not be loaded."
+  },
+  {
+   "id": "namecheap.graceDays",
+   "value": 30,
+   "unit": "days",
+   "source": "namecheapGrace",
+   "checked": "2026-12-03",
+   "note": "About 30 days after expiry to renew at the regular rate for gTLDs; the page says .io, .co, .ai, .me and .tv follow the general life cycle."
+  },
+  {
+   "id": "namecheap.rgpDays",
+   "value": 30,
+   "unit": "days",
+   "source": "namecheapGrace",
+   "checked": "2026-12-03",
+   "note": "Redemption Grace Period lasts 30 days (sometimes more); redemption price plus a $0.20 ICANN fee for gTLDs."
+  },
+  {
+   "id": "namecheap.icannFee",
+   "value": 0.2,
+   "unit": "USD",
+   "source": "namecheapGrace",
+   "checked": "2026-12-03"
+  },
+  {
+   "id": "namecheap.redemptionPrice",
+   "value": "Not verified",
+   "source": "namecheapRedemptionFee",
+   "checked": "2026-12-03",
+   "note": "Set by the upstream registrar and registry; no amount on the page."
+  },
+  {
+   "id": "namecheap.releaseDays",
+   "value": [
+    80,
+    85
+   ],
+   "unit": "days after expiry",
+   "source": "namecheapRedemptionFee",
+   "checked": "2026-12-03",
+   "note": "Domains are normally released 80-85 days after expiration."
+  },
+  {
+   "id": "namecheap.reminderDays",
+   "value": [
+    30,
+    15,
+    7,
+    1,
+    0
+   ],
+   "unit": "days before expiry",
+   "source": "namecheapAfterExpiry",
+   "checked": "2026-12-03",
+   "note": "Reminders 30, 15, 7 and 1 days before expiry and on the expiry date."
+  },
+  {
+   "id": "namesilo.renewBeforeDay",
+   "value": 31,
+   "unit": "day after expiry",
+   "source": "namesiloFaq",
+   "checked": "2026-12-03",
+   "note": "Grace period for most domains of up to 31 days; the registrant may renew only up to, and not including, day 31. Renewing in that window cancels the expired-domain auction."
+  },
+  {
+   "id": "namesilo.auctionDays",
+   "value": [
+    5,
+    41
+   ],
+   "unit": "days after expiry",
+   "source": "namesiloFaq",
+   "checked": "2026-12-03",
+   "note": "Expired-domain auctions run from 5 days after expiry until day 41."
+  },
+  {
+   "id": "namesilo.restoreFee",
+   "value": "Not verified",
+   "source": "namesiloFaq",
+   "checked": "2026-12-03",
+   "note": "No restore fee on the FAQ; NameSilo's support and pricing pages returned HTTP 403 to our requests on 2026-12-03."
+  },
+  {
+   "id": "namesilo.accountFundsFirst",
+   "value": true,
+   "source": "namesiloAccountFunds",
+   "checked": "2026-12-03",
+   "note": "Account Funds are drawn automatically before any credit card is charged; a domain without auto-renewal won't renew automatically regardless of balance."
+  },
+  {
+   "id": "porkbun.workingDays",
+   "value": [
+    1,
+    10
+   ],
+   "unit": "days after expiry",
+   "source": "porkbunExpiry",
+   "checked": "2026-12-03",
+   "note": "Domain keeps working normally; renewal at the normal price with no extra fees during the grace period."
+  },
+  {
+   "id": "porkbun.auctionQueueDay",
+   "value": 21,
+   "unit": "day after expiry",
+   "source": "porkbunExpiry",
+   "checked": "2026-12-03",
+   "note": "About day 21 the domain may be queued for third-party auction; renewing ends the auction."
+  },
+  {
+   "id": "porkbun.auctionListDays",
+   "value": [
+    26,
+    37
+   ],
+   "unit": "days after expiry",
+   "source": "porkbunExpiry",
+   "checked": "2026-12-03",
+   "note": "May be listed at auction; renewable until it receives a bid."
+  },
+  {
+   "id": "porkbun.deleteDays",
+   "value": [
+    35,
+    45
+   ],
+   "unit": "days after expiry",
+   "source": "porkbunExpiry",
+   "checked": "2026-12-03",
+   "note": "Porkbun typically deletes expired domains 35 to 45 days after expiration; redemption = renewal fee plus a registry-set redemption fee, through support."
+  },
+  {
+   "id": "porkbun.pendingDeleteDays",
+   "value": [
+    31,
+    35
+   ],
+   "unit": "days after deletion",
+   "source": "porkbunExpiry",
+   "checked": "2026-12-03",
+   "note": "Typically marked Pending Delete; can no longer be redeemed."
+  },
+  {
+   "id": "porkbun.autoRenewDefault",
+   "value": true,
+   "source": "porkbunAutoRenew",
+   "checked": "2026-12-03",
+   "note": "Auto-renew is enabled by default when you register a domain."
+  },
+  {
+   "id": "parkio.price",
+   "value": 99,
+   "unit": "USD",
+   "source": "parkioPricing",
+   "checked": "2026-11-30",
+   "note": "Per backordered domain, registration included; card charged only if you get the domain; its extension list does not include .com."
+  },
+  {
+   "id": "catchclub.commission",
+   "value": 20,
+   "unit": "percent",
+   "source": "catchclubResolved",
+   "checked": "2026-11-30",
+   "note": "20% commission plus registration cost if caught for a single backorder holder; you prefund enough to cover the backorder fee and the registration cost; pay only if caught, and the prefunded balance stays yours otherwise."
+  },
+  {
+   "id": "catchclub.auctionDays",
+   "value": [
+    3,
+    7
+   ],
+   "unit": "days",
+   "source": "catchclubResolved",
+   "checked": "2026-11-30",
+   "note": "Private auction among catch.club backorder holders, typically three to seven days."
+  },
+  {
+   "id": "dropcatch.price",
+   "value": "Not verified",
+   "source": "dropcatchBackorders",
+   "checked": "2026-11-30",
+   "note": "Price depends on the TLD and includes the first-year registration; charged only if DropCatch secures the domain. No current figure verified."
+  },
+  {
+   "id": "dropcatch.auctionDays",
+   "value": [
+    3,
+    5
+   ],
+   "unit": "days",
+   "source": "dropcatchAuctions",
+   "checked": "2026-11-30",
+   "note": "Public auction when more than one backorder."
+  },
+  {
+   "id": "icann.pendingRestoreDays",
+   "value": 7,
+   "unit": "days",
+   "source": "icannEpp",
+   "checked": "2026-11-12",
+   "note": "pendingRestore: the registrar asked the registry to restore the name and must file restore documentation, in a window ICANN describes as frequently seven days; if it is not filed, the name returns to redemptionPeriod."
+  },
+  {
+   "id": "namesilo.auctionWinnerPays",
+   "value": "bid plus a 1-year renewal",
+   "source": "namesiloFaq",
+   "checked": "2026-11-30",
+   "note": "The winner of a NameSilo expired-domain auction pays the bid plus a 1-year renewal and keeps the original creation date."
+  },
+  {
+   "id": "porkbun.ccTldNoGrace",
+   "value": ".de, .cx, .am",
+   "source": "porkbunExpiry",
+   "checked": "2026-12-03",
+   "note": "Some ccTLDs may have no grace period and may enter redemption or delete days before expiration."
+  },
+  {
+   "id": "porkbun.coRegistryNameservers",
+   "value": true,
+   "source": "porkbunExpiry",
+   "checked": "2026-12-03",
+   "note": "For some TLDs, such as .co, the domain may stop resolving and the registry may assign its own name servers right after expiration."
+  },
+  {
+   "id": "icann.rgpNoTransferNoDns",
+   "value": "transfers blocked; DNS disabled",
+   "source": "icannErrp",
+   "checked": "2026-11-12",
+   "note": "During the Redemption Grace Period the registry must disable the domain's DNS and block transfers to another registrar (gTLDs)."
+  },
+  {
+   "id": "parkio.extensions",
+   "value": ".io, .co, .me",
+   "source": "parkioHome",
+   "checked": "2026-11-30",
+   "note": "Extensions Park.io lists include .io, .co and .me; the list does not include .com. .ai not verified."
+  },
+  {
+   "id": "dynadot.backorderChargeOnSuccess",
+   "value": true,
+   "source": "dynadotPlaceBackorder",
+   "checked": "2026-11-30",
+   "note": "Dynadot charges for a backorder only if it catches the domain."
+  }
+ ]
+}

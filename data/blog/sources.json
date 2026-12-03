@@ -4,12 +4,12 @@
   "icannErrp": {
    "label": "ICANN: Expired Registration Recovery Policy (ERRP)",
    "url": "https://www.icann.org/en/resources/registrars/consensus-policies/errp",
-   "checked": "2026-12-03"
+   "checked": "2026-12-04"
   },
   "icannExpiryFaq": {
    "label": "ICANN: FAQs for registrants, domain name renewals and expiration",
    "url": "https://www.icann.org/resources/pages/domain-name-renewal-expiration-faqs-2018-12-07-en",
-   "checked": "2026-11-12"
+   "checked": "2026-12-04"
   },
   "icannEpp": {
    "label": "ICANN: EPP status codes, what they mean and why you should know",
@@ -45,13 +45,13 @@
   "coRegistrarGuide": {
    "label": ".CO Registry: Registrar guide, version 3.00.00 (January 2026)",
    "url": "https://registry.co/registrar-guide",
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "pageDate": "2026-01"
   },
   "coExpiredPolicy": {
    "label": ".CO Registry: Expired Domain Policy (takes effect October 1, 2026)",
    "url": "https://registry.co/co-expired-domain-policy",
-   "checked": "2026-12-03"
+   "checked": "2026-12-04"
   },
   "nicIoTerms": {
    "label": "NIC.IO: Terms and conditions (no expiry, redemption or pending-delete periods stated)",
@@ -59,9 +59,10 @@
    "checked": "2026-12-03"
   },
   "nicAiFaq": {
-   "label": "nic.ai: FAQ (no expiry, redemption or pending-delete periods stated)",
+   "label": "nic.ai: FAQ, last updated April 24, 2025 (no expiry, redemption or pending-delete periods stated)",
    "url": "https://www.nic.ai/faq",
-   "checked": "2026-12-03"
+   "checked": "2026-12-04",
+   "pageDate": "2025-04-24"
   },
   "cloudflareFaq": {
    "label": "Cloudflare Registrar: FAQ, expiration timeline and restores (page modified 2026-08-03)",
@@ -244,6 +245,58 @@
   "namesiloMarketplace": {
    "label": "NameSilo: Marketplace auction listings (returned HTTP 403 to our requests on 2026-12-04; not bypassed, so the November 4, 2026 snapshot was not refreshed)",
    "url": "https://www.namesilo.com/marketplace",
+   "checked": "2026-12-04"
+  },
+  "nominetExpiry": {
+   "label": "Nominet Registrar Resources: Domain expiry process and introduction of drop lists for .UK (in production since 2022-09-13)",
+   "url": "https://registrars.nominet.uk/uk-namespace/new-domain-expiry-process-and-introduction-of-drop-lists-for-uk/",
+   "checked": "2026-12-04"
+  },
+  "nominetReminder": {
+   "label": "Nominet Registrar Resources: .uk Renewal Reminder",
+   "url": "https://registrars.nominet.uk/uk-namespace/registration-and-domain-management/renewals/uk-renewal-reminder/",
+   "checked": "2026-12-04"
+  },
+  "nominetDropLists": {
+   "label": "Nominet Registrar Resources: Drop Lists for backorders",
+   "url": "https://registrars.nominet.uk/dragon/data/drop-lists/",
+   "checked": "2026-12-04"
+  },
+  "denicRgp": {
+   "label": "DENIC: Redemption Grace Period for .de domains",
+   "url": "https://www.denic.de/en/products/de-domains/deletion/redemption-grace-period/",
+   "checked": "2026-12-04"
+  },
+  "denicTransit": {
+   "label": "DENIC: Top 10 FAQ (TRANSIT procedure)",
+   "url": "https://www.denic.de/en/faq/top-10-faq/",
+   "checked": "2026-12-04"
+  },
+  "euridTerms": {
+   "label": "EURid: Terms and Conditions for .eu, .ею and .ευ Domain Names, version 13.0 (October 13, 2022)",
+   "url": "https://cdn.eurid.eu/assets/terms_and_conditions-2.pdf",
+   "checked": "2026-12-04",
+   "pageDate": "2022-10-13"
+  },
+  "euridRegistrarAgreement": {
+   "label": "EURid: Accredited Registrar Agreement, version 10.0 (January 1, 2026)",
+   "url": "https://cdn.eurid.eu/assets/accredited-registrar-agreement.pdf",
+   "checked": "2026-12-04",
+   "pageDate": "2026-01-01"
+  },
+  "euridQuarantineFaq": {
+   "label": "EURid Help Centre: Why is my domain name in quarantine? (returned HTTP 403 to our requests on 2026-12-04; not bypassed)",
+   "url": "https://help.eurid.eu/hc/en-gb/articles/9731562911261-Why-is-my-domain-name-in-quarantine-How-can-I-restore-it",
+   "checked": "2026-12-04"
+  },
+  "ciraLifecycle": {
+   "label": "CIRA: The domain name life cycle (returned HTTP 403 to our requests on 2026-12-04; not bypassed)",
+   "url": "https://www.cira.ca/en/ca-domains/register-your-ca/domain-name-life-cycle/",
+   "checked": "2026-12-04"
+  },
+  "nicIoRenewal": {
+   "label": "NIC.IO: Renewal policy (connection refused or timed out on 2026-12-04; not read)",
+   "url": "https://my.nic.io/legal/legal_renewal.html",
    "checked": "2026-12-04"
   }
  }

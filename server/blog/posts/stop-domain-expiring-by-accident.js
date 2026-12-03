@@ -10,10 +10,10 @@ module.exports = {
     "Auto-renew, the payment source, the balance behind it, the notice email, yearly registration data and the first renewal attempt date: what Cloudflare, Dynadot, Namecheap, NameSilo and Porkbun publish about each.",
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
-  datePublished: "2026-12-09",
-  status: "draft",
+  datePublished: "2026-12-03",
+  status: "approved",
   critic: { date: "2026-12-03", passes: 5, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 5)" },
-  approval: null,
+  approval: { by: "site owner (in chat: \"publish all of them now\")", date: "2026-12-03" },
   evidence: {
     trigger:
       "Owners who want to avoid an accidental lapse need to know what each registrar does before expiry: auto-renew defaults, attempt dates, payment order and retries. No page on the site lists them; the existing guides start at the expiry date.",

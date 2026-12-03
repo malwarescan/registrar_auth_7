@@ -18,10 +18,10 @@ module.exports = {
     "A .com in redemption period or pending delete is at most 35 days from the drop; a renewed one will not drop. How to read RDAP status, with 54 real lookups of expired auction names.",
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
-  datePublished: "2026-12-09",
-  status: "draft",
+  datePublished: "2026-12-03",
+  status: "approved",
   critic: { date: "2026-12-03", passes: 3, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 3)" },
-  approval: null,
+  approval: { by: "site owner (in chat: \"publish all of them now\")", date: "2026-12-03" },
   evidence: {
     trigger:
       "Backorder buyers ask whether a name will actually drop. The site's hub guide lists EPP status meanings but not how to query RDAP, what the JSON shows, or what real expired names looked like a month after their auctions ended.",

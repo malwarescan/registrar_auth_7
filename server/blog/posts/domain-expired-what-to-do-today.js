@@ -10,10 +10,10 @@ module.exports = {
     "Renew an expired .com inside the registrar's grace window at the regular price; after deletion, restoring costs far more and pending delete ends all options. Day counts and prices from registrar and registry pages.",
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
-  datePublished: "2026-12-09",
-  status: "draft",
+  datePublished: "2026-12-03",
+  status: "approved",
   critic: { date: "2026-12-03", passes: 5, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 5)" },
-  approval: null,
+  approval: { by: "site owner (in chat: \"publish all of them now\")", date: "2026-12-03" },
   evidence: {
     trigger:
       "Owners of a just-expired name need one rule and its deadlines. The site's guides explain the expiry lifecycle for buyers (server/guides/guide-content.js) but carry no restore prices and no registrar-by-registrar day counts for owners.",

@@ -14,6 +14,7 @@ function readJson(name) {
 const { sources: SOURCES } = readJson("sources.json");
 const { facts: FACTS } = readJson("facts.json");
 const RDAP_SAMPLE = readJson("rdap-sample-2026-12-03.json");
+const DNS_CHECK = readJson("rdap-dns-check-2026-12-04.json");
 
 const FACT_INDEX = new Map(FACTS.map((fact) => [fact.id, fact]));
 
@@ -190,6 +191,106 @@ function auctionSnapshotSummary() {
   };
 }
 
+const addDays = (iso, days) => new Date(Date.parse(iso.slice(0, 10)) + days * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * The December 4 RDAP and DNS re-check of seven sample names, with each redemption
+ * name's day in its redemption period and the dates it would reach pending delete and
+ * release if \`last changed\` marks its deletion and nobody restores it.
+ */
+function dnsCheckSummary() {
+  const rgp = FACT_INDEX.get("icann.rgpDays").value;
+  const pd = FACT_INDEX.get("icann.pendingDeleteDays").value;
+  const queriedDate = DNS_CHECK.queriedAt.slice(0, 10);
+  const rows = DNS_CHECK.rows.map((row) => {
+    const inRedemption = row.rdapStatus.includes("redemption period");
+    return {
+      ...row,
+      inRedemption,
+      // Measured from the expiry the auction followed: for a name not deleted, RDAP now shows that date plus one year.
+      closeDay: daysBetween(inRedemption ? row.expiration : `${Number(row.expiration.slice(0, 4)) - 1}${row.expiration.slice(4)}`, row.auctionEndsOnUtc.replace(" ", "T") + "Z"),
+      deletionDay: inRedemption ? daysBetween(row.expiration, row.lastChanged) : null,
+      redemptionDay: inRedemption ? daysBetween(row.lastChanged.slice(0, 10), queriedDate) : null,
+      pendingDeleteFrom: inRedemption ? addDays(row.lastChanged, rgp) : null,
+      releaseOn: inRedemption ? addDays(row.lastChanged, rgp + pd) : null,
+      releaseDay: inRedemption ? daysBetween(row.expiration, row.lastChanged) + rgp + pd : null,
+    };
+  });
+  const redemption = rows.filter((row) => row.inRedemption);
+  const renewed = rows.filter((row) => !row.inRedemption);
+  const sorted = (list) => [...list].sort();
+  return {
+    queriedAt: DNS_CHECK.queriedAt,
+    queriedDate,
+    total: rows.length,
+    rows,
+    redemption: redemption.length,
+    renewed: renewed.length,
+    redemptionNxdomain: redemption.filter((row) => row.dnsRcode === "NXDOMAIN").length,
+    redemptionWithRdapNs: redemption.filter((row) => row.rdapNameservers.length > 0).length,
+    renewedResolving: renewed.filter((row) => row.dnsRcode === "NOERROR" && row.dnsNs.length > 0).length,
+    redemptionDayMin: Math.min(...redemption.map((row) => row.redemptionDay)),
+    redemptionDayMax: Math.max(...redemption.map((row) => row.redemptionDay)),
+    pendingDeleteFirst: sorted(redemption.map((row) => row.pendingDeleteFrom))[0],
+    pendingDeleteLast: sorted(redemption.map((row) => row.pendingDeleteFrom)).at(-1),
+    releaseFirst: sorted(redemption.map((row) => row.releaseOn))[0],
+    releaseLast: sorted(redemption.map((row) => row.releaseOn)).at(-1),
+  };
+}
+
+/**
+ * Days of warning each source gives, computed from the stored timelines and the
+ * December 3 RDAP sample (auction close and deletion days of its redemption names).
+ */
+function warningWindows() {
+  const rgp = FACT_INDEX.get("icann.rgpDays").value;
+  const pd = FACT_INDEX.get("icann.pendingDeleteDays").value;
+  const [nsFrom, nsTo] = FACT_INDEX.get("namesilo.auctionDays").value;
+  const [pbFrom, pbTo] = FACT_INDEX.get("porkbun.auctionListDays").value;
+  const [ukFrom] = FACT_INDEX.get("uk.redemptionDays").value;
+  const ukDrop = FACT_INDEX.get("uk.dropDay").value;
+  const sample = RDAP_SAMPLE.rows.filter((row) => (row.rdapStatus || []).includes("redemption period"));
+  const closeDays = sample.map((row) => daysBetween(row.expiration, row.auctionEndsOnUtc.replace(" ", "T") + "Z")).sort((a, b) => a - b);
+  const deleteDays = sample.map((row) => daysBetween(row.expiration, row.lastChanged)).sort((a, b) => a - b);
+  const closeMin = closeDays[0];
+  const closeMax = closeDays.at(-1);
+  return {
+    nsFrom,
+    nsTo,
+    closeMin,
+    closeMax,
+    nsWarnMin: closeMin - nsFrom,
+    nsWarnMax: closeMax - nsFrom,
+    nsWarnFaq: nsTo - nsFrom,
+    pbWarn: pbTo - pbFrom,
+    deletionWarn: rgp + pd,
+    zoneWarn: rgp + pd - 1,
+    pendingDeleteWarn: pd,
+    ukWarn: ukDrop - ukFrom,
+    deleteMin: deleteDays[0],
+    deleteMax: deleteDays.at(-1),
+    releaseMin: deleteDays[0] + rgp + pd,
+    releaseMax: deleteDays.at(-1) + rgp + pd,
+    sampleSize: sample.length,
+    // The RDAP sample joined to the snapshot: listings with no bid at fetch, and how many of those reached redemption.
+    ...(() => {
+      const snap = auctionSnapshot();
+      const col = Object.fromEntries(snap.fields.map((name, index) => [name, index]));
+      const bids = new Map(snap.rows.map((row) => [row[col.domain], row[col.bidsQuantity]]));
+      const noBid = RDAP_SAMPLE.rows.filter((row) => bids.get(row.domain) === 0);
+      const withBid = RDAP_SAMPLE.rows.filter((row) => bids.get(row.domain) > 0);
+      const inRedemption = (row) => (row.rdapStatus || []).includes("redemption period");
+      // Names not deleted whose last change came within 12 hours after their auction's scheduled end.
+      const notDeleted = RDAP_SAMPLE.rows.filter((row) => !inRedemption(row) && !(row.rdapStatus || []).includes("pending delete"));
+      const nearClose = notDeleted.filter((row) => {
+        const gap = Date.parse(row.lastChanged) - Date.parse(row.auctionEndsOnUtc.replace(" ", "T") + "Z");
+        return gap >= 0 && gap <= 12 * 60 * 60 * 1000;
+      });
+      return { sampleNotDeleted: notDeleted.length, sampleNotDeletedNearClose: nearClose.length, sampleNoBid: noBid.length, sampleNoBidRedemption: noBid.filter(inRedemption).length, sampleWithBid: withBid.length, sampleWithBidRedemption: withBid.filter(inRedemption).length };
+    })(),
+  };
+}
+
 /** Newest checked date among the sources a post cites (its dateModified). */
 function newestChecked(sourceKeys) {
   return sourceKeys.map((key) => SOURCES[key].checked).sort().at(-1);
@@ -241,6 +342,11 @@ function allowedNumbers() {
   add(Object.values(auctions.years));
   add(Object.values(auctions.comYears));
   add(auctions.tlds.slice(0, 12));
+  // The December 4 RDAP and DNS re-check and the warning windows computed from the stored timelines.
+  const check = dnsCheckSummary();
+  for (const key of ["total", "redemption", "renewed", "redemptionNxdomain", "redemptionWithRdapNs", "renewedResolving", "redemptionDayMin", "redemptionDayMax"]) add(check[key]);
+  for (const row of check.rows) add([row.closeDay, row.deletionDay, row.redemptionDay, row.releaseDay, row.rdapNameservers.length]);
+  add(Object.values(warningWindows()));
   // RFC numbers and the RDAP example the posts show.
   add([8056]);
   if (summary.example) add([summary.example.registration, summary.example.expiration, summary.example.lastChanged]);
@@ -261,6 +367,9 @@ module.exports = {
   restorePremium,
   rdapSummary,
   auctionSnapshotSummary,
+  dnsCheckSummary,
+  warningWindows,
+  DNS_CHECK,
   newestChecked,
   allowedNumbers,
   daysBetween,

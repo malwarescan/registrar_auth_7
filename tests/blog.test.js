@@ -2,7 +2,7 @@
 // Gate 6, the skeptical critic pass, is recorded on each post and enforced for approved posts.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary, auctionSnapshotSummary } = require("../server/blog/store");
+const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary, auctionSnapshotSummary, dnsCheckSummary } = require("../server/blog/store");
 const { BLOG_POSTS, listPosts, renderPost } = require("../server/blog/posts");
 const {
   disclosureFor,
@@ -52,8 +52,8 @@ function sentences(text) {
 }
 
 test("Layer 0: every post declares an archetype and a full evidence pack", () => {
-  assert.equal(BLOG_POSTS.length, 6);
-  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 6);
+  assert.equal(BLOG_POSTS.length, 7);
+  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 7);
   for (const post of BLOG_POSTS) {
     assert.ok(post.archetype && post.primaryChannel, post.slug);
     assert.ok(post.evidence.trigger.length > 40, post.slug);
@@ -86,8 +86,9 @@ test("decision structure: lead rule, situation table, inputs, walkthrough, cost 
   const ORDER = ["answer-by-situation", "what-you-need-to-decide", "walkthrough", "cost-by-day", "what-would-change-this-answer", "faq"];
   // The cost section is per day for expiry posts, per number of services for the backorder-service post,
   // the computed auction-snapshot figures for the expired-domain buying post, and the per-extension
-  // recovery deadline and release day for the redemption-by-extension post.
-  const COST_IDS = ["cost-by-day", "cost-at-several-services", "what-the-auction-data-shows", "last-day-by-extension"];
+  // recovery deadline and release day for the redemption-by-extension post, and the days of warning
+  // each source gives for the finding-expiring-domains post.
+  const COST_IDS = ["cost-by-day", "cost-at-several-services", "what-the-auction-data-shows", "last-day-by-extension", "warning-days-by-source"];
   for (const post of posts()) {
     // Lead: 2-3 sentences, stating the rule with its numbers.
     assert.equal(post.lead.length, 1, post.slug);
@@ -170,6 +171,9 @@ test("gate 5: every price, count and date in a post traces to data/blog or the e
   for (const key of ["queriedDate", "auctionEndFirst", "auctionEndLast", "expiryFirst", "expiryLast", "lastChangedFirst", "lastChangedLast"]) dates.add(summary[key]);
   const auctions = auctionSnapshotSummary();
   for (const key of ["fetchedDate", "endFirst", "endLast"]) dates.add(auctions[key]);
+  const check = dnsCheckSummary();
+  dates.add(check.queriedDate);
+  for (const row of check.rows.filter((item) => item.inRedemption)) [row.pendingDeleteFrom, row.releaseOn].forEach((value) => dates.add(value));
 
   for (const post of posts()) {
     const postDates = new Set([...dates, post.datePublished, ...post.evidence.numbers.map((item) => item.date)]);

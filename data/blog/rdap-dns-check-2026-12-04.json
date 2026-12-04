@@ -1,0 +1,181 @@
+{
+ "description": "RDAP and DNS checks of 7 .com names from data/blog/rdap-sample-2026-12-03.json, run once each on 2026-12-04: 5 that showed redemption period on 2026-12-03 and 2 whose expiration had moved a year ahead. Each name was queried once at the Verisign .com RDAP server and once for NS records over DNS-over-HTTPS at Cloudflare's public resolver (direct queries to the .com name servers were refused by this network's resolver). NXDOMAIN means the name is not delegated in the .com zone.",
+ "method": {
+  "rdapEndpoint": "https://rdap.verisign.com/com/v1/domain/{name}",
+  "dnsEndpoint": "https://cloudflare-dns.com/dns-query?name={name}&type=NS",
+  "selection": "5 redemption names, one per last-changed date in the 2026-12-03 sample (November 9-13), skipping names that read as adult, gambling or brand terms; 2 renewed names",
+  "queries": "7 RDAP + 7 DNS, about 2 seconds apart"
+ },
+ "queriedAt": "2026-12-04T15:45:06Z",
+ "rows": [
+  {
+   "domain": "valuefeast.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "rdapQueriedAt": "2026-12-04T15:45:06Z",
+   "rdapStatus": [
+    "redemption period"
+   ],
+   "registration": "2025-09-30T21:58:50Z",
+   "expiration": "2026-09-30T21:58:50Z",
+   "lastChanged": "2026-11-09T14:48:14Z",
+   "rdapNameservers": [
+    "NS1.NS306.PARKLOGIC.COM",
+    "NS2.NS306.PARKLOGIC.COM"
+   ],
+   "registrar": "NameSilo, LLC",
+   "dnsQueriedAt": "2026-12-04T15:45:55Z",
+   "dnsRcode": "NXDOMAIN",
+   "dnsNs": [],
+   "previousRdapStatus20261203": [
+    "redemption period"
+   ]
+  },
+  {
+   "domain": "sanfordstriping.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "rdapQueriedAt": "2026-12-04T15:45:11Z",
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T10:38:23Z",
+   "expiration": "2026-09-29T10:38:23Z",
+   "lastChanged": "2026-11-10T13:17:33Z",
+   "rdapNameservers": [
+    "NS1.NS306.PARKLOGIC.COM",
+    "NS2.NS306.PARKLOGIC.COM"
+   ],
+   "registrar": "NameSilo, LLC",
+   "dnsQueriedAt": "2026-12-04T15:45:57Z",
+   "dnsRcode": "NXDOMAIN",
+   "dnsNs": [],
+   "previousRdapStatus20261203": [
+    "client transfer prohibited",
+    "redemption period"
+   ]
+  },
+  {
+   "domain": "countoroid.com",
+   "auctionEndsOnUtc": "2026-11-05 16:00:00",
+   "rdapQueriedAt": "2026-12-04T15:45:16Z",
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2025-09-29T14:57:27Z",
+   "expiration": "2026-09-29T14:57:27Z",
+   "lastChanged": "2026-11-11T11:49:23Z",
+   "rdapNameservers": [
+    "NS1.NS306.PARKLOGIC.COM",
+    "NS2.NS306.PARKLOGIC.COM"
+   ],
+   "registrar": "NameSilo, LLC",
+   "dnsQueriedAt": "2026-12-04T15:45:59Z",
+   "dnsRcode": "NXDOMAIN",
+   "dnsNs": [],
+   "previousRdapStatus20261203": [
+    "client transfer prohibited",
+    "redemption period"
+   ]
+  },
+  {
+   "domain": "northgeorgiarvcenter.com",
+   "auctionEndsOnUtc": "2026-11-07 16:00:00",
+   "rdapQueriedAt": "2026-12-04T15:45:19Z",
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2021-10-01T02:49:12Z",
+   "expiration": "2026-10-01T02:49:12Z",
+   "lastChanged": "2026-11-12T11:16:25Z",
+   "rdapNameservers": [
+    "NS1.NS306.PARKLOGIC.COM",
+    "NS2.NS306.PARKLOGIC.COM"
+   ],
+   "registrar": "NameSilo, LLC",
+   "dnsQueriedAt": "2026-12-04T15:46:01Z",
+   "dnsRcode": "NXDOMAIN",
+   "dnsNs": [],
+   "previousRdapStatus20261203": [
+    "client transfer prohibited",
+    "redemption period"
+   ]
+  },
+  {
+   "domain": "campcookingsupplies.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "rdapQueriedAt": "2026-12-04T15:45:21Z",
+   "rdapStatus": [
+    "client transfer prohibited",
+    "redemption period"
+   ],
+   "registration": "2023-10-02T17:13:57Z",
+   "expiration": "2026-10-02T17:13:57Z",
+   "lastChanged": "2026-11-13T11:17:44Z",
+   "rdapNameservers": [
+    "NS1.NS306.PARKLOGIC.COM",
+    "NS2.NS306.PARKLOGIC.COM"
+   ],
+   "registrar": "NameSilo, LLC",
+   "dnsQueriedAt": "2026-12-04T15:46:03Z",
+   "dnsRcode": "NXDOMAIN",
+   "dnsNs": [],
+   "previousRdapStatus20261203": [
+    "client transfer prohibited",
+    "redemption period"
+   ]
+  },
+  {
+   "domain": "techmeets.com",
+   "auctionEndsOnUtc": "2026-11-08 16:00:00",
+   "rdapQueriedAt": "2026-12-04T15:45:24Z",
+   "rdapStatus": [
+    "client transfer prohibited"
+   ],
+   "registration": "2008-11-14T05:34:27Z",
+   "expiration": "2027-10-02T03:59:59Z",
+   "lastChanged": "2026-11-08T17:56:19Z",
+   "rdapNameservers": [
+    "NS3.AFTERNIC.COM",
+    "NS4.AFTERNIC.COM",
+    "VERIFICATION-RCA8L4H4WFWLKM2AHVFJGG.NS101.VERIFY.HN"
+   ],
+   "registrar": "NameSilo, LLC",
+   "dnsQueriedAt": "2026-12-04T15:46:04Z",
+   "dnsRcode": "NOERROR",
+   "dnsNs": [
+    "ns3.afternic.com",
+    "ns4.afternic.com"
+   ],
+   "previousRdapStatus20261203": [
+    "client transfer prohibited"
+   ]
+  },
+  {
+   "domain": "quizdumps.com",
+   "auctionEndsOnUtc": "2026-11-06 16:00:00",
+   "rdapQueriedAt": "2026-12-04T15:45:26Z",
+   "rdapStatus": [
+    "client transfer prohibited"
+   ],
+   "registration": "2016-09-30T06:58:15Z",
+   "expiration": "2027-09-30T06:58:15Z",
+   "lastChanged": "2026-11-16T15:12:53Z",
+   "rdapNameservers": [
+    "NS1.SOFTLAYER.COM",
+    "NS2.SOFTLAYER.COM"
+   ],
+   "registrar": "NameSilo, LLC",
+   "dnsQueriedAt": "2026-12-04T15:46:06Z",
+   "dnsRcode": "NOERROR",
+   "dnsNs": [
+    "ns1.softlayer.com",
+    "ns2.softlayer.com"
+   ],
+   "previousRdapStatus20261203": [
+    "client transfer prohibited"
+   ]
+  }
+ ]
+}

@@ -45,15 +45,15 @@ const headings = (post) => post.blocks.filter((block) => block.type === "h2" || 
 function sentences(text) {
   return plainText(text)
     .replace(/\b(e\.g|i\.e|vs)\./gi, "X")
-    .replace(/\.(com|net|org|io|co|ai|uk|de|cx|am|me|tv|club|txt|md|json)\b/gi, "X")
+    .replace(/\.(com|net|org|io|co|ai|uk|de|eu|ca|cx|am|me|tv|club|txt|md|json)\b/gi, "X")
     .replace(/\d\.\d/g, "0")
     .split(/[.!?](?:\s|$)/)
     .filter((part) => part.trim().length > 1);
 }
 
 test("Layer 0: every post declares an archetype and a full evidence pack", () => {
-  assert.equal(BLOG_POSTS.length, 5);
-  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 5);
+  assert.equal(BLOG_POSTS.length, 6);
+  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 6);
   for (const post of BLOG_POSTS) {
     assert.ok(post.archetype && post.primaryChannel, post.slug);
     assert.ok(post.evidence.trigger.length > 40, post.slug);
@@ -85,8 +85,9 @@ test("data: every fact cites a dated source and every post cites only known sour
 test("decision structure: lead rule, situation table, inputs, walkthrough, cost by day, what would change it, FAQ", () => {
   const ORDER = ["answer-by-situation", "what-you-need-to-decide", "walkthrough", "cost-by-day", "what-would-change-this-answer", "faq"];
   // The cost section is per day for expiry posts, per number of services for the backorder-service post,
-  // and the computed auction-snapshot figures for the expired-domain buying post.
-  const COST_IDS = ["cost-by-day", "cost-at-several-services", "what-the-auction-data-shows"];
+  // the computed auction-snapshot figures for the expired-domain buying post, and the per-extension
+  // recovery deadline and release day for the redemption-by-extension post.
+  const COST_IDS = ["cost-by-day", "cost-at-several-services", "what-the-auction-data-shows", "last-day-by-extension"];
   for (const post of posts()) {
     // Lead: 2-3 sentences, stating the rule with its numbers.
     assert.equal(post.lead.length, 1, post.slug);
@@ -111,7 +112,7 @@ test("decision structure: lead rule, situation table, inputs, walkthrough, cost 
     // Every conditional names the extension, the phase and the number.
     for (const row of situation.rows) {
       const cell = plainText(row[0]);
-      assert.match(cell, /(^|\s)\.(com|net|org|io|co|ai|uk|de)\b/, `${post.slug}: extension in "${cell}"`);
+      assert.match(cell, /(^|\s)\.(com|net|org|io|co|ai|uk|de|eu|ca)\b/, `${post.slug}: extension in "${cell}"`);
       assert.match(cell, /\d/, `${post.slug}: number in "${cell}"`);
       assert.match(cell, /expir|grace|redemption|pending|delete|day|auto renew|client hold|status/i, `${post.slug}: phase in "${cell}"`);
       for (const value of row) assert.ok(plainText(value).trim().length > 3, `${post.slug}: empty cell`);

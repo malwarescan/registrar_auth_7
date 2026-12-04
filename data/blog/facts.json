@@ -6,8 +6,8 @@
    "value": 30,
    "unit": "days",
    "source": "icannErrp",
-   "checked": "2026-12-03",
-   "note": "All gTLD registries must offer a Redemption Grace Period of 30 days immediately following deletion."
+   "checked": "2026-12-04",
+   "note": "With the exception of sponsored gTLD registries, all gTLD registries must offer a Redemption Grace Period of 30 days immediately following deletion."
   },
   {
    "id": "icann.errpScope",
@@ -21,7 +21,7 @@
    "value": 5,
    "unit": "days",
    "source": "icannExpiryFaq",
-   "checked": "2026-11-12",
+   "checked": "2026-12-04",
    "note": "After redemption, pendingDelete lasts 5 days, then the name is released first come, first served."
   },
   {
@@ -74,15 +74,15 @@
    "value": 45,
    "unit": "days",
    "source": "coRegistrarGuide",
-   "checked": "2026-12-03",
-   "note": "Registry Auto-Renew Grace Period."
+   "checked": "2026-12-04",
+   "note": "By default the registry auto-renews an expired .co for one year; for 45 days after the auto-renewal the registrar can delete it and receive a credit for the renewal fee."
   },
   {
    "id": "co.rgpDays",
    "value": 30,
    "unit": "days",
    "source": "coRegistrarGuide",
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "note": "Redemption Grace Period; restorable during these 30 days."
   },
   {
@@ -90,14 +90,14 @@
    "value": 5,
    "unit": "days",
    "source": "coRegistrarGuide",
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "note": "Purged five days after entering Pending Delete."
   },
   {
    "id": "co.expiredPolicyEffective",
    "value": "2026-10-01",
    "source": "coExpiredPolicy",
-   "checked": "2026-12-03",
+   "checked": "2026-12-04",
    "note": "Registrars may not auction, sell or transfer an expiring or expired .co name without prior written registry authorization; backorders that act only after deletion are not prohibited; the registrant's right to renew or restore is not limited."
   },
   {
@@ -1036,6 +1036,172 @@
    "source": "dynadotExpiredAuctionsHelp",
    "checked": "2026-12-04",
    "note": "If the domain is not added to your account, your account is credited the full amount of the order (updated Nov 13, 2026)."
+  },
+  {
+   "id": "uk.expiryGraceDays",
+   "value": [
+    0,
+    30
+   ],
+   "unit": "days after expiry",
+   "source": "nominetExpiry",
+   "checked": "2026-12-04",
+   "note": "Expiry Grace Period, from expiry time to expiry time + 30 days: fully operational, available to renew."
+  },
+  {
+   "id": "uk.redemptionDays",
+   "value": [
+    30,
+    90
+   ],
+   "unit": "days after expiry",
+   "source": "nominetExpiry",
+   "checked": "2026-12-04",
+   "note": "Redemption Grace Period, from expiry + 30 days to expiry + 90 days: pendingDelete status, does not resolve, appears in daily drop lists with a potential drop date, available to renew."
+  },
+  {
+   "id": "uk.pendingDeleteDays",
+   "value": [
+    90,
+    95
+   ],
+   "unit": "days after expiry",
+   "source": "nominetExpiry",
+   "checked": "2026-12-04",
+   "note": "Pending Delete Grace Period, from expiry + 90 days to expiry + 95 days: does not resolve, not available to renew, drops at the time on the drop list."
+  },
+  {
+   "id": "uk.dropDay",
+   "value": 95,
+   "unit": "days after expiry",
+   "source": "nominetExpiry",
+   "checked": "2026-12-04",
+   "note": "Domains drop 95 days after their expiry, at a specified time published in a daily drop list."
+  },
+  {
+   "id": "uk.dropListPublic",
+   "value": "public daily list with each drop time in UTC",
+   "source": "nominetDropLists",
+   "checked": "2026-12-04",
+   "note": "Drop lists are open to the public, generated at the same time each day, and give each pending-delete domain's drop_time in UTC; names in redemption may still be renewed and leave the next day's list."
+  },
+  {
+   "id": "uk.suspensionWarningDay",
+   "value": 23,
+   "unit": "days after expiry",
+   "source": "nominetReminder",
+   "checked": "2026-12-04",
+   "note": "Nominet emails a suspension warning 23 days after expiry; renewing directly with Nominet in its online account is possible from 23 days after expiry."
+  },
+  {
+   "id": "uk.suspensionDay",
+   "value": 30,
+   "unit": "days after expiry",
+   "source": "nominetReminder",
+   "checked": "2026-12-04",
+   "note": "Suspension notice sent 30 days after expiry: the domain has been suspended and can still be renewed through the registrar."
+  },
+  {
+   "id": "uk.cancellationWarningDay",
+   "value": 83,
+   "unit": "days after expiry",
+   "source": "nominetReminder",
+   "checked": "2026-12-04",
+   "note": "Cancellation warning sent 83 days after expiry: cancellation in 7 days, after which anyone can register it; renewal still possible."
+  },
+  {
+   "id": "de.rgpDays",
+   "value": 30,
+   "unit": "days after deletion",
+   "source": "denicRgp",
+   "checked": "2026-12-04",
+   "note": "After a .de is deleted, a 30-day Redemption Grace Period follows; only the last holder, or a third party the last holder names, can re-register it. Then it is open to anyone."
+  },
+  {
+   "id": "de.rgpRegistryFee",
+   "value": "no charge for the RGP itself",
+   "source": "denicRgp",
+   "checked": "2026-12-04",
+   "note": "There is no charge for a domain being in the RGP; re-registration costs the acting provider money, which may be passed on to the holder."
+  },
+  {
+   "id": "de.rgpOtherProvider",
+   "value": "AuthInfo sent by registered mail",
+   "source": "denicRgp",
+   "checked": "2026-12-04",
+   "note": "Another provider can re-register it via a provider transfer with AuthInfo; DENIC sends the AuthInfo to the last holder by registered mail to the stored address."
+  },
+  {
+   "id": "de.rgpExceptions",
+   "value": "written waiver or DISPUTE entry",
+   "source": "denicRgp",
+   "checked": "2026-12-04",
+   "note": "The 30 days may be cut short if the last holder waives the RGP in writing to DENIC; a domain with a DISPUTE entry skips the RGP and goes to the DISPUTE holder."
+  },
+  {
+   "id": "de.transit",
+   "value": "not deleted immediately; deadline set in DENIC's TRANSIT letter",
+   "source": "denicTransit",
+   "checked": "2026-12-04",
+   "note": "If no provider administers a .de any more, DENIC moves it to DENICdirect under TRANSIT; the holder pays, transfers or deletes within the period in the letter, otherwise DENIC terminates and deletes it."
+  },
+  {
+   "id": "eu.tacitRenewal",
+   "value": 1,
+   "unit": "year",
+   "source": "euridTerms",
+   "checked": "2026-12-04",
+   "note": "The term (1 to 10 years) is tacitly renewed for consecutive periods of one year; termination only takes effect if EURid receives a deletion request via the registrar before the end of the term, otherwise the renewal fee is due."
+  },
+  {
+   "id": "eu.registrarAutoRenew",
+   "value": "renewed automatically unless deleted before the expiry date",
+   "source": "euridRegistrarAgreement",
+   "checked": "2026-12-04",
+   "note": "Domain names that are not deleted before the expiry date are renewed automatically and the fee deducted from the registrar's account."
+  },
+  {
+   "id": "eu.quarantine",
+   "value": "Not verified",
+   "source": "euridQuarantineFaq",
+   "checked": "2026-12-04",
+   "note": "EURid's help-centre page on quarantine returned HTTP 403; not bypassed, so the quarantine length and reactivation terms are not stated here."
+  },
+  {
+   "id": "ca.lifecycle",
+   "value": "Not verified",
+   "source": "ciraLifecycle",
+   "checked": "2026-12-04",
+   "note": "CIRA's life-cycle and registration-rules pages returned HTTP 403; not bypassed."
+  },
+  {
+   "id": "io.renewalPolicy",
+   "value": "Not verified",
+   "source": "nicIoRenewal",
+   "checked": "2026-12-04",
+   "note": "NIC.IO's renewal policy page could not be loaded (connection refused or timed out); nic.io terms and rules pages read on 2026-12-03 state no periods."
+  },
+  {
+   "id": "ai.faqLifecycle",
+   "value": "Not verified",
+   "source": "nicAiFaq",
+   "checked": "2026-12-04",
+   "note": "nic.ai FAQ (last updated 24 April 2025), re-read 2026-12-04, states no expiry, redemption or pending-delete periods and tells owners to contact the sponsoring registrar."
+  },
+  {
+   "id": "co.autoDeleteOption",
+   "value": "registrar accounts set to auto-delete send names to Pending Delete at expiry",
+   "source": "coRegistrarGuide",
+   "checked": "2026-12-04",
+   "note": "Auto-Renew is the default; under auto-delete, domains not explicitly renewed are placed on Pending Deletion when they expire and can be restored for 30 days."
+  },
+  {
+   "id": "co.restoreRequiresRenewal",
+   "value": 1,
+   "unit": "year minimum",
+   "source": "coRegistrarGuide",
+   "checked": "2026-12-04",
+   "note": "Restoration of an expired domain requires a renewal for at least one (1) year; if not restored during the 30-day Redemption Grace Period, the name is deleted after thirty-five (35) days."
   }
  ]
 }

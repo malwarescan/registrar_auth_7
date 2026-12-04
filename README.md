@@ -41,7 +41,7 @@ Commit `data/namesilo-auctions-snapshot.json` and push to `main`.
 
 Auctions are short-lived, so the site does not ask search engines to index thousands of pages that disappear within days.
 
-- A domain page is `index,follow` and listed in `/sitemap-domains-indexed.xml` only if the auction is running, was fetched within 24 hours, the name is 4-15 letters on .com/.net/.org/.co/.io/.ai/.app/.dev, splits into one or two common English words (three only with a bid), has no quality flag (random strings are never indexable), passes the brand-safety filter, and is in the best 150 (auctions with bids first). Every other domain page is `noindex,follow`.
+- A domain page is `index,follow` only if the auction is running, was fetched within 24 hours, the name is 4-15 letters on .com/.net/.org/.co/.io/.ai/.app/.dev, splits into one or two common English words (three only with a bid), has no quality flag (random strings are never indexable), passes the brand-safety filter, and is in the best 150 (auctions with bids first). Every other domain page is `noindex,follow`. Domain pages are not listed in any sitemap (since 2026-12-05): the sitemap lists guides, blog posts, hubs and other lasting pages, and `/sitemap-domains-indexed.xml` returns an empty urlset.
 - Ended auctions: "Auction ended", no Offer, `noindex`, out of the sitemap.
 - Sitemap `lastmod` for domain pages and auction hubs is the data's fetch time.
 - Stable hubs carry the lasting value: `/auctions` (always indexable) and `/auctions/with-bids`, `/auctions/dot-com`, `/auctions/word-names` (indexable while they list at least 5 running auctions, otherwise `noindex` and out of the sitemap).

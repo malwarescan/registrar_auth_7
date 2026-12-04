@@ -46,6 +46,7 @@ const { resolveUrlVariant } = require("./server/url-variants");
 const { renderCandidatePageHtml } = require("./server/candidate-detail-page");
 const { renderGuideMarkdown, renderGuidePage, renderGuidesIndexPage, resolveGuideRoute } = require("./server/renderers/guides-renderer");
 const { renderAuctionHubPage, resolveAuctionHubRoute } = require("./server/renderers/auction-hubs");
+const { renderRelatedArticlesSection } = require("./server/blog/related-articles");
 const { renderBlogIndexPage, renderBlogMarkdown, renderBlogPostPage, resolveBlogRoute } = require("./server/renderers/blog-renderer");
 const { startAuctionRefreshLoop, getAuctionDataMeta, getLastRefreshError } = require("./server/candidate-store/auction-snapshot");
 const { resolveLocalProductAssetPath } = require("./server/product-asset");
@@ -123,7 +124,8 @@ function renderStaticHtml(html, pathname, metadataBaseUrl) {
   const filled = applySiteTokens(patchHtmlAssetVersions(html))
     .replace("<!--SITE_CHROME_STYLES-->", SITE_CHROME_STYLES)
     .replace("<!--SITE_HEADER-->", renderSiteHeader(pathname))
-    .replace("<!--SITE_FOOTER-->", renderSiteFooter());
+    .replace("<!--SITE_FOOTER-->", renderSiteFooter())
+    .replace("<!--RELATED_ARTICLES-->", renderRelatedArticlesSection(pathname));
   return injectCanonicalLink(injectHomeDiscovery(filled, metadataBaseUrl, pathname), pathname);
 }
 

@@ -56,7 +56,7 @@ A Decision Candidate is inventory enriched with:
 
 Submit **only** `https://urlsnatcher.com/sitemap.xml` to Google Search Console.
 
-That index points to XML urlsets only (`sitemap-core.xml`, `sitemap-intents.xml`, `sitemap-domains-indexed.xml`).
+That index points to XML urlsets only (`sitemap-core.xml`, `sitemap-intents.xml`). Domain pages are not listed in any sitemap.
 
 Do **not** submit NDJSON/JSON feed URLs as sitemaps. Feeds are machine-readable inventory infrastructure, not sitemap documents.
 
@@ -135,7 +135,7 @@ Valid sitemap endpoints (XML only):
 - `/sitemap.xml` — sitemap index (submit this one)
 - `/sitemap-core.xml` — core static pages urlset
 - `/sitemap-intents.xml` — published intent pages urlset
-- `/sitemap-domains-indexed.xml` — index-now domain product pages urlset
+- `/sitemap-domains-indexed.xml` — retired; returns an empty urlset
 
 `/robots.txt` points to `/sitemap.xml` only.
 

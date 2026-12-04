@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { buildStableSitemapPaths } = require("../server/sitemap");
+const { buildStableSitemapPaths, getIndexedDomainSitemapPaths } = require("../server/sitemap");
 const { isPublishedCandidate } = require("../server/published-catalog");
 const {
   configureStorePaths,
@@ -145,7 +145,7 @@ test("Intent Fetch upserts qualified auction into durable store", async () => {
   }
 });
 
-test("promotion writes published-candidates.json and sitemap includes slug", () => {
+test("promotion writes published-candidates.json and makes the slug indexable, outside the sitemap", () => {
   const { tempDir, publishedPath } = makeTempStore();
   try {
     upsertDurableCandidate(sampleAuctionCandidate());
@@ -156,7 +156,9 @@ test("promotion writes published-candidates.json and sitemap includes slug", () 
     assert.equal(published[0].slug, "anudesk-com");
     assert.equal(published[0].domain, "anudesk.com");
     assert.ok(isPublishedCandidate("anudesk-com"));
-    assert.ok(buildStableSitemapPaths().includes("/domains/anudesk-com"));
+    assert.ok(getIndexedDomainSitemapPaths().includes("/domains/anudesk-com"));
+    // Domain pages stay index,follow but are no longer listed in the sitemap (2026-12-05).
+    assert.equal(buildStableSitemapPaths().includes("/domains/anudesk-com"), false);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }

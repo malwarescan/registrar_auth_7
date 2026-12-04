@@ -174,13 +174,15 @@ async function mapPool(items, concurrency, worker) {
     domainLocs = parseSitemapLocs(domainXml);
 
     if (!index.body.includes("<sitemapindex")) failures.push("live /sitemap.xml is not a sitemap index");
-    if (domainLocs.length !== sitemapRecords.length) {
-      failures.push(`live domain sitemap ${domainLocs.length} != code ${sitemapRecords.length}`);
+    // The domain sitemap is retired (2026-12-05) and should be empty; the
+    // indexable set is sampled from code instead.
+    if (domainLocs.length !== 0) {
+      failures.push(`retired live domain sitemap still lists ${domainLocs.length} URLs`);
     }
+    domainLocs = sitemapRecords.map((record) => `${baseUrl}/domains/${record.slug}`);
     if (domainXml.includes("intent_id") || domainLocs.some((loc) => loc.includes("?"))) {
       failures.push("domain sitemap contains overlay or query URLs");
     }
-    if (!domainXml.includes("<lastmod>")) failures.push("domain sitemap missing lastmod tags");
 
     const urlsToCheck = checkAllUrls ? domainLocs : pickRandom(domainLocs, Math.min(sampleSize, domainLocs.length));
     const detailedSample = pickRandom(domainLocs, Math.min(sampleSize, domainLocs.length));

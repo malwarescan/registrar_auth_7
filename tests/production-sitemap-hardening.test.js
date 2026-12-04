@@ -66,14 +66,16 @@ function makeTempStore() {
 
 test.afterEach(() => resetStorePaths());
 
-test("production sitemap index references core intents and indexed domain sitemaps only", () => {
+test("production sitemap index references core and intents sitemaps only, never domain pages", () => {
   const xml = buildSitemapIndex({ isProduction: true });
   assert.match(xml, /<sitemapindex/);
+  // The domain sitemap was retired from the index on 2026-12-05: domain pages
+  // stay live and index,follow, but the sitemap no longer asks for them.
   assert.deepEqual(SITEMAP_INDEX_CHILDREN, [
     "/sitemap-core.xml",
     "/sitemap-intents.xml",
-    "/sitemap-domains-indexed.xml",
   ]);
+  assert.doesNotMatch(xml, /sitemap-domains-indexed/);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
   assert.ok(locs.includes("/sitemap-core.xml"));
   for (const loc of locs) {
@@ -207,4 +209,22 @@ test("robots policy by lifecycle and tier", () => {
   assert.equal(resolveProductPageMode(activeIndexed), "active-indexed");
   assert.equal(resolveProductPageMode(activeHold), "active-noindex");
   assert.equal(resolveProductPageMode(ended), "ended");
+});
+
+test("retired domain sitemap answers with an empty urlset even when domains are indexable", () => {
+  const tempDir = makeTempStore();
+  try {
+    seedFreshRecord("emptied.com");
+    promoteCandidate("emptied-com");
+    assert.match(buildIndexedDomainSitemap({ isProduction: true }), /emptied-com/);
+    const xml = resolveSitemapResponse("/sitemap-domains-indexed.xml", { isProduction: true });
+    assert.match(xml, /<urlset/);
+    assert.doesNotMatch(xml, /<url>/);
+    assert.doesNotMatch(buildSitemapIndex({ isProduction: true }), /sitemap-domains-indexed/);
+    for (const child of SITEMAP_INDEX_CHILDREN) {
+      assert.doesNotMatch(resolveSitemapResponse(child, { isProduction: true }), /\/domains\//, `${child} lists a domain page`);
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
 });

@@ -5,6 +5,7 @@ const { GUIDES, HUBS, SOURCES, PUBLISHED, MODIFIED, getGuide } = require("../gui
 const { SITE_NAME, orgId, websiteId } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
 const { renderGuideMarkdown } = require("./guide-markdown");
+const { renderRelatedArticleItems } = require("../blog/related-articles");
 const GUIDES_INDEX_TITLE = "Expired Domain Auction Guides: Backorders, Bidding and Due Diligence";
 const GUIDES_INDEX_DESCRIPTION =
   "Decision guides for buying expired domains: how auctions and backorders work, what to check before bidding, how to set a fair maximum bid, and when a new domain is the better choice.";
@@ -308,8 +309,20 @@ function sourceLinks(keys) {
 const HUB_FIXED_SECTIONS = [
   { id: "faq", heading: "Frequently asked questions" },
   { id: "related-guides", heading: "Related guides" },
+  { id: "related-articles", heading: "Related articles" },
   { id: "sources", heading: "Sources" },
 ];
+
+// Approved /blog posts that share the guide's topics (server/blog/related-articles.js).
+function renderRelatedArticles(slug) {
+  const items = renderRelatedArticleItems(slug);
+  if (!items) return "";
+  return `<section class="guide-section">
+          <h2 id="related-articles">Related articles</h2>
+          <ul>${items}</ul>
+          <p><a href="/blog">All articles</a></p>
+        </section>`;
+}
 
 function renderHubPage(hub, baseUrl) {
   const canonical = guideUrl(baseUrl, hub.slug);
@@ -369,6 +382,7 @@ function renderHubPage(hub, baseUrl) {
           <h2 id="related-guides">Related guides</h2>
           <ul>${related}</ul>
         </section>
+        ${renderRelatedArticles(hub.slug)}
         <section class="guide-section guide-sources">
           <h2 id="sources">Sources</h2>
           <ul>${sources}</ul>
@@ -452,6 +466,7 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
           <h2>Related guides</h2>
           <ul>${related}</ul>
         </section>
+        ${renderRelatedArticles(guide.slug)}
         <section class="guide-section guide-sources">
           <h2>Sources</h2>
           <ul>${sources}</ul>

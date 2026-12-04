@@ -30,10 +30,13 @@ const CORE_PAGE_LASTMOD = {
   "/guides": GUIDES_MODIFIED,
 };
 
+// Domain pages (/domains/*) are not in any sitemap: they stay live and
+// index,follow, but the sitemap only asks crawlers for guides, blog posts, hubs
+// and other lasting pages. /sitemap-domains-indexed.xml still answers with an
+// empty urlset for anything that fetches it directly.
 const SITEMAP_INDEX_CHILDREN = [
   "/sitemap-core.xml",
   "/sitemap-intents.xml",
-  "/sitemap-domains-indexed.xml",
 ];
 
 function escapeXml(value) {
@@ -94,11 +97,11 @@ function getIndexedDomainSitemapPaths(options = {}) {
     .filter((pathname) => !pathname.includes("?"));
 }
 
-function buildStableSitemapPaths(options = {}) {
+// Every path the sitemap index lists (no /domains/* pages).
+function buildStableSitemapPaths() {
   return [...new Set([
     ...getCoreSitemapPaths(),
     ...getIntentSitemapPaths(),
-    ...getIndexedDomainSitemapPaths(options),
   ])];
 }
 
@@ -188,6 +191,8 @@ function buildIntentSitemap(options = {}) {
   return buildUrlsetXml(buildIntentSitemapEntries(options));
 }
 
+// The indexable domain set (the seo-tier gate), with lastmod. Kept for the
+// tier checks and scripts; it is not served in any sitemap.
 function buildIndexedDomainSitemapEntries(options = {}) {
   const metadataBaseUrl = options.metadataBaseUrl || toAbsolutePublicUrl("/", options).replace(/\/$/, "");
   return listSitemapCandidates({ metadataBaseUrl })
@@ -212,7 +217,6 @@ function buildIndexedDomainSitemap(options = {}) {
 const CHILD_ENTRY_BUILDERS = {
   "/sitemap-core.xml": buildCoreSitemapEntries,
   "/sitemap-intents.xml": buildIntentSitemapEntries,
-  "/sitemap-domains-indexed.xml": buildIndexedDomainSitemapEntries,
 };
 
 function buildSitemapXml(options = {}) {
@@ -233,7 +237,8 @@ function resolveSitemapResponse(pathname, options = {}) {
     case "/sitemap-intents.xml":
       return buildIntentSitemap(options);
     case "/sitemap-domains-indexed.xml":
-      return buildIndexedDomainSitemap(options);
+      // Retired from the index; an empty urlset so it asks for no domain pages.
+      return buildUrlsetXml([]);
     default:
       return null;
   }

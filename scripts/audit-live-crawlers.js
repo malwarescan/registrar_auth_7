@@ -162,8 +162,10 @@ async function auditSitemaps() {
   const expected = [
     `${baseUrl}/sitemap-core.xml`,
     `${baseUrl}/sitemap-intents.xml`,
-    `${baseUrl}/sitemap-domains-indexed.xml`,
   ];
+  if (children.includes(`${baseUrl}/sitemap-domains-indexed.xml`)) {
+    fail("sitemap", "Index still lists the retired domain sitemap");
+  }
   for (const child of expected) {
     if (children.includes(child)) pass("sitemap", `Index references ${child.replace(baseUrl, "")}`);
     else fail("sitemap", `Index missing child ${child}`);
@@ -188,15 +190,9 @@ async function auditSitemaps() {
       }
     }
     if (childPath === "/sitemap-domains-indexed.xml") {
-      if (locs.length === 0) {
-        fail("sitemap", "Domain sitemap EMPTY — Google will not discover product URLs", "error");
-      } else if (locs.length < 400) {
-        fail("sitemap", `Domain sitemap only ${locs.length} URLs (expected ~500)`, "warn");
-      } else {
-        pass("sitemap", `Domain sitemap has ${locs.length} URLs`);
-      }
-      if (locs.some((l) => l.includes("?"))) fail("sitemap", "Domain sitemap contains query URLs");
-      if (!res.body.includes("<lastmod>")) fail("sitemap", "Domain sitemap missing lastmod", "warn");
+      // Retired 2026-12-05: domain pages stay indexable but are not in the sitemap.
+      if (locs.length === 0) pass("sitemap", "Retired domain sitemap is empty");
+      else fail("sitemap", `Retired domain sitemap still lists ${locs.length} URLs`);
     }
     if (childPath === "/sitemap-intents.xml" && locs.length === 0) {
       fail("sitemap", "Intent sitemap empty (no intent pages indexed yet)", "info");

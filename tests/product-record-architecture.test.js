@@ -15,7 +15,7 @@ const {
 const { buildDomainProductGraph } = require("../server/candidate-store/domain-graph");
 const { validatePromotionGate } = require("../server/candidate-store/promotion-gate");
 const { resolveDomainPage } = require("../server/candidate-store/resolve-domain-page");
-const { buildStableSitemapPaths } = require("../server/sitemap");
+const { buildStableSitemapPaths, getIndexedDomainSitemapPaths } = require("../server/sitemap");
 const { renderCandidatePageHtml } = require("../server/candidate-detail-page");
 
 function makeTempStore() {
@@ -119,7 +119,7 @@ test("unpublished durable records resolve to noindex product pages", () => {
   }
 });
 
-test("promoted records render indexable and appear in sitemap only when published", () => {
+test("promoted records render indexable and join the indexable set, not the sitemap", () => {
   const { tempDir } = makeTempStore();
   try {
     upsertProductRecordFromAuction(sampleAuction("anudesk.com", { currentBid: 10 }));
@@ -128,7 +128,9 @@ test("promoted records render indexable and appear in sitemap only when publishe
     const resolved = resolveDomainPage("anudesk-com", {}, () => null);
     assert.equal(resolved.mode, "active-indexed");
     assert.equal(resolved.indexable, true);
-    assert.ok(buildStableSitemapPaths().includes("/domains/anudesk-com"));
+    assert.ok(getIndexedDomainSitemapPaths().includes("/domains/anudesk-com"));
+    // Domain pages stay index,follow but are no longer listed in the sitemap (2026-12-05).
+    assert.equal(buildStableSitemapPaths().includes("/domains/anudesk-com"), false);
     const html = renderCandidatePageHtml(resolved.candidate, {}, {
       pageMode: resolved.mode,
       indexable: true,

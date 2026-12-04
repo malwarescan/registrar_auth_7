@@ -14,6 +14,7 @@ const SITE_NAV = [
   { href: "/auctions", label: "Auctions" },
   { href: "/experiments/intent-fetch/", label: "Domain finder" },
   { href: "/guides", label: "Guides" },
+  { href: "/blog", label: "Blog" },
   { href: "/methodology/", label: "Methodology" },
   { href: "/data/", label: "Data" },
   { href: "/about/", label: "About" },

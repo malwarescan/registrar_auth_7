@@ -13,9 +13,9 @@ module.exports = {
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-04",
-  status: "draft",
+  status: "approved",
   critic: { date: "2026-12-04", passes: 4, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 4)" },
-  approval: null,
+  approval: { by: "site owner (in chat: \"approve all deploy everything\")", date: "2026-12-04" },
   evidence: {
     trigger:
       "Searchers ask how long the redemption period is and get one answer, 30 days, which is ICANN's rule for gTLDs. Country-code registries set their own timelines, and the site's existing posts cover the gTLD steps but leave .uk, .de and .eu out and .io and .ai as Not verified.",

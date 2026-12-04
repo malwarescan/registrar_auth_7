@@ -59,7 +59,7 @@
    "value": 8,
    "unit": "days",
    "source": "icannErrp",
-   "checked": "2026-11-12",
+   "checked": "2026-12-04",
    "note": "If deleted eight or more days after expiry, DNS must be interrupted for at least the last eight days the owner can still renew."
   },
   {
@@ -572,7 +572,7 @@
    "id": "icann.rgpNoTransferNoDns",
    "value": "transfers blocked; DNS disabled",
    "source": "icannErrp",
-   "checked": "2026-11-12",
+   "checked": "2026-12-04",
    "note": "During the Redemption Grace Period the registry must disable the domain's DNS and block transfers to another registrar (gTLDs)."
   },
   {
@@ -1202,6 +1202,125 @@
    "source": "coRegistrarGuide",
    "checked": "2026-12-04",
    "note": "Restoration of an expired domain requires a renewal for at least one (1) year; if not restored during the 30-day Redemption Grace Period, the name is deleted after thirty-five (35) days."
+  },
+  {
+   "id": "icann.deleteAnyTimeAfterExpiry",
+   "value": "registrars may delete registrations at any time after they expire",
+   "source": "icannErrp",
+   "checked": "2026-12-04",
+   "note": "ERRP 2.2.1, subject to consensus policies and the RAA."
+  },
+  {
+   "id": "icann.rgpShownInRdds",
+   "value": "registry must show the RGP status in its RDDS result",
+   "source": "icannErrp",
+   "checked": "2026-12-04",
+   "note": "ERRP 3.2: during the Redemption Grace Period the registry must disable DNS resolution, prohibit transfers, and clearly indicate in its RDDS result that the registration is in its Redemption Grace Period."
+  },
+  {
+   "id": "czds.whoCanRequest",
+   "value": "any Internet user",
+   "source": "icannBaseRa",
+   "checked": "2026-12-04",
+   "note": "Spec 4, 2.1.1: the registry will enter into an agreement with any Internet user to download zone file data, standardized and administered by a Centralized Zone Data Access Provider (ICANN or its designee). The .COM Registry Agreement, Appendix 3, 1.1, has the same clause."
+  },
+  {
+   "id": "czds.registryApproves",
+   "value": "each registry operator approves or denies requests",
+   "source": "icannCzds",
+   "checked": "2026-12-04",
+   "note": "Registries approve or deny requests; the 2022 registry guide adds that a TLD can switch on automatic approval. Under Spec 4, 2.1.1 a registry may reject users without correct credentials or that it reasonably believes will break the use terms, and may revoke access."
+  },
+  {
+   "id": "czds.fee",
+   "value": 0,
+   "unit": "USD",
+   "source": "icannBaseRa",
+   "checked": "2026-12-04",
+   "note": "Spec 4, 2.1.7 'No Fee for Access': access to the zone file at no cost. Same in the .COM Registry Agreement, Appendix 3, 1.7."
+  },
+  {
+   "id": "czds.minTermMonths",
+   "value": 3,
+   "unit": "months",
+   "source": "icannBaseRa",
+   "checked": "2026-12-04",
+   "note": "Spec 4, 2.1.6: access for a period of not less than three (3) months, and users may renew. Same in the .COM Registry Agreement, Appendix 3, 1.6."
+  },
+  {
+   "id": "czds.validityDays",
+   "value": [
+    90,
+    4000
+   ],
+   "unit": "days",
+   "source": "czdsRegistryGuide",
+   "checked": "2026-12-04",
+   "note": "The TLD sets the default validity of a request; a registry can edit it to any number between 90 and 4,000 days."
+  },
+  {
+   "id": "czds.downloadsPer24h",
+   "value": 1,
+   "unit": "download per 24 hours",
+   "source": "czdsTerms",
+   "checked": "2026-12-04",
+   "note": "Terms 1.8: access the data through CZDS using SFTP or HTTP no more than once per 24-hour period. Spec 4, 2.1.3 also limits transfers to once per 24 hours."
+  },
+  {
+   "id": "czds.icannCopyDaily",
+   "value": "at least daily, as close as possible to 00:00:00 UTC",
+   "source": "icannBaseRa",
+   "checked": "2026-12-04",
+   "note": "Spec 4, 2.3 (and .COM Appendix 3, 2.2): the registry gives ICANN or its designee bulk access to the zone file at least daily, with registry data committed as close as possible to 00:00:00 UTC."
+  },
+  {
+   "id": "czds.noMarketing",
+   "value": "no marketing use",
+   "source": "czdsTerms",
+   "checked": "2026-12-04",
+   "note": "Terms 1.1 and 1.3: the data may not be used to support any marketing activities, nor for high-volume automated queries to registry or registrar systems except as reasonably necessary to register or modify names."
+  },
+  {
+   "id": "czds.fileContents",
+   "value": "the records in the zone used in the public DNS",
+   "source": "icannBaseRa",
+   "checked": "2026-12-04",
+   "note": "Spec 4, 2.1.4: master-file format including all the records present in the actual zone used in the public DNS, one line per record; the agreement lists no registration or expiry fields."
+  },
+  {
+   "id": "czds.scope",
+   "value": "participating gTLDs",
+   "source": "czdsPortal",
+   "checked": "2026-12-04",
+   "note": "CZDS gives access to zone files provided by participating generic top-level domains; for a TLD not listed, contact its registry operator for its zone file agreement."
+  },
+  {
+   "id": "czds.newGtldRequired",
+   "value": "every new gTLD registry",
+   "source": "icannCzds",
+   "checked": "2026-12-04",
+   "note": "Every new gTLD registry is required to provide zone data to approved requesters upon technical delegation."
+  },
+  {
+   "id": "czds.comIncluded",
+   "value": true,
+   "source": "icannComRa",
+   "checked": "2026-12-04",
+   "note": ".COM Registry Agreement section 3.1(c)(iii) and Appendix 3: bulk zone file access for third parties through the Centralized Zone Data Access Provider, at no cost, once per 24 hours, for not less than three months."
+  },
+  {
+   "id": "icann.holdNotInDns",
+   "value": "clientHold and serverHold: not activated in the DNS",
+   "source": "icannEpp",
+   "checked": "2026-12-04",
+   "note": "clientHold tells the registry not to activate the domain in the DNS, so it will not resolve; usually during legal disputes, non-payment, or when the domain is subject to deletion. serverHold: set by the registry, the domain is not activated in the DNS."
+  },
+  {
+   "id": "icann.autoRenewPeriod",
+   "value": "grace period after the registry renews an expired name automatically",
+   "source": "icannEpp",
+   "checked": "2026-12-04",
+   "note": "autoRenewPeriod: a grace period provided after a registration period expires and is extended (renewed) automatically by the registry; if the registrar deletes the name during it, the registry credits the renewal cost."
   }
  ]
 }

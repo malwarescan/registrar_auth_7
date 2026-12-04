@@ -14,7 +14,7 @@
   "icannEpp": {
    "label": "ICANN: EPP status codes, what they mean and why you should know",
    "url": "https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en",
-   "checked": "2026-11-12"
+   "checked": "2026-12-04"
   },
   "icannWdrp": {
    "label": "ICANN: Whois Data Reminder Policy (WDRP)",
@@ -297,6 +297,45 @@
   "nicIoRenewal": {
    "label": "NIC.IO: Renewal policy (connection refused or timed out on 2026-12-04; not read)",
    "url": "https://my.nic.io/legal/legal_renewal.html",
+   "checked": "2026-12-04"
+  },
+  "icannBaseRa": {
+   "label": "ICANN: Base gTLD Registry Agreement (updated January 21, 2024), Specification 4, section 2: zone file access",
+   "url": "https://itp.cdn.icann.org/en/files/registry-agreements/base-registry-agreement-21-01-2024-en.html",
+   "checked": "2026-12-04",
+   "pageDate": "2024-01-21"
+  },
+  "icannComRa": {
+   "label": "ICANN: .COM Registry Agreement (December 1, 2024), Appendix 3: zone file access",
+   "url": "https://itp.cdn.icann.org/en/files/registry-agreements/com/com-agreement-html-01-12-2024-en.htm",
+   "checked": "2026-12-04",
+   "pageDate": "2024-12-01"
+  },
+  "icannCzds": {
+   "label": "ICANN: Centralized Zone Data Service (CZDS)",
+   "url": "https://www.icann.org/resources/pages/czds-2014-03-03-en",
+   "checked": "2026-12-04"
+  },
+  "czdsPortal": {
+   "label": "ICANN CZDS portal: help and sign-in page",
+   "url": "https://czds.icann.org/help",
+   "checked": "2026-12-04"
+  },
+  "czdsTerms": {
+   "label": "ICANN CZDS: Terms and conditions (September 30, 2013)",
+   "url": "http://newgtlds.icann.org/en/program-status/czds/terms-conditions-30sep13-en.pdf",
+   "checked": "2026-12-04",
+   "pageDate": "2013-09-30"
+  },
+  "czdsRegistryGuide": {
+   "label": "ICANN: CZDS Naming Services portal user guide for registries (June 2022)",
+   "url": "https://www.icann.org/en/system/files/files/czds-nsp-user-guide-28jun22-en.pdf",
+   "checked": "2026-12-04",
+   "pageDate": "2022-06-28"
+  },
+  "rdapDnsCheck": {
+   "label": "This site's own RDAP and DNS checks: 7 .com names from the December 3, 2026 sample, queried once each at Verisign RDAP and over DNS-over-HTTPS on December 4, 2026 (data file)",
+   "url": "/blog/data/rdap-dns-check-2026-12-04.json",
    "checked": "2026-12-04"
   }
  }

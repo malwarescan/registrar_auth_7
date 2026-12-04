@@ -24,7 +24,9 @@ function disclosureFor(post) {
         ? `${O} runs the catch.club backorder service this post mentions, and also runs ${O}'s expired-domain auctions.`
         : `${O} also runs the catch.club backorder service and ${O}'s expired-domain auctions, which other posts on this site cover.`;
   const cites = (key) => post.sources.some((source) => source.key === key);
-  const ownData = cites("rdapSample")
+  const ownData = cites("rdapDnsCheck")
+    ? " Sample figures come from this site's own RDAP and DNS lookups; the data files are linked in the sources."
+    : cites("rdapSample")
     ? " Sample figures come from this site's own RDAP lookups; the data file is linked in the sources."
     : cites("auctionSnapshot")
       ? ` Auction figures come from this site's dated snapshot of ${OPERATOR_NAME}'s expired-domain auction listings, listed in the sources.`
@@ -33,7 +35,10 @@ function disclosureFor(post) {
   return `Disclosure: ${SITE_NAME} is run by ${OPERATOR_NAME}. ${services} Registrars and services are not ranked. Every fee, day count and rule comes from ${ruleSources}, with the date we checked it.${ownData}`;
 }
 // Data files a post links to, served read-only at /blog/data/<name>.
-const BLOG_DATA_FILES = { "rdap-sample-2026-12-03.json": "rdap-sample-2026-12-03.json" };
+const BLOG_DATA_FILES = {
+  "rdap-sample-2026-12-03.json": "rdap-sample-2026-12-03.json",
+  "rdap-dns-check-2026-12-04.json": "rdap-dns-check-2026-12-04.json",
+};
 
 function escapeHtml(value) {
   return String(value ?? "")

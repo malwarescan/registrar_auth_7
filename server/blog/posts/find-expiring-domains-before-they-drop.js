@@ -23,7 +23,7 @@ module.exports = {
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-04",
   status: "draft",
-  critic: { date: "2026-12-05", passes: 13, result: "CLEAN (skeptical HN critic, 6 categories; 12 passes with findings, scope narrowed after pass 12, clean on pass 13)" },
+  critic: { date: "2026-12-05", passes: 15, result: "CLEAN on pass 13 (skeptical HN critic, 6 categories; scope narrowed after pass 12). Lead shortened afterwards and re-checked in passes 14-15; each found one missing condition, fixed in the lead (backorder framing, auction only if listed)" },
   approval: null,
   evidence: {
     trigger:
@@ -57,11 +57,10 @@ module.exports = {
     const parkio = usd(val("parkio.price"));
     const comRegister = usd(dynadotPrice("com").register);
     const [cfRedFrom] = val("cloudflare.redemptionDays");
-    const nsCount = c.rows.find((row) => row.inRedemption).rdapNameservers.length;
 
     return {
       lead: [
-        `For a .com, deletion starts the clock a backorder can act on: from that day RDAP shows \`redemption period\` and, if the registrar kept it delegated until then, the name leaves the .com zone; unless the owner restores it within ${rgp} days it can be registered again ${w.deletionWarn} days after deletion (${rgp} days of redemption plus ${pd} of pending delete), against ${w.pendingDeleteWarn} days' warning from \`pending delete\`. A registrar's expired-auction list may come earlier but offers the name for sale before deletion: NameSilo's FAQ runs auctions from day ${w.nsFrom} to day ${w.nsTo} after expiry, though our one API pull on November 4, 2026 returned only auctions ending ${dateSpan(a.endFirst, a.endLast)}, and ${s.redemption} of the ${s.total} .com names we sampled from auctions it listed on November 4, 2026 were in redemption on December 3, 2026, not sold, so for that registrar in that week the list mostly previewed deletions (names deleted after their auctions closed and in redemption by December 3, 2026, which drop ${w.deletionWarn} days after deletion unless restored); ICANN's CZDS zone files are free (${czdsFee}) but cover gTLDs only, one download per 24 hours, so .io, .co and .ai need each registry's own channel. In our lookups on ${longDate(c.queriedDate)}, all ${c.redemption} sampled .com names in redemption returned NXDOMAIN in public DNS while RDAP still listed ${nsCount} nameservers for each.`,
+        `For a backorder, a .com's deletion is the signal: it then has ${rgp} days of redemption and ${pd} of pending delete, so it can be registered again ${w.deletionWarn} days after deletion unless the owner restores it. Earlier, the registrar may list the name in its expired-domain auction; bidding there gets it before deletion. ICANN's CZDS zone files are free (${czdsFee}), downloadable once per 24 hours, and cover gTLDs only.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },

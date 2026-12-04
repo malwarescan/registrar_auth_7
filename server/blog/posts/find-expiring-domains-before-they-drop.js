@@ -22,9 +22,9 @@ module.exports = {
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-04",
-  status: "draft",
+  status: "approved",
   critic: { date: "2026-12-05", passes: 15, result: "CLEAN on pass 13 (skeptical HN critic, 6 categories; scope narrowed after pass 12). Lead shortened afterwards and re-checked in passes 14-15; each found one missing condition, fixed in the lead (backorder framing, auction only if listed)" },
-  approval: null,
+  approval: { by: "site owner (in chat: \"approve and publish\")", date: "2026-12-05" },
   evidence: {
     trigger:
       "Searchers ask how to find expiring or expired domains and whether zone files help. Generic answers list tools without saying which event each source reveals or on which day after expiry, and the site's existing posts answer the zone-file question in one FAQ only.",

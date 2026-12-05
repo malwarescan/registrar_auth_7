@@ -103,7 +103,7 @@ module.exports = {
             [
               `.com in \`redemption period\` (${rgp} days) or \`pending delete\` (${pd} days)`,
               "Place a backorder; the [backorder service comparison](/blog/which-backorder-service-to-use) covers each service's charge",
-              `ICANN: during redemption only the previous owner can restore it; after ${pd} days of pendingDelete it is released first come, first served ${cite("icannExpiryFaq")}`,
+              `ICANN: during redemption the registrar that deleted it can restore it at the request of the registrant at expiration ${cite("icannErrp")}; after ${pd} days of pendingDelete it is released first come, first served ${cite("icannExpiryFaq")}`,
               "The status itself, as in the [RDAP status walkthrough](/blog/should-you-backorder-check-rdap-status)",
             ],
             [
@@ -149,7 +149,7 @@ module.exports = {
             `**While the owner can renew, the auction can be cancelled.** At NameSilo the owner can renew through day ${lastRenewDay}, and a renewal cancels the auction with a notice to bidders ${cite("namesiloFaq")}; at Porkbun the owner can renew until the name receives a bid ${cite("porkbunExpiry")}.`,
             `**When the auction ends, pay.** NameSilo deducts bid plus renewal from ${val("namesilo.auctionPayOrder")}; if all fail, you do not win ${cite("namesiloFaq")}. Dynadot gives ${dyPay} hours to pay ${cite("dynadotExpiredAuction")}.`,
             `**After payment, receive the name.** NameSilo moves it to your account with the creation date unchanged ${cite("nsqExpiredAuction")} and states no timeline ${cite("namesiloFaq")}; Dynadot delivers in about ${dyDeliver} days, then applies Auction Lock for about ${dyLock} days ${cite("dynadotExpiredAuction")}.`,
-            `**If the name is not renewed or sold, wait out ${rgp} days of redemption and ${pd} of pending delete.** Those are ICANN's periods ${cite("icannErrp")} ${cite("icannExpiryFaq")}. Place a backorder during either phase, or register it yourself once it is released.`,
+            `**If the name is not renewed or sold, wait out ${rgp} days of redemption and ${pd} of pending delete.** Those are ICANN's periods for gTLDs other than sponsored ones ${cite("icannErrp")} ${cite("icannExpiryFaq")}. Place a backorder during either phase, or register it yourself once it is released.`,
             `**Day 1 of use, publish for users.** A name bought and repurposed mainly to rank content with little or no value to users falls under Google's expired domain abuse policy ${cite("googleSpamPolicies")}.`,
           ],
         },

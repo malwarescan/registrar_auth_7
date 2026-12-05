@@ -60,7 +60,7 @@ module.exports = {
 
     return {
       lead: [
-        `An expired .com cannot be registered right away at any registrar: it stays registered until deleted and drops only after the redemption and pending-delete periods, and before deletion its registrar may auction it (NameSilo on days ${nsFrom}-${nsTo} after expiry, cancelled if the owner renews by day ${val("namesilo.renewBeforeDay") - 1}; Porkbun possibly at a third-party auction on days ${range("porkbun.auctionListDays")}). Backorder a .com once its RDAP status reads \`redemption period\` or \`pending delete\`: from deletion it has ${rgp} days of redemption, when only the previous owner can restore it, then ${pd} days of pending delete before it drops. In a sample of ${s.total} expired .com names from NameSilo auctions that ended ${dateSpan(s.auctionEndFirst, s.auctionEndLast)}, our lookups on ${longDate(s.queriedDate)} found ${s.redemption} in \`redemption period\` and ${s.renewed} with a ${s.renewedExpiryYears.join(", ")} expiry, renewed or sold at auction before deletion, which no backorder can catch.`,
+        `An expired .com cannot be registered right away at any registrar: it stays registered until deleted and drops only after the redemption and pending-delete periods, and before deletion its registrar may auction it (NameSilo on days ${nsFrom}-${nsTo} after expiry, cancelled if the owner renews by day ${val("namesilo.renewBeforeDay") - 1}; Porkbun possibly at a third-party auction on days ${range("porkbun.auctionListDays")}). Backorder a .com once its RDAP status reads \`redemption period\` or \`pending delete\`: from deletion it has ${rgp} days of redemption, when the registrar that deleted it can restore it at the request of the registrant at expiration, then ${pd} days of pending delete before it drops. In a sample of ${s.total} expired .com names from NameSilo auctions that ended ${dateSpan(s.auctionEndFirst, s.auctionEndLast)}, our lookups on ${longDate(s.queriedDate)} found ${s.redemption} in \`redemption period\` and ${s.renewed} with a ${s.renewedExpiryYears.join(", ")} expiry, renewed or sold at auction before deletion, which no backorder can catch.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -78,7 +78,7 @@ module.exports = {
             [
               `.com showing \`redemption period\` (${rgp} days)`,
               "Place a backorder now",
-              `ICANN ERRP: ${rgp} days of redemption after deletion for gTLDs, when only the previous owner can restore ${cite("icannErrp")}. ICANN's expiry FAQ: then ${pd} days of pendingDelete and release ${cite("icannExpiryFaq")}`,
+              `ICANN ERRP: ${rgp} days of redemption after deletion for gTLDs other than sponsored ones, when the registrar that deleted it can restore it at the request of the registrant at expiration ${cite("icannErrp")}. ICANN's expiry FAQ: then ${pd} days of pendingDelete and release ${cite("icannExpiryFaq")}`,
               `The \`status\` value itself; \`last changed\` is not labeled as the deletion date (in our sample it fell ${s.gapMin}-${s.gapMax} days after expiry)`,
             ],
             [
@@ -133,8 +133,8 @@ module.exports = {
           items: [
             `**Day 0, find the server.** Look up the extension in IANA's RDAP bootstrap file, which listed ${val("rdap.bootstrapTldCount")} extensions on December 2, 2026 ${cite("ianaBootstrap")}. .com points to \`rdap.verisign.com/com/v1/\` ${cite("verisignRdap")}; .ai is listed; .io and .co are not.`,
             "**Day 0, query the name.** Request `domain/{name}` from that server and read `status` and `events`; the excerpt below is one real response.",
-            `**Days 1-${rgp} after deletion, redemption.** Place the backorder. The drop comes no more than ${total} days after deletion ${cite("icannErrp")} ${cite("icannExpiryFaq")}, unless the owner restores the name first.`,
-            "**Every few days, recheck.** `pending restore` means the owner has asked to restore it; it returns to `redemption period` if the restore is not completed. An expiration a year ahead with no redemption status means the name was renewed or sold before deletion, so this expiry will not lead to a drop.",
+            `**Days 1-${rgp} after deletion, redemption.** Place the backorder. For a .com, the drop comes no more than ${total} days after deletion ${cite("icannErrp")} ${cite("icannExpiryFaq")}, unless the name is restored first.`,
+            "**Every few days, recheck.** `pending restore` means the registrar has asked to restore it; it returns to `redemption period` if the restore is not completed. An expiration a year ahead with no redemption status means the name was renewed or sold before deletion, so this expiry will not lead to a drop.",
             `**Days ${rgp + 1}-${total} after deletion, pending delete.** ${pd} days remain ${cite("icannExpiryFaq")}; place the backorder now if the service still accepts it (each service's cutoff is Not verified).`,
             `**The drop.** If more than one person backordered at the service that catches it, it goes to auction: DropCatch ${range("dropcatch.auctionDays")} days ${cite("dropcatchAuctions")}, catch.club typically ${range("catchclub.auctionDays")} days ${cite("catchclubResolved")}, Dynadot ${range("dynadot.backorderAuctionDays")} days ${cite("dynadotBackorderAuction")}.`,
           ],
@@ -171,7 +171,7 @@ module.exports = {
         {
           type: "list",
           items: [
-            `**The owner restores it.** Any time in the ${rgp} days of redemption ${cite("icannErrp")}, which turns the status to \`pending restore\` and then back to an active name ${cite("icannEpp")}.`,
+            `**The name is restored.** Any time in a .com's ${rgp} days of redemption ${cite("icannErrp")}, which turns the status to \`pending restore\` and then back to an active name ${cite("icannEpp")}.`,
             "**A registrar sale before deletion.** A name sold in the registrar's own auction never reaches the drop.",
             "**A rival catcher.** Several services race for the same name at the drop; a backorder is a bet on one of them.",
             `**A different registrar.** Our ${s.total} names were all at NameSilo ${cite("rdapSample")}. Porkbun typically deletes on days ${range("porkbun.deleteDays")} ${cite("porkbunExpiry")} and Cloudflare's redemption covers days ${range("cloudflare.redemptionDays")} ${cite("cloudflareFaq")}, so the timing can differ at other registrars; rely on the status, not the day count.`,
@@ -185,7 +185,7 @@ module.exports = {
           items: [
             {
               question: "What is the difference between client hold and redemption period?",
-              answer: "`client hold` means the registrar told the registry to keep the name out of DNS, which ICANN says is usually for a legal dispute, non-payment or a coming deletion; on its own it is not a deletion. `redemption period` means the registrar has deleted the name and only the previous owner can restore it.",
+              answer: "`client hold` means the registrar told the registry to keep the name out of DNS, which ICANN says is usually for a legal dispute, non-payment or a coming deletion; on its own it is not a deletion. `redemption period` means the registrar has deleted the name, and that registrar can restore it at the request of the registrant at expiration.",
             },
             {
               question: "Does a backorder cost anything if the owner renews?",
@@ -197,7 +197,7 @@ module.exports = {
             },
             {
               question: "Is a .com in redemption period certain to drop?",
-              answer: `No. The previous owner can restore it at any point in the ${rgp} days of redemption ${cite("icannErrp", "ICANN's ERRP")}; only the ${pd}-day pending delete that follows is final, because no restore is possible then ${cite("nsqRenewVsRestore")}. Even when the name drops, a drop-catching service other than yours may register it first.`,
+              answer: `No. The registrar that deleted it can restore it at the request of the registrant at expiration during a .com's ${rgp} days of redemption ${cite("icannErrp", "ICANN's ERRP")}; only the ${pd}-day pending delete that follows is final, because no restore is possible then ${cite("nsqRenewVsRestore")}. Even after the drop, another service may catch it first.`,
             },
           ],
         },

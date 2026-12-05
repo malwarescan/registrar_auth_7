@@ -67,7 +67,7 @@ module.exports = {
             [
               `.com at Porkbun, before day ${porkListFrom} after expiry`,
               "Renew at the normal price before an auction bid arrives",
-              `Porkbun may queue the name for auction around day ${val("porkbun.auctionQueueDay")} and list it on days ${range("porkbun.auctionListDays")}; you can renew until a bid is placed, and after a bid the name leaves your account ${cite("porkbunExpiry")}`,
+              `Porkbun may queue the name for auction around day ${val("porkbun.auctionQueueDay")} and list it on days ${range("porkbun.auctionListDays")}; you can renew it only until it receives a bid ${cite("porkbunExpiry")}`,
               "That the domain is still in your Porkbun account",
             ],
             [
@@ -79,7 +79,7 @@ module.exports = {
             [
               `.com, .net or .org in the ${rgp}-day redemption period`,
               `Restore through the registrar that deleted it; at Dynadot ${usd(com.restore)} for .com, ${usd(net.restore)} for .net, ${usd(org.restore)} for .org`,
-              `ICANN requires every gTLD registry to offer ${rgp} days of redemption after deletion ${cite("icannErrp")}, as NameSilo's question page on redemption fees also notes ${cite("nsqRedemptionFees", "NameSilo's question page on comparing redemption fees")}; Dynadot states every restore includes a one-year renewal ${cite("dynadotRestore")}`,
+              `ICANN requires all gTLD registries except sponsored ones to offer ${rgp} days of redemption after deletion ${cite("icannErrp")}, as NameSilo's question page on redemption fees also notes ${cite("nsqRedemptionFees", "NameSilo's question page on comparing redemption fees")}; Dynadot states every restore includes a one-year renewal ${cite("dynadotRestore")}`,
               "RDAP or ICANN Lookup shows `redemption period`, not `pending delete`",
             ],
             [
@@ -141,7 +141,7 @@ module.exports = {
         {
           type: "list",
           items: [
-            `**An auction bid.** At Porkbun, a bid on days ${range("porkbun.auctionListDays")} removes the name from your account ${cite("porkbunExpiry")}. At NameSilo, renewing before day ${nsDay} cancels the auction; from day ${nsDay} to day ${val("namesilo.auctionDays")[1]} it runs without you ${cite("namesiloFaq")}.`,
+            `**An auction bid.** At Porkbun, once the name receives a bid on days ${range("porkbun.auctionListDays")} you can no longer renew it ${cite("porkbunExpiry")}. At NameSilo, renewing before day ${nsDay} cancels the auction; from day ${nsDay} to day ${val("namesilo.auctionDays")[1]} it runs without you ${cite("namesiloFaq")}.`,
             `**A .co name after October 1, 2026.** The .CO Registry's Expired Domain Policy bars registrars from auctioning or transferring an expired .co without the registry's written authorization; your right to renew or restore is unchanged ${cite("coExpiredPolicy")}.`,
             `**A .uk name at Cloudflare.** It cannot use the standard redemption process, but Cloudflare renews it without a restore fee up to ${val("cloudflare.ukRenewDays")} days after expiry ${cite("cloudflareFaq")}.`,
             `**A restore already underway.** \`pending restore\` means the registrar has asked the registry to restore the name; it goes back to \`redemption period\` if the paperwork is not filed ${cite("icannEpp")}.`,

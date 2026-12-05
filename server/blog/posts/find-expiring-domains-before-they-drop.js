@@ -205,7 +205,7 @@ module.exports = {
               "RDAP `redemption period`",
               `Deletion day (days ${w.deleteMin}-${w.deleteMax} at NameSilo in our sample, taking \`last changed\` as the deletion date)`,
               `Release (days ${w.releaseMin}-${w.releaseMax} at NameSilo in our sample)`,
-              `${w.deletionWarn} ${cite("icannExpiryFaq")}`,
+              `${w.deletionWarn} ${cite("icannErrp")} ${cite("icannExpiryFaq")}`,
               "Backorder prices vary by service; DropCatch's and Dynadot's are Not verified",
             ],
             [

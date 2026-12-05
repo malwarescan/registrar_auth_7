@@ -241,12 +241,12 @@ module.exports = {
             ["DropCatch", `Public, ${dcLength}; a bid in the last ${val("dropcatch.extendMinutes")} minutes extends it`, "Any verified DropCatch user", `${usd(clearing)}: the second-highest bid (${usd(RIVAL_MAX)}) plus the ${usd(increment)} increment for bids from $200 to $499 ${cite("dropcatchAuctions")}`, `${val("dropcatch.payDays")} days`],
             ["Dynadot", `Public, ${dyDays} days; a bid in the last ${val("dynadot.extendMinutes")} minutes extends it`, "The public", `${NOT_VERIFIED}: Dynadot uses proxy bidding, and its increments are not on the help pages we read ${cite("dynadotBackorderAuction")}`, `${val("dynadot.auctionPayHours")} hours`],
             ["catch.club", `Private, typically ${ccDays} days`, "catch.club backorder holders only", `Your winning bid plus registration plus the ${cc}% commission; how the winning bid is set and the commission base are ${NOT_VERIFIED} ${cite("catchclubResolved")}`, `Typically ${ccPayFrom}-${ccPayTo} hours`],
-            ["Park.io, for names it lists", `Length ${NOT_VERIFIED}; a bid in the last hour extends the close to one hour after it`, NOT_VERIFIED, `${usd(RIVAL_MAX)} plus Park.io's minimum increment (amount ${NOT_VERIFIED}) ${cite("parkioFaq")}`, NOT_VERIFIED],
+            ["Park.io, for names it lists", `Length ${NOT_VERIFIED}; a bid in the last hour extends the close to one hour after it ${cite("parkioFaq")}`, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED],
           ],
         },
         {
           type: "p",
-          text: `With a max bid of ${usdc(LARGE_BID)} at Dynadot, the ${depositPct}% deposit is ${usd(deposit)}, locked until you are outbid or pay ${cite("dynadotBackorderAuction")}. If you lose an auction, catch.club says losing bidders pay nothing ${cite("catchclubResolved")}, and DropCatch says bidding never costs anything unless you are the highest bidder at the close ${cite("dropcatchAuctions")}.`,
+          text: `With a max bid of ${usdc(LARGE_BID)} at Dynadot, the ${depositPct}% deposit is ${usd(deposit)}, locked until you are outbid or pay ${cite("dynadotBackorderAuction")}. If you lose an auction, catch.club says losing bidders pay nothing ${cite("catchclubResolved")}, and at DropCatch the highest bidder pays ${cite("dropcatchAuctions")}.`,
         },
 
         { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },

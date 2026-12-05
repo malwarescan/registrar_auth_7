@@ -148,7 +148,7 @@ module.exports = {
             `**Day 0, find the clock.** For .uk, count days from the expiry date. For .com, .net, .org and .de, find the deletion date: in RDAP or ICANN Lookup for gTLDs, in DENIC's domain query for .de. Until the name is deleted, the registrar's own renewal rules apply; the [guide to setting auto-renew](/blog/stop-domain-expiring-by-accident) covers preventing this before day 0.`,
             `**Day 1 onward, renew or restore.** A .uk renews at any point up to day ${ukRedemption[1]} ${cite("nominetExpiry")}. A deleted gTLD is restored through the deleting registrar within ${rgp} days ${cite("icannErrp")}. A deleted .co is restored through its registrar within ${coRgp} days ${cite("coRegistrarGuide")}. A deleted .de is re-registered for the last holder within ${deRgp} days, through the old provider or a new one using the AuthInfo DENIC mails ${cite("denicRgp")}.`,
             `**Last ${pd} days, nothing to restore.** A gTLD in its ${pd}-day pending delete ${cite("icannExpiryFaq")} and a .uk on days ${ukPd[0]}-${ukPd[1]} ${cite("nominetExpiry")} cannot be renewed by anyone.`,
-            `**Release day, register or backorder.** A gTLD is released ${gtldDrop} days after deletion ${cite("icannExpiryFaq")}, a .uk at its listed drop time on day ${ukDrop} ${cite("nominetDropLists")}, and a .de once its ${deRgp}-day RGP ends. To compete for it, see the [backorder service comparison](/blog/which-backorder-service-to-use).`,
+            `**Release day, register or backorder.** A gTLD is released ${gtldDrop} days after deletion ${cite("icannErrp")} ${cite("icannExpiryFaq")}, a .uk at its listed drop time on day ${ukDrop} ${cite("nominetExpiry")} ${cite("nominetDropLists")}, and a .de once its ${deRgp}-day RGP ends. To compete for it, see the [backorder service comparison](/blog/which-backorder-service-to-use).`,
           ],
         },
 
@@ -163,7 +163,7 @@ module.exports = {
               ".com, .net, .org",
               "Deletion, on a day the registrar sets",
               `Day ${rgp} after deletion`,
-              `Day ${gtldDrop} after deletion ${cite("icannExpiryFaq")}; at Cloudflare that is after day ${cfPdTo} from expiry ${cite("cloudflareFaq")}`,
+              `Day ${gtldDrop} after deletion ${cite("icannErrp")} ${cite("icannExpiryFaq")}; at Cloudflare that is after day ${cfPdTo} from expiry ${cite("cloudflareFaq")}`,
               `Restore at Dynadot: ${usd(com.restore)} for a .com, against a ${usd(com.renew)} renewal ${cite("dynadotTlds")}`,
             ],
             [
@@ -177,7 +177,7 @@ module.exports = {
               ".uk",
               "Expiry",
               `Day ${ukRedemption[1]} after expiry, as a renewal`,
-              `Day ${ukDrop} after expiry, at the time on Nominet's drop list ${cite("nominetDropLists")}`,
+              `Day ${ukDrop} after expiry ${cite("nominetExpiry")}, at the time on Nominet's drop list ${cite("nominetDropLists")}`,
               `A renewal; Cloudflare charges no restore fee up to day ${val("cloudflare.ukRenewDays")}`,
             ],
             [
@@ -227,7 +227,7 @@ module.exports = {
             },
             {
               question: "When can someone else register an expired .uk compared with an expired .com?",
-              answer: `A .uk drops ${ukDrop} days after its expiry date, at a UTC time on Nominet's public drop list ${cite("nominetDropLists", "Nominet's drop lists")}. A .com is released ${gtldDrop} days after deletion, and the registrar picks the deletion day; at Cloudflare that puts the release after day ${cfPdTo} from expiry.`,
+              answer: `A .uk drops ${ukDrop} days after its expiry date ${cite("nominetExpiry", "Nominet")}, at a UTC time on Nominet's public drop list ${cite("nominetDropLists", "Nominet's drop lists")}. A .com is released ${gtldDrop} days after deletion, and the registrar picks the deletion day; at Cloudflare that puts the release after day ${cfPdTo} from expiry.`,
             },
             {
               question: "What happens to a .eu at its expiry date?",

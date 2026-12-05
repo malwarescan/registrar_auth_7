@@ -50,11 +50,11 @@ module.exports = {
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-05",
-  status: "draft",
+  status: "approved",
   // Default. With this post approved and unlinked, the approved owner-link share is 2 of 7 (28.6%), inside 25-35%.
   linkOwner: false,
   critic: { date: "2026-12-05", passes: 21, result: "CLEAN on pass 21, factual scope only (skeptical HN critic, categories 5-6: facts and caveats). Passes 1-12 were full 6-category passes and none returned CLEAN; scope narrowed after pass 12; passes 13-17 each found 1-2 factual or caveat issues, all fixed; CLEAN on pass 18; lead then shortened to about 70 words and re-checked: pass 19 found 2 caveat issues and pass 20 found 1, all fixed" },
-  approval: null,
+  approval: { by: "site owner (in chat: \"approve everything\")", date: "2026-12-05" },
   dataset: (() => {
     const r = catchRates();
     const drops = r.cohortsMeasured.map((item) => item.dropDate).sort();

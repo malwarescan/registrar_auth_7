@@ -616,6 +616,11 @@ const server = http.createServer(async (req, res) => {
       res.end(req.method === "HEAD" ? undefined : fs.readFileSync(path.join(ROOT, "data", "blog", blogRoute.file)));
       return;
     }
+    if (blogRoute.type === "report") {
+      res.writeHead(200, { "Content-Type": "application/pdf", "Cache-Control": "public, max-age=3600", Link: `<${metadataBaseUrl}/blog/${blogRoute.slug}>; rel="canonical"` });
+      res.end(req.method === "HEAD" ? undefined : fs.readFileSync(blogRoute.file));
+      return;
+    }
     if (blogRoute.type === "markdown") {
       res.writeHead(200, {
         "Content-Type": "text/markdown; charset=utf-8",

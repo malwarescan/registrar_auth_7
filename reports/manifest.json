@@ -1,0 +1,76 @@
+{
+  "reports": [
+    {
+      "slug": "dropping-domain-catch-rates",
+      "path": "/reports/dropping-domain-catch-rates.pdf",
+      "pages": 12,
+      "sha256": "7aacc0c86d56f5b8f00d7f7cf943fe513e130f4f3ce774dcade4e188ca41d23f",
+      "bytes": 363969,
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05"
+    },
+    {
+      "slug": "buying-an-expired-domain-auctions-age-spam",
+      "path": "/reports/buying-an-expired-domain-auctions-age-spam.pdf",
+      "pages": 9,
+      "sha256": "669d41ccbe7fe32a175c4e49cd70675834fea8b1ae38afb12ac7747041cbafc7",
+      "bytes": 339480,
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-05"
+    },
+    {
+      "slug": "find-expiring-domains-before-they-drop",
+      "path": "/reports/find-expiring-domains-before-they-drop.pdf",
+      "pages": 10,
+      "sha256": "5d2b4e038ae701c116a51a4949c88051685abb3f232b96dab4843f6340c31d97",
+      "bytes": 369998,
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04"
+    },
+    {
+      "slug": "redemption-period-by-extension",
+      "path": "/reports/redemption-period-by-extension.pdf",
+      "pages": 8,
+      "sha256": "558685b057ec009e7072b7f65326179408076842e946d09be03f173026d9a3e5",
+      "bytes": 259384,
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-05"
+    },
+    {
+      "slug": "should-you-backorder-check-rdap-status",
+      "path": "/reports/should-you-backorder-check-rdap-status.pdf",
+      "pages": 9,
+      "sha256": "b61d06235976041eadb659a0b06c698e6985ff179bbbcd8132ddf337f695ec83",
+      "bytes": 292814,
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-05"
+    },
+    {
+      "slug": "stop-domain-expiring-by-accident",
+      "path": "/reports/stop-domain-expiring-by-accident.pdf",
+      "pages": 7,
+      "sha256": "a5be2093d896c55ce2b17ae60646cae69ba9fb8e190a9682d971e4136366b1a4",
+      "bytes": 248319,
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-05"
+    },
+    {
+      "slug": "which-backorder-service-to-use",
+      "path": "/reports/which-backorder-service-to-use.pdf",
+      "pages": 8,
+      "sha256": "d52de4883997532c2781b2107e349a64012790e0c394f7ab9f125642c574ca1b",
+      "bytes": 286255,
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-05"
+    },
+    {
+      "slug": "domain-expired-what-to-do-today",
+      "path": "/reports/domain-expired-what-to-do-today.pdf",
+      "pages": 7,
+      "sha256": "00d6f67fa1c792afd52ea19eb8fdb88e27c8337eee27197368df76076f801560",
+      "bytes": 266111,
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-05"
+    }
+  ]
+}

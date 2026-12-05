@@ -105,6 +105,7 @@ test("dataset: Dataset JSON-LD node within the first 32KB, linked from the Artic
   assert.equal(dataset.isAccessibleForFree, true);
   assert.equal(dataset.dateModified, doc.dateModified);
   assert.ok(dataset.temporalCoverage && dataset.variableMeasured.length >= 3 && dataset.creator["@id"], "coverage, variables, creator");
-  assert.deepEqual(dataset.distribution.map((item) => item.contentUrl).sort(), [`${BASE}/blog/data/${SLUG}.csv`, `${BASE}/blog/data/${SLUG}.json`]);
+  // The JSON and CSV files, plus the post's PDF report (tests/reports.test.js).
+  assert.deepEqual(dataset.distribution.map((item) => item.contentUrl).sort(), [`${BASE}/blog/data/${SLUG}.csv`, `${BASE}/blog/data/${SLUG}.json`, `${BASE}/reports/${SLUG}.pdf`]);
   for (const item of dataset.distribution) assert.ok(item["@type"] === "DataDownload" && item.encodingFormat && item.dateModified, item.contentUrl);
 });

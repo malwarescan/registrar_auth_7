@@ -6,6 +6,7 @@ const { SITE_NAME, OPERATOR_NAME, orgId, websiteId } = require("../site-identity
 const { renderPageDocument } = require("./site-layout");
 const { BLOG_PATH, listPosts, getPost, blogPostPath, renderPost } = require("../blog/posts");
 const { citationNodes, mentionNodes } = require("../schema-mentions");
+const { reportFor, reportFile } = require("../reports/manifest");
 
 const BLOG_INDEX_TITLE = "Expiring domain research";
 const BLOG_INDEX_DESCRIPTION =
@@ -209,7 +210,7 @@ function renderBlogMarkdown(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL, options = {
  * The Dataset node for a post that publishes its own measurements (post.dataset): the JSON and CSV
  * files under /blog/data/, what was measured, when, and the sources the measurements rest on.
  */
-function datasetNode(post, url, baseUrl) {
+function datasetNode(post, url, baseUrl, report = reportFor(post.slug)) {
   const d = post.dataset;
   return {
     "@type": "Dataset",
@@ -227,18 +228,23 @@ function datasetNode(post, url, baseUrl) {
     measurementTechnique: d.measurementTechnique,
     isBasedOn: d.isBasedOn,
     subjectOf: { "@id": `${url}#article` },
-    distribution: d.files.map((file) => ({
-      "@type": "DataDownload",
-      contentUrl: `${baseUrl}${file.path}`,
-      encodingFormat: file.format,
-      dateModified: d.dateModified,
-    })),
+    distribution: [
+      ...d.files.map((file) => ({
+        "@type": "DataDownload",
+        contentUrl: `${baseUrl}${file.path}`,
+        encodingFormat: file.format,
+        dateModified: d.dateModified,
+      })),
+      // The post's PDF report (findings, charts and tables from the same data), when committed.
+      ...(report ? [{ "@type": "DataDownload", contentUrl: `${baseUrl}${report.path}`, encodingFormat: "application/pdf", dateModified: post.dateModified, name: `${post.title} (PDF report)` }] : []),
+    ],
   };
 }
 
 function postSchemaNodes(post, baseUrl) {
   const url = `${baseUrl}${post.path}`;
   const faqs = post.blocks.flatMap((block) => (block.type === "faq" ? block.items : []));
+  const report = post.status === "approved" ? reportFor(post.slug) : null;
   return [
     {
       "@type": "Article",
@@ -256,8 +262,9 @@ function postSchemaNodes(post, baseUrl) {
       citation: citationNodes(postLinks(post)),
       mentions: mentionNodes(bodyTexts(post).map(plainText).join("\n")),
       ...(post.dataset ? { isBasedOn: { "@id": `${url}#dataset` } } : {}),
+      ...(report ? { encoding: { "@type": "MediaObject", encodingFormat: "application/pdf", contentUrl: `${baseUrl}${report.path}`, name: `${post.title} (PDF report)` } } : {}),
     },
-    ...(post.dataset ? [datasetNode(post, url, baseUrl)] : []),
+    ...(post.dataset ? [datasetNode(post, url, baseUrl, report)] : []),
     ...(faqs.length
       ? [
           {
@@ -286,6 +293,7 @@ const PAGE_STYLES = `
       .blog-main h1 { margin: 0 0 16px; font-size: 2rem; line-height: 1.2; }
       .blog-main a { color: #0044ff; }
       .blog-answer { font-size: 1.08rem; color: #1f2937; }
+      .blog-report { font-size: 15px; font-weight: 600; }
       .blog-meta, .blog-crumbs { font-size: 13px; color: #6b7280; }
       .blog-actions { display: flex; gap: 12px; align-items: center; font-size: 13px; }
       .blog-actions button { font: inherit; padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; }
@@ -313,18 +321,25 @@ function renderBlogPostPage(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL, options = {
   if (!post) return null;
   const canonical = `${baseUrl}${post.path}`;
   const md = `${post.path}.md`;
+  const report = post.status === "approved" ? reportFor(post.slug) : null;
+  const reportLabel = report ? `Download the full report (PDF, ${report.pages} pages)` : "";
+  // The dataset download line ("Download this table: JSON · CSV") also offers the PDF report.
+  const blocks = report
+    ? post.blocks.map((block) => (block.type === "p" && /^Download this table:/.test(block.text) ? { ...block, text: `${block.text} · [${reportLabel}](${report.path})` } : block))
+    : post.blocks;
   const toc = tableOfContents(post.blocks)
     .map((block) => `<li><a href="#${escapeHtml(block.id)}">${escapeHtml(block.text)}</a></li>`)
     .join("");
   const body = `      <article>
         <h1>${escapeHtml(post.title)}</h1>
         ${post.lead.map((text, index) => `<p class="${index === 0 ? "blog-answer" : ""}">${inlineHtml(text)}</p>`).join("\n        ")}
+        ${report ? `<p class="blog-report"><a href="${escapeHtml(report.path)}" type="application/pdf">${escapeHtml(reportLabel)}</a></p>` : ""}
         <p class="blog-crumbs"><a href="/">Home</a> › <a href="${BLOG_PATH}">Blog</a></p>
         <p class="blog-actions"><button type="button" data-copy-md="${escapeHtml(md)}">Copy page</button> <a href="${escapeHtml(md)}" type="text/markdown">View as Markdown</a></p>
         ${COPY_PAGE_SCRIPT}
         <p class="blog-meta">By ${escapeHtml(BYLINE)} · Published <time datetime="${escapeHtml(post.datePublished)}">${escapeHtml(post.datePublished)}</time> · Updated <time datetime="${escapeHtml(post.dateModified)}">${escapeHtml(post.dateModified)}</time></p>
         <nav class="blog-toc" aria-label="Jump to"><strong>Jump to:</strong><ul>${toc}<li><a href="#sources">Sources</a></li></ul></nav>
-        ${post.blocks.map(blockHtml).join("\n        ")}
+        ${blocks.map(blockHtml).join("\n        ")}
         <section class="blog-sources">
           <h2 id="sources">Sources</h2>
           <ul>${post.sources.map((source) => `<li>${source.linked === false ? escapeHtml(source.label) : `<a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a>`}, checked ${escapeHtml(source.checked)}</li>`).join("")}</ul>
@@ -387,9 +402,12 @@ function renderBlogIndexPage(baseUrl = DEFAULT_PUBLIC_BASE_URL, options = {}) {
   });
 }
 
-/** { type: "index" } | { type: "post", slug } | { type: "markdown", slug } | { type: "data", file } | null */
+/** { type: "index" } | { type: "post", slug } | { type: "markdown", slug } | { type: "data", file } | { type: "report", slug, file } | null */
 function resolveBlogRoute(pathname, options = {}) {
   const clean = String(pathname || "").replace(/\/+$/, "");
+  // /reports/<slug>.pdf: the committed PDF report of an approved post (never drafts).
+  const pdf = clean.match(/^\/reports\/([a-z0-9-]+)\.pdf$/);
+  if (pdf) return getPost(pdf[1], false) && reportFor(pdf[1]) ? { type: "report", slug: pdf[1], file: reportFile(pdf[1]) } : null;
   if (clean === BLOG_PATH) return { type: "index" };
   const data = clean.match(/^\/blog\/data\/([a-z0-9.-]+\.(?:json|csv))$/);
   if (data && BLOG_DATA_FILES[data[1]]) return { type: "data", file: BLOG_DATA_FILES[data[1]] };

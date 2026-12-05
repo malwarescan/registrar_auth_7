@@ -53,7 +53,7 @@ module.exports = {
   status: "draft",
   // Default. With this post approved and unlinked, the approved owner-link share is 2 of 7 (28.6%), inside 25-35%.
   linkOwner: false,
-  critic: { date: "2026-12-05", passes: 18, result: "CLEAN on pass 18, factual scope only (skeptical HN critic, categories 5-6: facts and caveats). Passes 1-12 were full 6-category passes and none returned CLEAN; scope narrowed after pass 12; passes 13-17 each found 1-2 factual or caveat issues, all fixed" },
+  critic: { date: "2026-12-05", passes: 21, result: "CLEAN on pass 21, factual scope only (skeptical HN critic, categories 5-6: facts and caveats). Passes 1-12 were full 6-category passes and none returned CLEAN; scope narrowed after pass 12; passes 13-17 each found 1-2 factual or caveat issues, all fixed; CLEAN on pass 18; lead then shortened to about 70 words and re-checked: pass 19 found 2 caveat issues and pass 20 found 1, all fixed" },
   approval: null,
   dataset: (() => {
     const r = catchRates();
@@ -162,7 +162,7 @@ module.exports = {
 
     return {
       lead: [
-        `Of the .com names on the SnapNames deleting list deleted on ${span}, ${pct(weighted.caught_pct)} (weighted to the list's mix; ${pct(all.caught_pct)} of ${n(all.n)} sampled) were registered again within an hour of the first new registration (${firstCatch} UTC), and ${pct(weighted.unregistered_pct)} (weighted) were still unregistered about 4.5 hours later. Letters-only names SnapNames splits into words had the highest weighted rate (${pct(G.words.weighted_caught_pct)}), about the same as other 4-7 character names without a hyphen (${pct(G.short.weighted_caught_pct)}; the ranges overlap), and hyphenated names the lowest (${pct(G.hyphen.weighted_caught_pct)}). At a hypothetical ${usd(ILLUSTRATIVE_CHARGE)} catch charge, a backorder beats registering by hand (${comRegister}) on average only for a word name worth over about ${be(G.words)} to you, or a hyphenated one worth over ${be(G.hyphen)} (range ${usd0(beAt(G.hyphen.weighted_ci95_high))}-${usd0(beAt(G.hyphen.weighted_ci95_low))}).`,
+        `Of the .com names on the SnapNames deleting list deleted on ${span}, ${pct(weighted.caught_pct)} (weighted; ${pct(all.caught_pct)} of ${n(all.n)} sampled) were registered again within an hour of the first new registration, and ${pct(weighted.unregistered_pct)} were still unregistered about 4.5 hours later. SnapNames word-split names had the highest weighted rate (${pct(G.words.weighted_caught_pct)}) and hyphenated names the lowest (${pct(G.hyphen.weighted_caught_pct)}). Back-order only a name worth more to you than its break-even in the table below; otherwise register it by hand.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -266,7 +266,7 @@ module.exports = {
         },
         {
           type: "p",
-          text: `How it was measured: about 50 names were drawn at random for each combination of SnapNames join-by date (taken as the expected deletion date, which the recheck confirmed for ${span}), length band and character type from the ${n(r.frame.comRows)} .com rows in [the SnapNames deleting list](https://www.snapnames.com/file_dl.sn?file=deletinglist.zip) downloaded December 5, 2026; its terms page returned HTTP 403, so the list was used only to draw the sample and is not republished. The ${n(all.n)} names deleted on ${span} were checked at Verisign RDAP before the run (last check ${beforeLast} UTC) and again at ${recheckFrom}-${recheckTo} UTC ${drop}. The rates in these two tables are unweighted sample rates; because the sample over-represents word, hyphen and digit names and under-represents letters-only names without a word split of 6 or more characters, the list-weighted share caught within the hour is lower, ${pct(weighted.caught_pct)}. The 95% ranges are Wilson intervals; for weighted rates they use the Kish effective sample size (sum of weights squared over the sum of squared weights), shown as effective_n in the data file.`,
+          text: `How it was measured: about 50 names were drawn at random for each combination of SnapNames join-by date (taken as the expected deletion date, which the recheck confirmed for ${span}), length band and character type from the ${n(r.frame.comRows)} .com rows in [the SnapNames deleting list](https://www.snapnames.com/file_dl.sn?file=deletinglist.zip) downloaded December 5, 2026; its terms page returned HTTP 403, so the list was used only to draw the sample and is not republished. The ${n(all.n)} names deleted on ${span} were checked at Verisign RDAP before the run (last check ${beforeLast} UTC) and again at ${recheckFrom}-${recheckTo} UTC ${drop}. The rates in these two tables are unweighted sample rates; because the sample over-represents word, hyphen and digit names and under-represents letters-only names without a word split of 6 or more characters, the list-weighted share caught within the hour is lower, ${pct(weighted.caught_pct)} (95% range ${all.weighted_ci95_low}-${all.weighted_ci95_high}%, effective sample size ${all.effective_n}), and the weighted share still unregistered is ${pct(weighted.unregistered_pct)} (the weighted share registered by the recheck, ${pct(all.weighted_gone_pct)}, has a 95% range of ${all.weighted_gone_ci95_low}-${all.weighted_gone_ci95_high}%). The 95% ranges are Wilson intervals; for weighted rates they use the Kish effective sample size (sum of weights squared over the sum of squared weights), shown as effective_n in the data file.`,
         },
         {
           type: "p",
@@ -274,7 +274,7 @@ module.exports = {
         },
         {
           type: "table",
-          caption: `Who registered the ${caughtTotal} names caught within the hour, grouped by the RDAP server that IANA lists for each registrar ID, a proxy for a shared operator or back end rather than proof of common ownership; only hosts in a fixed label list get their own row ${cite("ianaRegistrarIds")}`,
+          caption: `Who registered the ${caughtTotal} names caught within the hour, grouped by the RDAP server that IANA lists for each registrar ID, a proxy for a shared operator or back end rather than proof of common ownership; only hosts in a fixed label list get their own row; counts and shares are of sampled catches and are not weighted, and the sample over-represents word, hyphen and digit names, so they are not shares of all catches on the list ${cite("ianaRegistrarIds")}`,
           columns: ["Registrar group", "Caught", "Share", "Registrar IDs seen"],
           rows: [...named, ...(other ? [other] : [])].map((item) => [item.network === "Other registrars" ? "Other registrars (hosts not in this post's labelled list)" : item.network, String(item.caught_at_drop), `${netShare(item)}%`, String(item.distinctRegistrarIdsAmongCatches)]),
         },
@@ -312,7 +312,7 @@ module.exports = {
             `**Interest beyond type and length.** This sample did not measure traffic, links or brand matches, which can make any name contested; the rates are a base rate, not a forecast for one name.`,
             `**More deletion days.** Only the ${span} deletions (a Saturday) are measured here; new registrations in the first hour spanned ${firstCatch}-${lastCatch} UTC, and the run's true length was not observed. Weekday competition may differ. The list's other three cohorts (join-by dates December 6-8, 2026) were sampled and checked before deletion but are not in these numbers yet.`,
             `**A later recheck.** ${later} of ${n(all.n)} names were registered after the first hour and before ${recheckTo} UTC; a recheck a day or a week later would move some names from "still unregistered" to "registered later" ${drop}.`,
-            `**Sampling error and other days.** The weighted rates rest on effective sample sizes under 200 names per row, so their 95% ranges are wide ${drop}. They also assume December 5 was a typical day; variation between days is not included. Word names and short names may not differ at all.`,
+            `**Sampling error and other days.** The weighted rates in the break-even table rest on effective sample sizes under 200 names per row (${all.effective_n} for the overall rate), so their 95% ranges are wide ${drop}. They also assume December 5 was a typical day; variation between days is not included. Word names and short names may not differ at all.`,
             `**The list's coverage.** The SnapNames list held ${n(r.frame.comRows)} .com names for four days, which may not be every .com deletion.`,
           ],
         },

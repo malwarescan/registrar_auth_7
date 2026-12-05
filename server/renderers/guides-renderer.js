@@ -6,6 +6,8 @@ const { SITE_NAME, orgId, websiteId } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
 const { renderGuideMarkdown } = require("./guide-markdown");
 const { renderRelatedArticleItems } = require("../blog/related-articles");
+const { isOwnerUrl } = require("../blog/store");
+const { citationNodes, mentionNodes } = require("../schema-mentions");
 const GUIDES_INDEX_TITLE = "Expired Domain Auction Guides: Backorders, Bidding and Due Diligence";
 const GUIDES_INDEX_DESCRIPTION =
   "Decision guides for buying expired domains: how auctions and backorders work, what to check before bidding, how to set a fair maximum bid, and when a new domain is the better choice.";
@@ -93,12 +95,19 @@ function renderList(items, ordered = false) {
   return `<${tag}>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</${tag}>`;
 }
 
+// A source as a link, or as its plain label when it is a NameSilo, saw.com or
+// catch.club page on a guide not flagged linkOwner.
+function sourceHtml(source, linkOwner) {
+  if (!linkOwner && isOwnerUrl(source.url)) return escapeHtml(source.label);
+  return `<a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a>`;
+}
+
 // Per-section source links, shown under the facts they support.
-function renderSectionSources(section) {
+function renderSectionSources(section, linkOwner) {
   const links = (section.sources || [])
     .map((key) => SOURCES[key])
     .filter(Boolean)
-    .map((source) => `<a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a>`);
+    .map((source) => sourceHtml(source, linkOwner));
   if (!links.length) return "";
   const checked = section.checked ? `, checked ${escapeHtml(section.checked)}` : "";
   return `<p class="guide-meta">Source${links.length > 1 ? "s" : ""}${checked}: ${links.join("; ")}</p>`;
@@ -120,7 +129,7 @@ function renderMicroTable(micro) {
 }
 
 // Option card: chips, what it is, how fees work, micro-table, bottom line.
-function renderCard(card, index) {
+function renderCard(card, index, linkOwner) {
   const chips = (card.chips || [])
     .map((chip) => `<li><strong>${escapeHtml(chip.label)}:</strong> ${escapeHtml(chip.text)}</li>`)
     .join("");
@@ -133,11 +142,11 @@ function renderCard(card, index) {
   });
   if (card.micro) parts.push(renderMicroTable(card.micro));
   if (card.bottomLine) parts.push(`<p><strong>Bottom line:</strong> ${escapeHtml(card.bottomLine)}</p>`);
-  parts.push(renderSectionSources(card));
+  parts.push(renderSectionSources(card, linkOwner));
   return `<section class="guide-card">${parts.join("\n")}</section>`;
 }
 
-function renderSection(section) {
+function renderSection(section, linkOwner) {
   // Sections may carry a stable id so other pages can link to them.
   const id = section.id ? ` id="${escapeHtml(section.id)}"` : "";
   const parts = [`<h2${id}>${escapeHtml(section.heading)}</h2>`];
@@ -159,9 +168,9 @@ function renderSection(section) {
         .join("")}</ul>`
     );
   }
-  if (section.cards) parts.push(section.cards.map(renderCard).join("\n"));
+  if (section.cards) parts.push(section.cards.map((card, index) => renderCard(card, index, linkOwner)).join("\n"));
   if (!section.ordered) paragraphs.forEach((text) => parts.push(`<p>${escapeHtml(text)}</p>`));
-  parts.push(renderSectionSources(section));
+  parts.push(renderSectionSources(section, linkOwner));
   return `<section class="guide-section">${parts.join("\n")}</section>`;
 }
 
@@ -297,12 +306,30 @@ ${body}
   });
 }
 
-function sourceLinks(keys) {
+function sourceLinks(keys, linkOwner) {
   return keys
     .map((key) => SOURCES[key])
     .filter(Boolean)
-    .map((source) => `<a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a>`)
+    .map((source) => sourceHtml(source, linkOwner))
     .join("; ");
+}
+
+/** The external links in rendered article HTML, as { url, name }. */
+function htmlLinks(html) {
+  return [...html.matchAll(/<a href="(https?:\/\/[^"]+)"[^>]*>([^<]*)<\/a>/g)].map((match) => ({
+    url: match[1].replace(/&amp;/g, "&"),
+    name: match[2].replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"'),
+  }));
+}
+
+/** Visible text of rendered article HTML (tags and the JSON-LD stripped). */
+function htmlText(html) {
+  return html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'");
+}
+
+/** Article citation (external URLs the body links) and mentions (organizations it names). */
+function withCitations(article, body) {
+  return { ...article, citation: citationNodes(htmlLinks(body)), mentions: mentionNodes(htmlText(body)) };
 }
 
 // Ids of the fixed hub sections. Never change an id once it is live.
@@ -326,6 +353,7 @@ function renderRelatedArticles(slug) {
 
 function renderHubPage(hub, baseUrl) {
   const canonical = guideUrl(baseUrl, hub.slug);
+  const linkOwner = hub.linkOwner === true;
   const schemas = [
     { ...buildArticleSchema(baseUrl, hub), datePublished: hub.published, dateModified: hub.modified },
     buildFaqSchema(hub.faqs),
@@ -340,7 +368,7 @@ function renderHubPage(hub, baseUrl) {
     .map((section) => `<li><a href="#${escapeHtml(section.id)}">${escapeHtml(section.heading)}</a></li>`)
     .join("");
   const keyFacts = hub.keyFacts
-    .map((fact) => `<li>${escapeHtml(fact.text)} <span class="guide-meta">(${sourceLinks(fact.sources)})</span></li>`)
+    .map((fact) => `<li>${escapeHtml(fact.text)} <span class="guide-meta">(${sourceLinks(fact.sources, linkOwner)})</span></li>`)
     .join("");
   const related = hub.related
     .map(getGuide)
@@ -350,7 +378,7 @@ function renderHubPage(hub, baseUrl) {
   const sources = hub.sources
     .map((key) => SOURCES[key])
     .filter(Boolean)
-    .map((source) => `<li><a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a></li>`)
+    .map((source) => `<li>${sourceHtml(source, linkOwner)}</li>`)
     .join("");
 
   // "The short version" sits right after the opening, before key facts.
@@ -364,7 +392,7 @@ function renderHubPage(hub, baseUrl) {
         ${hub.answer.map((text, index) => `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>`).join("\n        ")}
         ${hub.disclosure ? `<p class="guide-disclosure">${escapeHtml(hub.disclosure)}</p>` : ""}
         <p class="guide-meta">By ${escapeHtml(hub.byline)} · Last updated <time datetime="${escapeHtml(hub.modified)}">${escapeHtml(hub.modified)}</time></p>
-        ${lead.map(renderSection).join("")}
+        ${lead.map((section) => renderSection(section, linkOwner)).join("")}
         <aside class="guide-next" aria-label="Key facts">
           <strong>Key facts</strong>
           <ul>${keyFacts}</ul>
@@ -373,7 +401,7 @@ function renderHubPage(hub, baseUrl) {
           <strong>Contents</strong>
           <ol>${toc}</ol>
         </nav>
-        ${remaining.map(renderSection).join("\n        ")}
+        ${remaining.map((section) => renderSection(section, linkOwner)).join("\n        ")}
         <section class="guide-section guide-faq">
           <h2 id="faq">Frequently asked questions</h2>
           ${hub.faqs.map((faq) => `<h3>${escapeHtml(faq.q)}</h3>\n          <p>${escapeHtml(faq.a)}</p>`).join("\n          ")}
@@ -389,6 +417,7 @@ function renderHubPage(hub, baseUrl) {
         </section>
       </article>`;
 
+  schemas[0] = withCitations(schemas[0], body);
   return renderDocument({
     title: `${hub.title} | ${SITE_NAME}`,
     description: hub.description,
@@ -410,6 +439,7 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
   const canonical = guideUrl(baseUrl, guide.slug);
   const auctionData = guide.dataSection ? (options.auctionData !== undefined ? options.auctionData : getAuctionDataMeta()) : null;
   const dataKind = guide.dataSection === "opening-bids" ? "opening-bids" : "bid-count";
+  const linkOwner = guide.linkOwner === true;
 
   const schemas = [
     buildArticleSchema(baseUrl, guide),
@@ -430,7 +460,7 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
   const sources = guide.sources
     .map((key) => SOURCES[key])
     .filter(Boolean)
-    .map((source) => `<li><a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a></li>`)
+    .map((source) => `<li>${sourceHtml(source, linkOwner)}</li>`)
     .join("");
 
   const body = `      <p class="guide-crumbs"><a href="/">Home</a> › <a href="/guides">Guides</a></p>
@@ -440,7 +470,7 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
         ${guide.answer.map((text, index) => `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>`).join("\n        ")}
         ${guide.disclosure ? `<p class="guide-disclosure">${escapeHtml(guide.disclosure)}</p>` : ""}
         <p class="guide-meta">Updated ${escapeHtml(guide.modified || MODIFIED)}.</p>
-        ${guide.sections.map(renderSection).join("\n        ")}
+        ${guide.sections.map((section) => renderSection(section, linkOwner)).join("\n        ")}
         ${auctionData?.stats ? renderSnapshotSection(auctionData, dataKind) : ""}
         <section class="guide-section">
           <h2>Decision checklist</h2>
@@ -473,6 +503,7 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
         </section>
       </article>`;
 
+  schemas[0] = withCitations(schemas[0], body);
   return renderDocument({
     title: `${guide.title} | ${SITE_NAME}`,
     description: guide.description,

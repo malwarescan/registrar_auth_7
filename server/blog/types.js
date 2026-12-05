@@ -32,7 +32,9 @@
 
 /**
  * status "draft" is served only outside production (or with BLOG_PREVIEW=1). "approved" needs the
- * owner's approval and a clean critic result recorded on the post (tests/blog.test.js).
+ * owner's approval and a clean critic result recorded on the post (tests/blog.test.js). linkOwner (default
+ * false) allows live links to namesilo.com, saw.com and catch.club pages; the gates keep it on 25-35% of
+ * approved posts, each also linking 2 or more neutral authorities.
  * @typedef {{
  *   slug: string,
  *   title: string,
@@ -41,6 +43,7 @@
  *   primaryChannel: "seo_aeo" | "social_hn" | "product_lifecycle",
  *   datePublished: string,
  *   status: "draft" | "approved",
+ *   linkOwner?: boolean,
  *   critic: null | { date: string, passes: number, result: string },
  *   approval: null | { by: string, date: string },
  *   evidence: EvidencePack,

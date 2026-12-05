@@ -1,342 +1,484 @@
 {
- "description": "Official sources behind /blog posts. Every fact in data/blog/facts.json points to one of these keys. checked = the date the page was read (YYYY-MM-DD); pageDate = the date the page itself shows, when it shows one.",
+ "description": "Official sources behind /blog posts. Every fact in data/blog/facts.json points to one of these keys. checked = the date the page was read (YYYY-MM-DD); pageDate = the date the page itself shows, when it shows one. anchor = the descriptive link text an inline source uses; quote = the exact sentence on the page that a source added on 2026-12-05 supports.",
  "sources": {
   "icannErrp": {
    "label": "ICANN: Expired Registration Recovery Policy (ERRP)",
    "url": "https://www.icann.org/en/resources/registrars/consensus-policies/errp",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "ICANN's Expired Registration Recovery Policy"
   },
   "icannExpiryFaq": {
    "label": "ICANN: FAQs for registrants, domain name renewals and expiration",
    "url": "https://www.icann.org/resources/pages/domain-name-renewal-expiration-faqs-2018-12-07-en",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "ICANN's renewal and expiration FAQ for registrants"
   },
   "icannEpp": {
    "label": "ICANN: EPP status codes, what they mean and why you should know",
    "url": "https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "ICANN's guide to EPP status codes"
   },
   "icannWdrp": {
    "label": "ICANN: Whois Data Reminder Policy (WDRP)",
    "url": "https://www.icann.org/resources/pages/wdrp-2012-02-25-en",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "ICANN's Whois Data Reminder Policy"
   },
   "icannLookup": {
    "label": "ICANN Lookup (registration data)",
    "url": "https://lookup.icann.org/",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "ICANN Lookup"
   },
   "rfc8056": {
    "label": "IETF RFC 8056: EPP and RDAP status mapping (January 2017)",
    "url": "https://www.rfc-editor.org/rfc/rfc8056",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "RFC 8056 on EPP and RDAP status mapping"
   },
   "ianaBootstrap": {
    "label": "IANA: RDAP bootstrap file for domain names (publication 2026-12-02)",
    "url": "https://data.iana.org/rdap/dns.json",
    "checked": "2026-12-03",
-   "pageDate": "2026-12-02"
+   "pageDate": "2026-12-02",
+   "anchor": "IANA's RDAP bootstrap file"
   },
   "verisignRdap": {
    "label": "Verisign: .com RDAP server (listed for .com in the IANA bootstrap file)",
    "url": "https://rdap.verisign.com/com/v1/",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "Verisign's .com RDAP server"
   },
   "coRegistrarGuide": {
    "label": ".CO Registry: Registrar guide, version 3.00.00 (January 2026)",
    "url": "https://registry.co/registrar-guide",
    "checked": "2026-12-04",
-   "pageDate": "2026-01"
+   "pageDate": "2026-01",
+   "anchor": ".CO Registry's registrar guide"
   },
   "coExpiredPolicy": {
    "label": ".CO Registry: Expired Domain Policy (takes effect October 1, 2026)",
    "url": "https://registry.co/co-expired-domain-policy",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": ".CO Registry's expired domain policy"
   },
   "nicIoTerms": {
    "label": "NIC.IO: Terms and conditions (no expiry, redemption or pending-delete periods stated)",
    "url": "https://nic.io/terms.htm",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "NIC.IO's terms and conditions"
   },
   "nicAiFaq": {
    "label": "nic.ai: FAQ, last updated April 24, 2025 (no expiry, redemption or pending-delete periods stated)",
    "url": "https://www.nic.ai/faq",
    "checked": "2026-12-04",
-   "pageDate": "2025-04-24"
+   "pageDate": "2025-04-24",
+   "anchor": "nic.ai's FAQ"
   },
   "cloudflareFaq": {
    "label": "Cloudflare Registrar: FAQ, expiration timeline and restores (page modified 2026-08-03)",
    "url": "https://developers.cloudflare.com/registrar/faq/",
    "checked": "2026-12-03",
-   "pageDate": "2026-08-03"
+   "pageDate": "2026-08-03",
+   "anchor": "Cloudflare Registrar's FAQ on expiration"
   },
   "cloudflareRenew": {
    "label": "Cloudflare Registrar: Renew domains (page modified 2026-04-24)",
    "url": "https://developers.cloudflare.com/registrar/account-options/renew-domains/",
    "checked": "2026-12-03",
-   "pageDate": "2026-04-24"
+   "pageDate": "2026-04-24",
+   "anchor": "Cloudflare Registrar's renewal docs"
   },
   "dynadotRestore": {
    "label": "Dynadot Help: What is a restore? (updated November 12, 2026)",
    "url": "https://www.dynadot.com/community/help/question/what-is-a-restore",
    "checked": "2026-12-03",
-   "pageDate": "2026-11-12"
+   "pageDate": "2026-11-12",
+   "anchor": "Dynadot's help page on restores"
   },
   "dynadotTlds": {
    "label": "Dynadot: Domain pricing by TLD, regular account prices in USD",
    "url": "https://www.dynadot.com/domain/tlds",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "Dynadot's price list by TLD"
   },
   "dynadotSetAutoRenew": {
    "label": "Dynadot Help: How do I set my domain to auto-renew? (updated November 16, 2026)",
    "url": "https://www.dynadot.com/help/question/set-auto-renew",
    "checked": "2026-12-03",
-   "pageDate": "2026-11-16"
+   "pageDate": "2026-11-16",
+   "anchor": "Dynadot's help page on setting auto-renew"
   },
   "dynadotAutoRenewPayment": {
    "label": "Dynadot Help: Auto-renew payment (updated November 25, 2026)",
    "url": "https://www.dynadot.com/help/question/auto-renew-payment",
    "checked": "2026-12-03",
-   "pageDate": "2026-11-25"
+   "pageDate": "2026-11-25",
+   "anchor": "Dynadot's help page on auto-renew payment"
   },
   "dynadotBackorderAuction": {
    "label": "Dynadot Help: What is a backorder auction? (updated December 8, 2025)",
    "url": "https://www.dynadot.com/help/question/backorder-auction",
    "checked": "2026-12-03",
-   "pageDate": "2025-12-08"
+   "pageDate": "2025-12-08",
+   "anchor": "Dynadot's help page on backorder auctions"
   },
   "namecheapGrace": {
    "label": "Namecheap Knowledgebase: TLDs' grace periods (updated November 12, 2026)",
    "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/9916/2207/tlds-grace-periods/",
    "checked": "2026-12-03",
-   "pageDate": "2026-11-12"
+   "pageDate": "2026-11-12",
+   "anchor": "Namecheap's grace periods by TLD"
   },
   "namecheapAfterExpiry": {
    "label": "Namecheap Knowledgebase: What happens to my domain name after it expires? (updated July 11, 2024)",
    "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/10064/2207/what-happens-to-my-domain-name-after-it-expires/",
    "checked": "2026-12-03",
-   "pageDate": "2024-07-11"
+   "pageDate": "2024-07-11",
+   "anchor": "Namecheap's article on what happens after expiry"
   },
   "namecheapRedemptionFee": {
    "label": "Namecheap Knowledgebase: Why is the redemption fee so high? (updated January 22, 2026)",
    "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/1420/2207/why-is-the-redemption-fee-so-high/",
    "checked": "2026-12-03",
-   "pageDate": "2026-01-22"
+   "pageDate": "2026-01-22",
+   "anchor": "Namecheap's article on redemption fees"
   },
   "namesiloFaq": {
    "label": "NameSilo: Expired Domain Auction FAQ",
    "url": "https://www.namesilo.com/Support/Expired-Domain-Auction-Frequently-Asked-Questions",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "NameSilo's expired domain auction FAQ"
   },
   "namesiloAccountFunds": {
    "label": "NameSilo Blog: Preventing expiration, how NameSilo Account Funds work (October 8, 2026)",
    "url": "https://www.namesilo.com/blog/en/domain-name-search/preventing-expiration-how-namesilo-account-funds-work",
    "checked": "2026-12-03",
-   "pageDate": "2026-10-08"
+   "pageDate": "2026-10-08",
+   "anchor": "NameSilo's blog post on Account Funds and expiration"
   },
   "catchclubResolved": {
    "label": "NameSilo Blog: How multiple backorders are resolved (catch.club; January 15, 2026)",
    "url": "https://www.namesilo.com/blog/en/domain-backorder/how-multiple-backorders-are-resolved",
    "checked": "2026-12-03",
-   "pageDate": "2026-01-15"
+   "pageDate": "2026-01-15",
+   "anchor": "NameSilo's blog post on how multiple backorders are resolved"
   },
   "porkbunExpiry": {
    "label": "Porkbun Knowledge Base: What happens after a domain expires? (updated March 20, 2026)",
    "url": "https://kb.porkbun.com/article/37-what-happens-after-a-domain-expires",
    "checked": "2026-12-03",
-   "pageDate": "2026-03-20"
+   "pageDate": "2026-03-20",
+   "anchor": "Porkbun's article on what happens after a domain expires"
   },
   "porkbunAutoRenew": {
    "label": "Porkbun Knowledge Base: How to toggle auto-renew (updated August 19, 2026)",
    "url": "https://kb.porkbun.com/article/70-how-to-turn-off-auto-renew",
    "checked": "2026-12-03",
-   "pageDate": "2026-08-19"
+   "pageDate": "2026-08-19",
+   "anchor": "Porkbun's article on toggling auto-renew"
   },
   "dropcatchBackorders": {
    "label": "DropCatch: How it works, backorders (page text; the per-TLD price list did not load)",
    "url": "https://www.dropcatch.com/hiw/backorders",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "DropCatch's backorder page"
   },
   "dropcatchAuctions": {
    "label": "DropCatch: How it works, public auctions",
    "url": "https://www.dropcatch.com/hiw/auctions",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "DropCatch's public auctions page"
   },
   "parkioPricing": {
    "label": "Park.io: Pricing",
    "url": "https://park.io/pricing",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "Park.io's pricing page"
   },
   "parkioHome": {
    "label": "Park.io: Home page (list of available extensions)",
    "url": "https://park.io/",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "Park.io's list of extensions"
   },
   "auctionSnapshot": {
    "label": "URL Snatcher data: NameSilo expired-domain auction snapshot (fetched November 4, 2026)",
    "url": "/data/domain-listings",
-   "checked": "2026-11-04"
+   "checked": "2026-11-04",
+   "anchor": "this site's NameSilo auction snapshot"
   },
   "dynadotPlaceBackorder": {
    "label": "Dynadot Help: How do I place a backorder request for a pending delete domain? (updated November 12, 2026)",
    "url": "https://www.dynadot.com/help/question/place-a-backorder",
    "checked": "2026-12-03",
-   "pageDate": "2026-11-12"
+   "pageDate": "2026-11-12",
+   "anchor": "Dynadot's help page on placing a backorder"
   },
   "rdapSample": {
    "label": "URL Snatcher's own RDAP lookups: 54 sample .com names from the November 4, 2026 auction snapshot, queried at Verisign RDAP on December 3, 2026 (data file)",
    "url": "/blog/data/rdap-sample-2026-12-03.json",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "this site's RDAP sample data file"
   },
   "parkioFaq": {
    "label": "Park.io: Support / FAQ",
    "url": "https://park.io/faq",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "Park.io's FAQ"
   },
   "catchclubHowItWorks": {
    "label": "catch.club: How to backorder domains with catch.club",
    "url": "https://catch.club/how-it-works",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "catch.club's how-it-works page"
   },
   "dynadotBackorderService": {
    "label": "Dynadot Help: Do you have a backordering service? (updated July 22, 2025)",
    "url": "https://www.dynadot.com/help/question/backorder-service",
    "checked": "2026-12-03",
-   "pageDate": "2025-07-22"
+   "pageDate": "2025-07-22",
+   "anchor": "Dynadot's help page on its backorder service"
   },
   "dynadotBackorderList": {
    "label": "Dynadot: Backorder list with prices (returned an HTTP 403 browser-check page to our request on 2026-12-03; not bypassed)",
    "url": "https://www.dynadot.com/market/backorder",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "Dynadot's backorder list"
   },
   "snapnamesFaq": {
    "label": "SnapNames: FAQ (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
    "url": "https://www.snapnames.com/faq",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "SnapNames' FAQ"
   },
   "namejetHome": {
    "label": "NameJet: Home page (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
    "url": "https://www.namejet.com/",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "NameJet's home page"
   },
   "godaddyBackorder": {
    "label": "GoDaddy: Domain backorder page (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
    "url": "https://www.godaddy.com/domains/domain-backorder",
-   "checked": "2026-12-03"
+   "checked": "2026-12-03",
+   "anchor": "GoDaddy's backorder page"
   },
   "googleSpamPolicies": {
    "label": "Google Search Central: Spam policies for Google web search, section \"Expired domain abuse\" (last updated 2026-11-23)",
    "url": "https://developers.google.com/search/docs/essentials/spam-policies#expired-domain-abuse",
    "checked": "2026-12-04",
-   "pageDate": "2026-11-23"
+   "pageDate": "2026-11-23",
+   "anchor": "Google Search Central's expired domain abuse policy"
   },
   "dynadotExpiredAuction": {
    "label": "Dynadot Help: What is an expired domain auction? (updated November 24, 2026)",
    "url": "https://www.dynadot.com/help/question/what-is-expired-auction",
    "checked": "2026-12-04",
-   "pageDate": "2026-11-24"
+   "pageDate": "2026-11-24",
+   "anchor": "Dynadot's help page on expired domain auctions"
   },
   "dynadotExpiredAuctionsHelp": {
    "label": "Dynadot Help: How do I participate in your expired domain auctions? (updated November 13, 2026)",
    "url": "https://www.dynadot.com/help/question/expired-auctions",
    "checked": "2026-12-04",
-   "pageDate": "2026-11-13"
+   "pageDate": "2026-11-13",
+   "anchor": "Dynadot's help page on joining expired auctions"
   },
   "namesiloMarketplace": {
    "label": "NameSilo: Marketplace auction listings (returned HTTP 403 to our requests on 2026-12-04; not bypassed, so the November 4, 2026 snapshot was not refreshed)",
    "url": "https://www.namesilo.com/marketplace",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "NameSilo's marketplace listings"
   },
   "nominetExpiry": {
    "label": "Nominet Registrar Resources: Domain expiry process and introduction of drop lists for .UK (in production since 2022-09-13)",
    "url": "https://registrars.nominet.uk/uk-namespace/new-domain-expiry-process-and-introduction-of-drop-lists-for-uk/",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "Nominet's .uk expiry process"
   },
   "nominetReminder": {
    "label": "Nominet Registrar Resources: .uk Renewal Reminder",
    "url": "https://registrars.nominet.uk/uk-namespace/registration-and-domain-management/renewals/uk-renewal-reminder/",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "Nominet's .uk renewal reminder page"
   },
   "nominetDropLists": {
    "label": "Nominet Registrar Resources: Drop Lists for backorders",
    "url": "https://registrars.nominet.uk/dragon/data/drop-lists/",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "Nominet's drop lists page"
   },
   "denicRgp": {
    "label": "DENIC: Redemption Grace Period for .de domains",
    "url": "https://www.denic.de/en/products/de-domains/deletion/redemption-grace-period/",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "DENIC's redemption grace period page"
   },
   "denicTransit": {
    "label": "DENIC: Top 10 FAQ (TRANSIT procedure)",
    "url": "https://www.denic.de/en/faq/top-10-faq/",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "DENIC's TRANSIT FAQ"
   },
   "euridTerms": {
    "label": "EURid: Terms and Conditions for .eu, .ею and .ευ Domain Names, version 13.0 (October 13, 2022)",
    "url": "https://cdn.eurid.eu/assets/terms_and_conditions-2.pdf",
    "checked": "2026-12-04",
-   "pageDate": "2022-10-13"
+   "pageDate": "2022-10-13",
+   "anchor": "EURid's terms and conditions"
   },
   "euridRegistrarAgreement": {
    "label": "EURid: Accredited Registrar Agreement, version 10.0 (January 1, 2026)",
    "url": "https://cdn.eurid.eu/assets/accredited-registrar-agreement.pdf",
    "checked": "2026-12-04",
-   "pageDate": "2026-01-01"
+   "pageDate": "2026-01-01",
+   "anchor": "EURid's registrar agreement"
   },
   "euridQuarantineFaq": {
    "label": "EURid Help Centre: Why is my domain name in quarantine? (returned HTTP 403 to our requests on 2026-12-04; not bypassed)",
    "url": "https://help.eurid.eu/hc/en-gb/articles/9731562911261-Why-is-my-domain-name-in-quarantine-How-can-I-restore-it",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "EURid's quarantine help article"
   },
   "ciraLifecycle": {
    "label": "CIRA: The domain name life cycle (returned HTTP 403 to our requests on 2026-12-04; not bypassed)",
    "url": "https://www.cira.ca/en/ca-domains/register-your-ca/domain-name-life-cycle/",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "CIRA's domain life cycle page"
   },
   "nicIoRenewal": {
    "label": "NIC.IO: Renewal policy (connection refused or timed out on 2026-12-04; not read)",
    "url": "https://my.nic.io/legal/legal_renewal.html",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "NIC.IO's renewal policy"
   },
   "icannBaseRa": {
    "label": "ICANN: Base gTLD Registry Agreement (updated January 21, 2024), Specification 4, section 2: zone file access",
    "url": "https://itp.cdn.icann.org/en/files/registry-agreements/base-registry-agreement-21-01-2024-en.html",
    "checked": "2026-12-04",
-   "pageDate": "2024-01-21"
+   "pageDate": "2024-01-21",
+   "anchor": "ICANN's base gTLD registry agreement"
   },
   "icannComRa": {
    "label": "ICANN: .COM Registry Agreement (December 1, 2024), Appendix 3: zone file access",
    "url": "https://itp.cdn.icann.org/en/files/registry-agreements/com/com-agreement-html-01-12-2024-en.htm",
    "checked": "2026-12-04",
-   "pageDate": "2024-12-01"
+   "pageDate": "2024-12-01",
+   "anchor": "ICANN's .COM registry agreement"
   },
   "icannCzds": {
    "label": "ICANN: Centralized Zone Data Service (CZDS)",
    "url": "https://www.icann.org/resources/pages/czds-2014-03-03-en",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "ICANN's CZDS page"
   },
   "czdsPortal": {
    "label": "ICANN CZDS portal: help and sign-in page",
    "url": "https://czds.icann.org/help",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "ICANN's CZDS help page"
   },
   "czdsTerms": {
    "label": "ICANN CZDS: Terms and conditions (September 30, 2013)",
    "url": "http://newgtlds.icann.org/en/program-status/czds/terms-conditions-30sep13-en.pdf",
    "checked": "2026-12-04",
-   "pageDate": "2013-09-30"
+   "pageDate": "2013-09-30",
+   "anchor": "ICANN's CZDS terms"
   },
   "czdsRegistryGuide": {
    "label": "ICANN: CZDS Naming Services portal user guide for registries (June 2022)",
    "url": "https://www.icann.org/en/system/files/files/czds-nsp-user-guide-28jun22-en.pdf",
    "checked": "2026-12-04",
-   "pageDate": "2022-06-28"
+   "pageDate": "2022-06-28",
+   "anchor": "ICANN's CZDS registry user guide"
   },
   "rdapDnsCheck": {
    "label": "This site's own RDAP and DNS checks: 7 .com names from the December 3, 2026 sample, queried once each at Verisign RDAP and over DNS-over-HTTPS on December 4, 2026 (data file)",
    "url": "/blog/data/rdap-dns-check-2026-12-04.json",
-   "checked": "2026-12-04"
+   "checked": "2026-12-04",
+   "anchor": "this site's RDAP and DNS check data file"
+  },
+  "nsqRedemptionFees": {
+   "label": "NameSilo Questions: How can I compare domain redemption and recovery fees? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/choosing-a-registrar/how-can-i-compare-domain-redemption-and-recovery-fees",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on comparing redemption fees",
+   "quote": "Section 3.1 requires a 30-day Redemption Grace Period after deletion, except for sponsored gTLDs and registrations deleted during an applicable add-grace period."
+  },
+  "nsqExpiredAuction": {
+   "label": "NameSilo Questions: How is an expired-domain auction different from a normal domain registration? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/buying-domains/how-is-an-expired-domain-auction-different-from-a-normal-domain-registration",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on expired-domain auctions versus registration",
+   "quote": "The same FAQ requires adequate account funds for the bid plus renewal, and says a won domain retains its creation date."
+  },
+  "nsqTransferRedemption": {
+   "label": "NameSilo Questions: Can I transfer a domain in redemptionPeriod status? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/domain-transfers/can-i-transfer-a-domain-in-redemptionperiod-status",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on transferring a name in redemption",
+   "quote": "A name in redemptionPeriod must be restored before an ordinary registrar transfer can proceed."
+  },
+  "nsqPendingDeleteTransfer": {
+   "label": "NameSilo Questions: Can a domain in pendingDelete status be transferred? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/domain-transfers/can-a-domain-in-pendingdelete-status-be-transferred",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on pendingDelete transfers",
+   "quote": "A domain in final pendingDelete cannot use the ordinary transfer or restoration process."
+  },
+  "nsqRenewVsRestore": {
+   "label": "NameSilo Questions: What is the difference between renewing and restoring an expired domain? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/domain-transfers/what-is-the-difference-between-renewing-and-restoring-an-expired-domain",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on renewing versus restoring",
+   "quote": "ICANN’s EPP guide says redemptionPeriod needs restoration and final pendingDelete cannot be restored."
+  },
+  "nsqRenewBeforeExpiry": {
+   "label": "NameSilo Questions: Why do registrars renew domains before the expiration date? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/choosing-a-registrar/why-do-registrars-renew-domains-before-the-expiration-date",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on renewals before the expiration date",
+   "quote": "ICANN’s Expired Registration Recovery Policy requires pre-expiration notices approximately one month and one week before a gTLD expires."
+  },
+  "nsqDropCatching": {
+   "label": "NameSilo Questions: What is drop catching in domain registration? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/buying-domains/what-is-drop-catching-in-domain-registration",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on drop catching",
+   "quote": "Drop catching attempts to register a domain when it is deleted and becomes available."
+  },
+  "nsqBackorder": {
+   "label": "NameSilo Questions: What is a domain backorder? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/buying-domains/what-is-a-domain-backorder",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on domain backorders",
+   "quote": "Ask for the service’s charging, competition and failed-attempt terms, and keep a launch alternative until the actual acquisition result is confirmed."
+  },
+  "nsqTransferExpired": {
+   "label": "NameSilo Questions: Can I transfer an expired domain to another registrar? (published 2026-11-17)",
+   "url": "https://www.namesilo.com/questions/domain-transfers/can-i-transfer-an-expired-domain-to-another-registrar",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-17",
+   "anchor": "NameSilo's question page on transferring an expired domain",
+   "quote": "NameSilo’s expired-transfer help says a name in the registry renewal grace period may transfer, while one in redemption cannot."
+  },
+  "nsqAutoRenewCard": {
+   "label": "NameSilo Questions: My domain was set to auto-renew but the card expired. How do I check whether the renewal actually went through? (published 2026-11-20)",
+   "url": "https://www.namesilo.com/questions/choosing-a-registrar/my-domain-was-set-to-auto-renew-but-the-card-expired-how-do-i-check-whether-the-renewal-actually-went-through",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-20",
+   "anchor": "NameSilo's question page on auto-renew with an expired card",
+   "quote": "NameSilo's renewing-domains guidance says a failed month-start auto-renew attempt requires manual renewal."
   }
  }
 }

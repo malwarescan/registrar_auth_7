@@ -2,7 +2,7 @@
 // becomes registrable, by extension. Every day count and price is read from
 // data/blog/facts.json; the registry pages behind .uk, .de and .eu were read
 // on 2026-12-04, and .ca, .io and .ai stay Not verified.
-const { val, usd, range, dynadotPrice, NOT_VERIFIED } = require("../store");
+const { val, usd, range, dynadotPrice, NOT_VERIFIED, cite } = require("../store");
 
 /** @type {import("../types").BlogPost} */
 module.exports = {
@@ -66,62 +66,62 @@ module.exports = {
           rows: [
             [
               `.com, .net or .org deleted by the registrar, days 1-${rgp} of redemption`,
-              `Restore it through the registrar that deleted it; Dynadot charges ${usd(com.restore)} for a .com. The registrar-by-registrar steps are in the [expired-domain walkthrough](/blog/domain-expired-what-to-do-today)`,
-              `ICANN's ERRP requires ${rgp} days of redemption after deletion at gTLD registries other than sponsored ones; it is written for gTLDs, not country codes`,
+              `Restore it through the registrar that deleted it; Dynadot charges ${usd(com.restore)} for a .com ${cite("dynadotTlds")}. The registrar-by-registrar steps are in the [expired-domain walkthrough](/blog/domain-expired-what-to-do-today)`,
+              `ICANN's ERRP requires ${rgp} days of redemption after deletion at gTLD registries other than sponsored ones; it is written for gTLDs, not country codes ${cite("icannErrp")}. NameSilo's question page on redemption fees reads the same ${rgp}-day rule from section 3.1 ${cite("nsqRedemptionFees")}`,
               "RDAP or ICANN Lookup shows `redemption period`",
             ],
             [
               `.com, .net or .org in the ${pd}-day pending delete`,
               `Nobody can restore it now; a buyer can backorder it, since it is released ${gtldDrop} days after deletion`,
-              `ICANN: after redemption the name spends ${pd} days in pendingDelete, then is released first come, first served`,
+              `ICANN: after redemption the name spends ${pd} days in pendingDelete, then is released first come, first served ${cite("icannExpiryFaq")}; final pendingDelete cannot be restored ${cite("nsqRenewVsRestore")}`,
               "RDAP or ICANN Lookup shows `pending delete`",
             ],
             [
               `.uk, days ${ukGrace[0]}-${ukGrace[1]} after expiry`,
               "Renew through your registrar; the website and email still work",
-              `Nominet's expiry grace period runs from expiry to day ${ukGrace[1]}: fully operational and available to renew`,
+              `Nominet's expiry grace period runs from expiry to day ${ukGrace[1]}: fully operational and available to renew ${cite("nominetExpiry")}`,
               "The expiry date in your registrar account",
             ],
             [
               `.uk, days ${ukRedemption[0]}-${ukRedemption[1]} after expiry`,
               "Renew now; it is a renewal, not a restore",
-              `Nominet calls days ${ukRedemption[0]}-${ukRedemption[1]} its redemption grace period: the name does not resolve but is still available to renew. Cloudflare renews a .uk without a restore fee up to day ${val("cloudflare.ukRenewDays")}`,
-              `Whether the name is on Nominet's public drop list (Nominet also emails a suspension notice on day ${val("uk.suspensionDay")}, but some registrars opt their customers out of it)`,
+              `Nominet calls days ${ukRedemption[0]}-${ukRedemption[1]} its redemption grace period: the name does not resolve but is still available to renew ${cite("nominetExpiry")}. Cloudflare renews a .uk without a restore fee up to day ${val("cloudflare.ukRenewDays")} ${cite("cloudflareFaq")}`,
+              `Whether the name is on Nominet's public drop list (Nominet also emails a suspension notice on day ${val("uk.suspensionDay")}, but some registrars opt their customers out of it ${cite("nominetReminder")})`,
             ],
             [
               `.uk, days ${ukPd[0]}-${ukPd[1]} after expiry`,
               `Nobody can renew it; a buyer can read its exact drop time on Nominet's drop list and register it from day ${ukDrop}`,
-              `Nominet: pending delete runs from day ${ukPd[0]} to day ${ukPd[1]}, and the name drops at the UTC time on the public daily drop list`,
+              `Nominet: pending delete runs from day ${ukPd[0]} to day ${ukPd[1]} ${cite("nominetExpiry")}, and the name drops at the UTC time on the public daily drop list ${cite("nominetDropLists")}`,
               "The name's `drop_time` on the drop list",
             ],
             [
               `.de deleted, days 1-${deRgp} of the redemption grace period`,
               "Ask your provider to re-register it for you as the last holder; another provider can do it with an AuthInfo code that DENIC mails to you",
-              `DENIC: for ${deRgp} days after deletion only the last holder, or someone the holder names, can re-register it, and DENIC charges nothing for the period itself`,
+              `DENIC: for ${deRgp} days after deletion only the last holder, or someone the holder names, can re-register it, and DENIC charges nothing for the period itself ${cite("denicRgp")}`,
               "DENIC's domain query shows the name is in a redemption grace period (RGP)",
             ],
             [
               `.eu reaching its expiry date (day 0)`,
               "If you want to keep it, make sure the registrar does not delete it before expiry; otherwise it renews",
-              `EURid's terms renew a .eu tacitly for ${euYears} year unless EURid gets a deletion request through the registrar before the term ends`,
+              `EURid's terms renew a .eu tacitly for ${euYears} year unless EURid gets a deletion request through the registrar before the term ends ${cite("euridTerms")}`,
               "Your registrar's auto-renew or deletion setting for the name",
             ],
             [
               `.co, days 1-${coGrace} after expiry`,
               "Renew through your registrar before its own deadline; the registry's 45 days are the registrar's window, not yours",
-              `The .CO Registry auto-renews an expired .co by default and gives the registrar ${coGrace} days to delete it for a refund; once deleted, ${coRgp} days of redemption follow, then ${coPd} of pending delete. A registrar account set to auto-delete sends the name to redemption at expiry`,
+              `The .CO Registry auto-renews an expired .co by default and gives the registrar ${coGrace} days to delete it for a refund; once deleted, ${coRgp} days of redemption follow, then ${coPd} of pending delete. A registrar account set to auto-delete sends the name to redemption at expiry ${cite("coRegistrarGuide")}`,
               "Your registrar's renewal deadline for the name",
             ],
             [
               `.co deleted by the registrar, days 1-${coRgp} of redemption`,
-              `Restore it through that registrar; Dynadot charges ${usd(co.restore)}. After ${coRgp} days come ${coPd} days of pending delete, when nobody can restore it`,
-              `The .CO Registry: a deleted .co can be restored for ${coRgp} days after the delete request, is deleted after ${coRgp + coPd} days, and a restore includes a renewal of at least one year`,
+              `Restore it through that registrar; Dynadot charges ${usd(co.restore)} ${cite("dynadotTlds")}. After ${coRgp} days come ${coPd} days of pending delete, when nobody can restore it`,
+              `The .CO Registry: a deleted .co can be restored for ${coRgp} days after the delete request, is deleted after ${coRgp + coPd} days, and a restore includes a renewal of at least one year ${cite("coRegistrarGuide")}`,
               "Your registrar account shows the name as deleted or in redemption, not yet pending delete",
             ],
             [
               `.ca, .io or .ai, from day 1 after expiry`,
               "Ask your registrar for the exact deadline and renew before it",
-              `The registry timelines are ${NOT_VERIFIED}: CIRA's pages returned HTTP 403, NIC.IO's renewal policy did not load, and nic.ai's FAQ states no periods`,
+              `The registry timelines are ${NOT_VERIFIED}: CIRA's pages returned HTTP 403 ${cite("ciraLifecycle")}, NIC.IO's renewal policy did not load ${cite("nicIoRenewal")}, and nic.ai's FAQ states no periods ${cite("nicAiFaq")}`,
               "The status and deadline shown in your registrar account",
             ],
           ],
@@ -132,10 +132,10 @@ module.exports = {
         {
           type: "list",
           items: [
-            `**The extension.** ICANN's ERRP, with its ${rgp}-day redemption, is written for gTLDs such as .com, .net and .org. Country-code registries publish their own rules: Nominet for .uk, DENIC for .de, EURid for .eu, the .CO Registry for .co.`,
-            `**Which clock applies.** The .uk days count from the expiry date. The gTLD and .de periods count from the day the name is deleted, and the registrar chooses that day: Cloudflare starts redemption on day ${cfRedFrom} after expiry, Porkbun typically deletes on days ${range("porkbun.deleteDays")}.`,
+            `**The extension.** ICANN's ERRP, with its ${rgp}-day redemption, is written for gTLDs such as .com, .net and .org ${cite("icannErrp")}. Country-code registries publish their own rules: Nominet for .uk, DENIC for .de, EURid for .eu, the .CO Registry for .co.`,
+            `**Which clock applies.** The .uk days count from the expiry date. The gTLD and .de periods count from the day the name is deleted, and the registrar chooses that day: Cloudflare starts redemption on day ${cfRedFrom} after expiry ${cite("cloudflareFaq")}, Porkbun typically deletes on days ${range("porkbun.deleteDays")} ${cite("porkbunExpiry")}.`,
             "**The current status.** For .com, .net and .org, RDAP or ICANN Lookup shows `redemption period` or `pending delete`. For .uk, Nominet lists names from redemption onward on its public drop list. For .de, DENIC's domain query says when the name was deleted and that it is in the RGP.",
-            `**Your registrar's own rules.** Porkbun says some ccTLDs, naming ${val("porkbun.ccTldNoGrace")}, may have no grace period and may enter redemption or deletion days before expiry, so the registrar's date can come before the registry's.`,
+            `**Your registrar's own rules.** Porkbun says some ccTLDs, naming ${val("porkbun.ccTldNoGrace")}, may have no grace period and may enter redemption or deletion days before expiry ${cite("porkbunExpiry")}, so the registrar's date can come before the registry's.`,
           ],
         },
 
@@ -146,14 +146,14 @@ module.exports = {
           items: [
             "**Day 0, find the rulebook.** Note the extension. For .com, .net or .org the ICANN rules apply; for a country code, use the registry's rules in the table above, or treat the timeline as unknown if it is Not verified.",
             `**Day 0, find the clock.** For .uk, count days from the expiry date. For .com, .net, .org and .de, find the deletion date: in RDAP or ICANN Lookup for gTLDs, in DENIC's domain query for .de. Until the name is deleted, the registrar's own renewal rules apply; the [guide to setting auto-renew](/blog/stop-domain-expiring-by-accident) covers preventing this before day 0.`,
-            `**Day 1 onward, renew or restore.** A .uk renews at any point up to day ${ukRedemption[1]}. A deleted gTLD is restored through the deleting registrar within ${rgp} days. A deleted .co is restored through its registrar within ${coRgp} days. A deleted .de is re-registered for the last holder within ${deRgp} days, through the old provider or a new one using the AuthInfo DENIC mails.`,
-            `**Last ${pd} days, nothing to restore.** A gTLD in its ${pd}-day pending delete and a .uk on days ${ukPd[0]}-${ukPd[1]} cannot be renewed by anyone.`,
-            `**Release day, register or backorder.** A gTLD is released ${gtldDrop} days after deletion, a .uk at its listed drop time on day ${ukDrop}, and a .de once its ${deRgp}-day RGP ends. To compete for it, see the [backorder service comparison](/blog/which-backorder-service-to-use).`,
+            `**Day 1 onward, renew or restore.** A .uk renews at any point up to day ${ukRedemption[1]} ${cite("nominetExpiry")}. A deleted gTLD is restored through the deleting registrar within ${rgp} days ${cite("icannErrp")}. A deleted .co is restored through its registrar within ${coRgp} days ${cite("coRegistrarGuide")}. A deleted .de is re-registered for the last holder within ${deRgp} days, through the old provider or a new one using the AuthInfo DENIC mails ${cite("denicRgp")}.`,
+            `**Last ${pd} days, nothing to restore.** A gTLD in its ${pd}-day pending delete ${cite("icannExpiryFaq")} and a .uk on days ${ukPd[0]}-${ukPd[1]} ${cite("nominetExpiry")} cannot be renewed by anyone.`,
+            `**Release day, register or backorder.** A gTLD is released ${gtldDrop} days after deletion ${cite("icannErrp")} ${cite("icannExpiryFaq")}, a .uk at its listed drop time on day ${ukDrop} ${cite("nominetExpiry")} ${cite("nominetDropLists")}, and a .de once its ${deRgp}-day RGP ends. To compete for it, see the [backorder service comparison](/blog/which-backorder-service-to-use).`,
           ],
         },
 
         { type: "h2", id: "last-day-by-extension", text: "The last day to recover, and the first day anyone else can register, by extension" },
-        { type: "p", text: "Each row is computed from that registry's published periods. Restore prices are Dynadot's regular prices from its public pricing page, checked December 3, 2026; other registrars charge differently." },
+        { type: "p", text: `Each row is computed from that registry's published periods. Restore prices are Dynadot's regular prices from its public pricing page ${cite("dynadotTlds")}; other registrars charge differently.` },
         {
           type: "table",
           caption: "Recovery deadline, release day and recovery cost by extension, from registry pages checked December 3-4, 2026",
@@ -163,8 +163,8 @@ module.exports = {
               ".com, .net, .org",
               "Deletion, on a day the registrar sets",
               `Day ${rgp} after deletion`,
-              `Day ${gtldDrop} after deletion; at Cloudflare that is after day ${cfPdTo} from expiry`,
-              `Restore at Dynadot: ${usd(com.restore)} for a .com, against a ${usd(com.renew)} renewal`,
+              `Day ${gtldDrop} after deletion ${cite("icannErrp")} ${cite("icannExpiryFaq")}; at Cloudflare that is after day ${cfPdTo} from expiry ${cite("cloudflareFaq")}`,
+              `Restore at Dynadot: ${usd(com.restore)} for a .com, against a ${usd(com.renew)} renewal ${cite("dynadotTlds")}`,
             ],
             [
               ".co",
@@ -177,7 +177,7 @@ module.exports = {
               ".uk",
               "Expiry",
               `Day ${ukRedemption[1]} after expiry, as a renewal`,
-              `Day ${ukDrop} after expiry, at the time on Nominet's drop list`,
+              `Day ${ukDrop} after expiry ${cite("nominetExpiry")}, at the time on Nominet's drop list ${cite("nominetDropLists")}`,
               `A renewal; Cloudflare charges no restore fee up to day ${val("cloudflare.ukRenewDays")}`,
             ],
             [
@@ -185,7 +185,7 @@ module.exports = {
               "Deletion",
               `Day ${deRgp} after deletion, as a re-registration for the last holder`,
               `After the ${deRgp}-day RGP ends`,
-              "DENIC charges nothing for the RGP; the provider's re-registration fee is Not verified",
+              `DENIC charges nothing for the RGP ${cite("denicRgp")}; the provider's re-registration fee is Not verified`,
             ],
             [".eu", `None at expiry: renews for ${euYears} year unless deleted first`, `After deletion: ${NOT_VERIFIED}`, NOT_VERIFIED, NOT_VERIFIED],
             [".io", NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, `Dynadot lists a ${usd(io.restore)} .io restore; the registry period is ${NOT_VERIFIED}`],
@@ -194,17 +194,17 @@ module.exports = {
         },
         {
           type: "p",
-          text: `The gap between .uk and the gTLDs is large. A .uk owner can still renew on day ${ukRedemption[1]} after expiry without a restore step, while a .com at Cloudflare enters redemption on day ${cfRedFrom} and is gone after day ${cfPdTo}.`,
+          text: `The gap between .uk and the gTLDs is large. A .uk owner can still renew on day ${ukRedemption[1]} after expiry without a restore step ${cite("nominetExpiry")}, while a .com at Cloudflare enters redemption on day ${cfRedFrom} and is gone after day ${cfPdTo} ${cite("cloudflareFaq")}.`,
         },
 
         { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },
         {
           type: "list",
           items: [
-            `**A registrar auction before deletion.** Registrars can sell an expired gTLD before it is deleted, which ends the owner's options early; the [expired-domain walkthrough](/blog/domain-expired-what-to-do-today) lists each registrar's days. For .co, since ${val("co.expiredPolicyEffective")} the .CO Registry bars registrars from auctioning an expired .co without its written authorization.`,
-            "**A .de with no provider.** If no provider administers a .de any more, DENIC moves it to its TRANSIT procedure instead of deleting it at once; the holder must pay, transfer or delete it within the period set in DENIC's letter.",
+            `**A registrar auction before deletion.** Registrars can sell an expired gTLD before it is deleted, which ends the owner's options early; the [expired-domain walkthrough](/blog/domain-expired-what-to-do-today) lists each registrar's days. For .co, since ${val("co.expiredPolicyEffective")} the .CO Registry bars registrars from auctioning an expired .co without its written authorization ${cite("coExpiredPolicy")}.`,
+            `**A .de with no provider.** If no provider administers a .de any more, DENIC moves it to its TRANSIT procedure instead of deleting it at once; the holder must pay, transfer or delete it within the period set in DENIC's letter ${cite("denicTransit")}.`,
             "**A waived or disputed .de.** The last holder can waive the RGP in writing to DENIC, which ends it early, and a .de with a DISPUTE entry skips the RGP and goes to the DISPUTE holder.",
-            `**Renewing a .uk directly with Nominet.** Nominet lets registrants renew in its online account from day ${val("uk.suspensionWarningDay")} after expiry, which helps if the registrar is unresponsive.`,
+            `**Renewing a .uk directly with Nominet.** Nominet lets registrants renew in its online account from day ${val("uk.suspensionWarningDay")} after expiry ${cite("nominetReminder")}, which helps if the registrar is unresponsive.`,
             "**A registry publishing its periods.** If CIRA's pages load, or NIC.IO or nic.ai publish their lifecycles, the Not verified rows here get day counts.",
           ],
         },
@@ -227,11 +227,11 @@ module.exports = {
             },
             {
               question: "When can someone else register an expired .uk compared with an expired .com?",
-              answer: `A .uk drops ${ukDrop} days after its expiry date, at a UTC time on Nominet's public drop list. A .com is released ${gtldDrop} days after deletion, and the registrar picks the deletion day; at Cloudflare that puts the release after day ${cfPdTo} from expiry.`,
+              answer: `A .uk drops ${ukDrop} days after its expiry date ${cite("nominetExpiry", "Nominet")}, at a UTC time on Nominet's public drop list ${cite("nominetDropLists", "Nominet's drop lists")}. A .com is released ${gtldDrop} days after deletion, and the registrar picks the deletion day; at Cloudflare that puts the release after day ${cfPdTo} from expiry.`,
             },
             {
               question: "What happens to a .eu at its expiry date?",
-              answer: `EURid renews a .eu for ${euYears} year unless the registrar sends a deletion request before the term ends, so the owner loses it only if the registrar deletes it. What happens after a deletion, including the quarantine length, is Not verified here because EURid's help page returned HTTP 403.`,
+              answer: `EURid renews a .eu for ${euYears} year unless the registrar sends a deletion request before the term ends ${cite("euridTerms", "EURid's terms")}, so the owner loses it only if the registrar deletes it. What happens after a deletion, including the quarantine length, is Not verified here because EURid's help page returned HTTP 403.`,
             },
           ],
         },
@@ -257,6 +257,8 @@ module.exports = {
         "cloudflareFaq",
         "dynadotTlds",
         "porkbunExpiry",
+        "nsqRedemptionFees",
+        "nsqRenewVsRestore",
       ],
     };
   },

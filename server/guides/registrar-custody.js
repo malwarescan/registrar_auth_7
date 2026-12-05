@@ -31,8 +31,8 @@ const CUSTODY_SOURCES = {
     url: "https://www.namesilo.com/api-reference",
   },
   namesiloMcp: {
-    label: "NameSilo: Official MCP server (wraps the domain API)",
-    url: "https://mcp.namesilo.com/",
+    label: "NameSilo: Official MCP server method list (mcp.json; lists the namesilo.* domain API methods it wraps)",
+    url: "https://mcp.namesilo.com/.well-known/mcp.json",
   },
   namesiloParking: {
     label: "NameSilo: Domain parking (no fees; keep 100% of ad revenue with your own Google AdSense account)",

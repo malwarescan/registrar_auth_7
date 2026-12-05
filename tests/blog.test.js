@@ -2,10 +2,11 @@
 // Gate 6, the skeptical critic pass, is recorded on each post and enforced for approved posts.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary, auctionSnapshotSummary, dnsCheckSummary } = require("../server/blog/store");
+const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary, auctionSnapshotSummary, dnsCheckSummary, isOwnerUrl, isOwnerHomepage } = require("../server/blog/store");
 const { BLOG_POSTS, listPosts, renderPost } = require("../server/blog/posts");
 const {
   disclosureFor,
+  parseInline,
   plainText,
   postToMarkdown,
   postSchemaNodes,
@@ -28,7 +29,7 @@ function blockText(block) {
     case "list":
       return block.items.map(plainText);
     case "table":
-      return [block.caption, ...block.columns, ...block.rows.flat().map(plainText)];
+      return [plainText(block.caption), ...block.columns, ...block.rows.flat().map(plainText)];
     case "faq":
       return block.items.flatMap((item) => [item.question, plainText(item.answer)]);
     case "code":
@@ -78,8 +79,16 @@ test("data: every fact cites a dated source and every post cites only known sour
   }
   for (const post of posts()) {
     assert.ok(post.sources.length >= 5, post.slug);
-    for (const source of post.sources) assert.ok(source.url, `${post.slug}: ${source.key}`);
+    // Every source keeps its URL on record; only NameSilo, saw.com and catch.club pages on posts
+    // not flagged linkOwner are listed as plain text.
+    for (const source of post.sources) {
+      assert.ok(source.url, `${post.slug}: ${source.key}`);
+      assert.equal(source.linked, post.linkOwner || !isOwnerUrl(source.url), `${post.slug}: ${source.key} linked`);
+    }
+    assert.ok(post.sources.filter((source) => source.linked).length >= 5, `${post.slug}: at least 5 linked sources`);
   }
+  // Sources added for inline use carry the exact quote they support.
+  for (const [key, source] of Object.entries(SOURCES)) if (source.checked >= "2026-12-05") assert.ok(source.quote && source.quote.length > 20, `${key}: quote`);
 });
 
 test("decision structure: lead rule, situation table, inputs, walkthrough, cost by day, what would change it, FAQ", () => {
@@ -287,9 +296,24 @@ test("HTML: H1 then the direct answer before any chrome; Sources then disclosure
     assert.ok(html.includes(`<link rel="canonical" href="${BASE}/blog/${post.slug}" />`), post.slug);
     if (post.status === "draft") assert.match(html, /<meta name="robots" content="noindex,follow" \/>/, `${post.slug}: drafts are noindex`);
     else assert.doesNotMatch(html, /noindex/, `${post.slug}: approved posts are indexable`);
-    for (const source of post.sources) assert.ok(html.includes(source.url.replace(/&/g, "&amp;")), `${post.slug}: ${source.key}`);
-    const types = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((match) => JSON.parse(match[1])["@graph"].map((node) => node["@type"]));
+    for (const source of post.sources) {
+      const href = `href="${source.url.replace(/&/g, "&amp;")}"`;
+      if (source.linked) assert.ok(html.includes(href), `${post.slug}: ${source.key}`);
+      else assert.ok(!html.includes(href) && html.includes(source.label.replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;")), `${post.slug}: ${source.key} named, not linked`);
+    }
+    const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    const types = graphs.flatMap((match) => JSON.parse(match[1])["@graph"].map((node) => node["@type"]));
     for (const type of ["Article", "FAQPage", "BreadcrumbList", "Organization"]) assert.ok(types.includes(type), `${post.slug}: ${type}`);
+    // The article graph ends inside the first 32KB of the page.
+    assert.ok(Buffer.byteLength(html.slice(0, graphs[0].index + graphs[0][0].length)) < 32768, `${post.slug}: JSON-LD within 32KB`);
+    // citation lists exactly the external URLs the page body links; mentions names the organizations in the text.
+    const articleNode = JSON.parse(graphs[0][1])["@graph"].find((node) => node["@type"] === "Article");
+    const bodyHrefs = new Set([...article.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map((match) => match[1].replace(/&amp;/g, "&")));
+    assert.deepEqual(new Set(articleNode.citation.map((item) => item.url)), bodyHrefs, `${post.slug}: citation`);
+    assert.ok(articleNode.citation.every((item) => item["@type"] === "CreativeWork" && item.name), `${post.slug}: citation nodes`);
+    assert.ok(articleNode.mentions.length >= 3, `${post.slug}: mentions`);
+    assert.ok(articleNode.mentions.some((item) => item["@id"] === "https://www.namesilo.com/#organization") === /NameSilo/.test(prose(post)), `${post.slug}: NameSilo mention`);
+    for (const item of articleNode.mentions.filter((node) => !node["@id"])) assert.ok(item["@type"] === "Organization" && /^https:\/\//.test(item.url), `${post.slug}: ${item.name}`);
     const faq = postSchemaNodes(post, BASE).find((node) => node["@type"] === "FAQPage");
     assert.equal(faq.mainEntity.length, post.blocks.find((block) => block.type === "faq").items.length);
     assert.match(disclosureFor(post), /run by NameSilo/);
@@ -301,7 +325,11 @@ test("Markdown copy carries the lead, every section, the sources and the disclos
     const md = postToMarkdown(post, BASE);
     assert.ok(md.startsWith(`# ${post.title}\n\n${post.lead[0]}`), post.slug);
     for (const heading of headings(post)) assert.ok(md.includes(`## ${heading.text}`), `${post.slug}: ${heading.text}`);
-    for (const source of post.sources) assert.ok(md.includes(source.url.startsWith("/") ? `${BASE}${source.url}` : source.url), `${post.slug}: ${source.key}`);
+    for (const source of post.sources) {
+      const url = source.url.startsWith("/") ? `${BASE}${source.url}` : source.url;
+      if (source.linked) assert.ok(md.includes(`](${url})`), `${post.slug}: ${source.key}`);
+      else assert.ok(!md.includes(`](${url})`) && md.includes(`- ${source.label}, checked ${source.checked}`), `${post.slug}: ${source.key} named, not linked`);
+    }
     assert.ok(md.trimEnd().endsWith(`> ${disclosureFor(post)}`), post.slug);
     assert.ok(md.indexOf("## Sources") < md.indexOf(`> ${disclosureFor(post)}`), post.slug);
   }
@@ -338,4 +366,68 @@ test("publishing gate: drafts stay out of production, sitemap and the public ind
   const previewIndex = renderBlogIndexPage(BASE, { includeDrafts: true });
   for (const post of BLOG_POSTS) assert.ok(previewIndex.includes(`/blog/${post.slug}`), post.slug);
   assert.match(previewIndex, /<h1>[^<]+<\/h1>\s*<p class="blog-answer">/);
+});
+
+// Inline sources (BRIEF-inline-citations 2026-12-05): the source sits in the sentence, cell or caption
+// that states the fact, so each H2 section carries its own.
+const sectionsOf = (post) => {
+  const out = [];
+  for (const block of post.blocks) {
+    if (block.type === "h2") out.push({ id: block.id, blocks: [] });
+    else if (out.length) out.at(-1).blocks.push(block);
+  }
+  return out;
+};
+const rawTexts = (block) =>
+  block.type === "p" ? [block.text] : block.type === "list" ? block.items : block.type === "table" ? [block.caption, ...block.rows.flat()] : block.type === "faq" ? block.items.map((item) => item.answer) : [];
+const inlineLinks = (texts) => texts.flatMap((text) => parseInline(text).filter((part) => part.kind === "link"));
+const NEUTRAL_AUTHORITY = /(^|\.)(icann\.org|iana\.org|rfc-editor\.org|verisign\.com|registry\.co|nic\.io|nic\.ai|nominet\.uk|denic\.de|eurid\.eu|cira\.ca|developers\.google\.com)$/;
+const host = (url) => new URL(url).hostname;
+
+test("inline sources: every H2 section that states a number links a listed source inside it", () => {
+  for (const post of posts()) {
+    const listed = new Set(post.sources.filter((source) => source.linked).map((source) => source.url));
+    for (const section of sectionsOf(post)) {
+      const texts = section.blocks.flatMap(rawTexts);
+      if (!/\d/.test(texts.map(plainText).join(" "))) continue;
+      const sourced = inlineLinks(texts).filter((link) => listed.has(link.href));
+      assert.ok(sourced.length >= 1, `${post.slug}: section #${section.id} states a number without an inline source`);
+    }
+    // Every external inline link is one of the post's listed sources, and inline dates are the stored checked dates.
+    for (const link of inlineLinks([...post.lead, ...post.blocks.flatMap(rawTexts)]).filter((item) => /^https?:/.test(item.href)))
+      assert.ok(listed.has(link.href), `${post.slug}: inline link ${link.href} is not in its sources`);
+    for (const text of [...post.lead, ...post.blocks.flatMap(rawTexts)])
+      for (const match of text.matchAll(/\[([^\]]+)\]\(([^)\s]+)\), checked (\d{4}-\d{2}-\d{2})\)/g)) {
+        const source = post.sources.find((item) => item.url === match[2]);
+        assert.ok(source && source.checked === match[3], `${post.slug}: ${match[1]} checked ${match[3]}`);
+      }
+  }
+});
+
+test("owner links: deep pages only, on 25-35% of approved posts, each with 2+ neutral authorities", () => {
+  const approved = posts().filter((post) => post.status === "approved");
+  const linking = approved.filter((post) => post.linkOwner);
+  const share = linking.length / approved.length;
+  assert.ok(share >= 0.25 && share <= 0.35, `owner-link share ${linking.length}/${approved.length}`);
+  for (const post of posts()) {
+    const html = renderBlogPostPage(post.slug, BASE, { includeDrafts: true });
+    const hrefs = [...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((match) => match[1].replace(/&amp;/g, "&"));
+    for (const href of hrefs) assert.ok(!isOwnerHomepage(href), `${post.slug}: owner homepage link ${href}`);
+    const ownerLinks = hrefs.filter(isOwnerUrl);
+    if (post.linkOwner) {
+      assert.ok(ownerLinks.length >= 1, `${post.slug}: flagged linkOwner but links no owner page`);
+      const neutral = new Set(post.sources.filter((source) => source.linked && /^https?:/.test(source.url) && NEUTRAL_AUTHORITY.test(host(source.url))).map((source) => source.url));
+      assert.ok(neutral.size >= 2, `${post.slug}: ${neutral.size} neutral authorities`);
+    } else assert.deepEqual(ownerLinks, [], `${post.slug}: owner links on a post not flagged linkOwner`);
+    // Owner pages are still named: plain text in the body and in Sources.
+    if (!post.linkOwner) for (const source of post.sources.filter((item) => !item.linked)) assert.ok(isOwnerUrl(source.url), source.key);
+  }
+});
+
+test("site chrome: the footer names the operator without linking its homepage or any other hub", () => {
+  const html = renderBlogPostPage(BLOG_POSTS[0].slug, BASE, { includeDrafts: true });
+  const footer = html.slice(html.indexOf('<footer class="site-footer">'));
+  assert.match(footer, /URL Snatcher is run by NameSilo\. <a href="\/about\/">About this site<\/a>\./);
+  assert.doesNotMatch(footer, /href="https?:\/\//, "footer links stay on this site");
+  assert.doesNotMatch(footer, /namemog|tldeezy|snatch\.auction|tld\.reviews|namesilo\.com|saw\.com/i);
 });

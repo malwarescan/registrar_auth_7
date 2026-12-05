@@ -5,6 +5,7 @@ const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
 const { SITE_NAME, OPERATOR_NAME, orgId, websiteId } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
 const { BLOG_PATH, listPosts, getPost, blogPostPath, renderPost } = require("../blog/posts");
+const { citationNodes, mentionNodes } = require("../schema-mentions");
 
 const BLOG_INDEX_TITLE = "Expiring domain research";
 const BLOG_INDEX_DESCRIPTION =
@@ -75,7 +76,7 @@ function plainText(text) {
 function inlineHtml(text) {
   return parseInline(text)
     .map((part) => {
-      if (part.kind === "link") return `<a href="${escapeHtml(part.href)}">${escapeHtml(part.text)}</a>`;
+      if (part.kind === "link") return `<a href="${escapeHtml(part.href)}"${/^https?:\/\//.test(part.href) ? ' rel="noopener"' : ""}>${escapeHtml(part.text)}</a>`;
       if (part.kind === "bold") return `<strong>${escapeHtml(part.text)}</strong>`;
       if (part.kind === "code") return `<code>${escapeHtml(part.text)}</code>`;
       return escapeHtml(part.text);
@@ -96,7 +97,7 @@ function blockHtml(block) {
       return `<${tag}>${block.items.map((item) => `<li>${inlineHtml(item)}</li>`).join("")}</${tag}>`;
     }
     case "table":
-      return `<div class="blog-table"><table><caption>${escapeHtml(block.caption)}</caption><thead><tr>${block.columns
+      return `<div class="blog-table"><table><caption>${inlineHtml(block.caption)}</caption><thead><tr>${block.columns
         .map((column) => `<th scope="col">${escapeHtml(column)}</th>`)
         .join("")}</tr></thead><tbody>${block.rows
         .map((row) => `<tr>${row.map((cell) => `<td>${inlineHtml(cell)}</td>`).join("")}</tr>`)
@@ -122,6 +123,28 @@ function sourceLabel(source) {
   return `${source.label}, checked ${source.checked}`;
 }
 
+/** Every text field a reader sees in the body: the lead and each block. */
+function bodyTexts(post) {
+  return [
+    ...post.lead,
+    ...post.blocks.flatMap((block) => {
+      if (block.type === "p" || block.type === "h2" || block.type === "h3") return [block.text];
+      if (block.type === "list") return block.items;
+      if (block.type === "table") return [block.caption, ...block.columns, ...block.rows.flat()];
+      if (block.type === "faq") return block.items.flatMap((item) => [item.question, item.answer]);
+      if (block.type === "code") return [block.caption];
+      return [];
+    }),
+  ];
+}
+
+/** Links the page renders: inline links in the body, then the linked Sources entries. */
+function postLinks(post) {
+  const inline = bodyTexts(post).flatMap((text) => parseInline(text).filter((part) => part.kind === "link").map((part) => ({ url: part.href, name: part.text })));
+  const listed = post.sources.filter((source) => source.linked !== false).map((source) => ({ url: source.url, name: source.label }));
+  return [...inline, ...listed];
+}
+
 // ---------- Markdown ----------
 
 function inlineMarkdown(text, baseUrl) {
@@ -144,7 +167,7 @@ function blockMarkdown(block, baseUrl) {
       return block.items.map((item, index) => `${block.ordered ? `${index + 1}.` : "-"} ${inlineMarkdown(item, baseUrl)}`).join("\n");
     case "table":
       return [
-        `**${block.caption}**`,
+        `**${inlineMarkdown(block.caption, baseUrl)}**`,
         "",
         `| ${block.columns.map(mdCell).join(" | ")} |`,
         `|${block.columns.map(() => "---").join("|")}|`,
@@ -167,7 +190,7 @@ function postToMarkdown(post, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
       [`Canonical: ${baseUrl}${post.path}`, `By: ${BYLINE}`, `Published: ${post.datePublished}`, `Updated: ${post.dateModified}`].join("\n"),
       ...post.blocks.map((block) => blockMarkdown(block, baseUrl)),
       "## Sources",
-      post.sources.map((source) => `- [${sourceLabel(source)}](${absolute(baseUrl, source.url)})`).join("\n"),
+      post.sources.map((source) => (source.linked === false ? `- ${sourceLabel(source)}` : `- [${sourceLabel(source)}](${absolute(baseUrl, source.url)})`)).join("\n"),
       `> ${disclosureFor(post)}`,
     ].join("\n\n") + "\n"
   );
@@ -197,6 +220,8 @@ function postSchemaNodes(post, baseUrl) {
       author: { "@id": orgId(baseUrl) },
       publisher: { "@id": orgId(baseUrl) },
       inLanguage: "en",
+      citation: citationNodes(postLinks(post)),
+      mentions: mentionNodes(bodyTexts(post).map(plainText).join("\n")),
     },
     ...(faqs.length
       ? [
@@ -267,7 +292,7 @@ function renderBlogPostPage(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL, options = {
         ${post.blocks.map(blockHtml).join("\n        ")}
         <section class="blog-sources">
           <h2 id="sources">Sources</h2>
-          <ul>${post.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a>, checked ${escapeHtml(source.checked)}</li>`).join("")}</ul>
+          <ul>${post.sources.map((source) => `<li>${source.linked === false ? escapeHtml(source.label) : `<a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a>`}, checked ${escapeHtml(source.checked)}</li>`).join("")}</ul>
         </section>
         <blockquote class="blog-disclosure">${escapeHtml(disclosureFor(post))}</blockquote>
       </article>`;
@@ -342,6 +367,8 @@ function resolveBlogRoute(pathname, options = {}) {
 
 module.exports = {
   BYLINE,
+  bodyTexts,
+  postLinks,
   disclosureFor,
   parseInline,
   plainText,

@@ -1321,6 +1321,20 @@
    "source": "icannEpp",
    "checked": "2026-12-04",
    "note": "autoRenewPeriod: a grace period provided after a registration period expires and is extended (renewed) automatically by the registry; if the registrar deletes the name during it, the registry credits the renewal cost."
+  },
+  {
+   "id": "icann.rgpRestoreByRae",
+   "value": "restored at the request of the RAE by the registrar that deleted it",
+   "source": "icannErrp",
+   "checked": "2026-12-05",
+   "note": "ERRP 3.1 (fetched 2026-12-05; the URL redirects to the 21 February 2024 policy page): \"With the exception of sponsored gTLD registries, all gTLD registries must offer a Redemption Grace Period (\\\"RGP\\\") of 30 days immediately following the deletion of a registration, during which time the deleted registration may be restored at the request of the RAE by the registrar that deleted it.\" ERRP 1.1: \"A Registrant at Expiration (\\\"RAE\\\") is defined as the Registered Name Holder who is eligible to renew a domain name registration immediately prior to its expiration.\""
+  },
+  {
+   "id": "rfc8056.statusMapping",
+   "value": "EPP to RDAP status names",
+   "source": "rfc8056",
+   "checked": "2026-12-05",
+   "note": "RFC 8056 section 2 (fetched 2026-12-05 from rfc-editor.org/rfc/rfc8056.txt), \"The resulting mapping after registering the new RDAP statuses is:\" ... \"autoRenewPeriod = auto renew period\", \"clientHold = client hold\", \"pendingDelete = pending delete\", \"pendingRestore = pending restore\", \"redemptionPeriod = redemption period\"."
   }
  ]
 }

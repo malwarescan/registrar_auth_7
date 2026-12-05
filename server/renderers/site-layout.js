@@ -3,7 +3,6 @@ const { renderSnatchLogoAnchor } = require("../snatch-logo-markup");
 const {
   SITE_NAME,
   OPERATOR_NAME,
-  OPERATOR_URL,
   buildSiteGraphNodes,
   escapeHtml,
 } = require("../site-identity");
@@ -47,9 +46,10 @@ function renderSiteHeader(currentPath = null) {
   return `<header class="site-header site-chrome">${renderSnatchLogoAnchor("/")}${renderSiteNav(currentPath)}</header>`;
 }
 
-// Visible statement of who runs the site, used in every footer.
+// Visible statement of who runs the site, used in every footer. The operator is
+// named in plain text: no sitewide link to its homepage.
 function renderOperatorDisclosure() {
-  return `${escapeHtml(SITE_NAME)} is run by <a href="${escapeHtml(OPERATOR_URL)}" rel="noopener">${escapeHtml(OPERATOR_NAME)}</a>. <a href="/about/">About this site</a>.`;
+  return `${escapeHtml(SITE_NAME)} is run by ${escapeHtml(OPERATOR_NAME)}. <a href="/about/">About this site</a>.`;
 }
 
 function renderSiteFooter() {

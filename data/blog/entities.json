@@ -1,0 +1,30 @@
+{
+ "description": "Organizations a post or guide can name, for the JSON-LD mentions list. match = the regular expression (case-sensitive) that finds the name in the visible text. sameAs lists only Wikipedia pages confirmed to exist for that organization on 2026-12-05 (Porkbun's Wikipedia URL redirects to Top Level Design, and DropCatch, SnapNames, NameJet and Park.io have none, so they carry no sameAs). NameSilo is referenced by the site-wide @id.",
+ "entities": [
+  { "id": "namesilo", "name": "NameSilo", "match": "NameSilo", "ref": "https://www.namesilo.com/#organization" },
+  { "id": "catchclub", "name": "catch.club", "match": "catch\\.club", "url": "https://catch.club/", "parent": "https://www.namesilo.com/#organization" },
+  { "id": "icann", "name": "ICANN", "match": "ICANN", "url": "https://www.icann.org/", "sameAs": ["https://en.wikipedia.org/wiki/ICANN"] },
+  { "id": "iana", "name": "IANA", "match": "IANA", "url": "https://www.iana.org/", "sameAs": ["https://en.wikipedia.org/wiki/Internet_Assigned_Numbers_Authority"] },
+  { "id": "ietf", "name": "IETF", "match": "IETF|RFC \\d", "url": "https://www.ietf.org/", "sameAs": ["https://en.wikipedia.org/wiki/Internet_Engineering_Task_Force"] },
+  { "id": "verisign", "name": "Verisign", "match": "Verisign", "url": "https://www.verisign.com/", "sameAs": ["https://en.wikipedia.org/wiki/Verisign"] },
+  { "id": "google", "name": "Google", "match": "Google", "url": "https://www.google.com/", "sameAs": ["https://en.wikipedia.org/wiki/Google"] },
+  { "id": "godaddy", "name": "GoDaddy", "match": "GoDaddy", "url": "https://www.godaddy.com/", "sameAs": ["https://en.wikipedia.org/wiki/GoDaddy"] },
+  { "id": "namecheap", "name": "Namecheap", "match": "Namecheap", "url": "https://www.namecheap.com/", "sameAs": ["https://en.wikipedia.org/wiki/Namecheap"] },
+  { "id": "cloudflare", "name": "Cloudflare", "match": "Cloudflare", "url": "https://www.cloudflare.com/", "sameAs": ["https://en.wikipedia.org/wiki/Cloudflare"] },
+  { "id": "dynadot", "name": "Dynadot", "match": "Dynadot", "url": "https://www.dynadot.com/", "sameAs": ["https://en.wikipedia.org/wiki/Dynadot"] },
+  { "id": "porkbun", "name": "Porkbun", "match": "Porkbun", "url": "https://porkbun.com/" },
+  { "id": "dropcatch", "name": "DropCatch", "match": "DropCatch", "url": "https://www.dropcatch.com/" },
+  { "id": "parkio", "name": "Park.io", "match": "Park\\.io", "url": "https://park.io/" },
+  { "id": "snapnames", "name": "SnapNames", "match": "SnapNames", "url": "https://www.snapnames.com/" },
+  { "id": "namejet", "name": "NameJet", "match": "NameJet", "url": "https://www.namejet.com/" },
+  { "id": "namecom", "name": "Name.com", "match": "Name\\.com", "url": "https://www.name.com/", "sameAs": ["https://en.wikipedia.org/wiki/Name.com"] },
+  { "id": "sedo", "name": "Sedo", "match": "Sedo\\b", "url": "https://sedo.com/", "sameAs": ["https://en.wikipedia.org/wiki/Sedo"] },
+  { "id": "identitydigital", "name": "Identity Digital", "match": "Identity Digital", "url": "https://www.identity.digital/", "sameAs": ["https://en.wikipedia.org/wiki/Identity_Digital"] },
+  { "id": "internetarchive", "name": "Internet Archive", "match": "Internet Archive|Wayback Machine", "url": "https://archive.org/", "sameAs": ["https://en.wikipedia.org/wiki/Internet_Archive"] },
+  { "id": "nominet", "name": "Nominet", "match": "Nominet", "url": "https://www.nominet.uk/", "sameAs": ["https://en.wikipedia.org/wiki/Nominet_UK"] },
+  { "id": "denic", "name": "DENIC", "match": "DENIC", "url": "https://www.denic.de/", "sameAs": ["https://en.wikipedia.org/wiki/DENIC"] },
+  { "id": "eurid", "name": "EURid", "match": "EURid", "url": "https://eurid.eu/", "sameAs": ["https://en.wikipedia.org/wiki/EURid"] },
+  { "id": "cira", "name": "CIRA", "match": "CIRA", "url": "https://www.cira.ca/", "sameAs": ["https://en.wikipedia.org/wiki/Canadian_Internet_Registration_Authority"] },
+  { "id": "coregistry", "name": ".CO Registry", "match": "\\.CO Registry|\\.CO registr", "url": "https://registry.co/" }
+ ]
+}

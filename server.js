@@ -46,7 +46,7 @@ const { resolveUrlVariant } = require("./server/url-variants");
 const { renderCandidatePageHtml } = require("./server/candidate-detail-page");
 const { renderGuideMarkdown, renderGuidePage, renderGuidesIndexPage, resolveGuideRoute } = require("./server/renderers/guides-renderer");
 const { renderAuctionHubPage, resolveAuctionHubRoute } = require("./server/renderers/auction-hubs");
-const { renderRelatedArticlesSection } = require("./server/blog/related-articles");
+const { renderHomeGuideItems, renderHomePostsSection } = require("./server/renderers/home-guides");
 const { renderBlogIndexPage, renderBlogMarkdown, renderBlogPostPage, resolveBlogRoute } = require("./server/renderers/blog-renderer");
 const { startAuctionRefreshLoop, getAuctionDataMeta, getLastRefreshError } = require("./server/candidate-store/auction-snapshot");
 const { resolveLocalProductAssetPath } = require("./server/product-asset");
@@ -125,7 +125,8 @@ function renderStaticHtml(html, pathname, metadataBaseUrl) {
     .replace("<!--SITE_CHROME_STYLES-->", SITE_CHROME_STYLES)
     .replace("<!--SITE_HEADER-->", renderSiteHeader(pathname))
     .replace("<!--SITE_FOOTER-->", renderSiteFooter())
-    .replace("<!--RELATED_ARTICLES-->", renderRelatedArticlesSection(pathname));
+    .replace("<!--HOME_GUIDE_LINKS-->", () => renderHomeGuideItems())
+    .replace("<!--HOME_POSTS-->", () => renderHomePostsSection());
   return injectCanonicalLink(injectHomeDiscovery(filled, metadataBaseUrl, pathname), pathname);
 }
 

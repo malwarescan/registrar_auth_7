@@ -78,9 +78,11 @@ test("rendered guide pages carry the related articles with post titles", () => {
   }
 });
 
-test("homepage template has the related articles marker and the section renders", () => {
+test("homepage template lists every post (not a related subset) and the related section still renders", () => {
   const template = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(template.includes("<!--RELATED_ARTICLES-->"));
+  // The homepage links every approved post (tests/home-crawl-paths.test.js), so it has no related subset.
+  assert.ok(template.includes("<!--HOME_POSTS-->"));
+  assert.ok(!template.includes("<!--RELATED_ARTICLES-->"));
   const section = renderRelatedArticlesSection("/");
   assert.deepEqual(blogHrefs(section), relatedPostsFor("/").map((item) => item.path));
   assert.equal(renderRelatedArticlesSection("/not-a-page"), "");

@@ -148,6 +148,8 @@ Object.assign(SOURCES, CUSTODY_SOURCES);
 const GUIDES = [
   {
     slug: "what-is-a-domain-backorder",
+    // Live NameSilo/catch.club source links (the 25-35% owner-link share; see tests/guides.test.js).
+    linkOwner: true,
     modified: "2026-11-30",
     question: "How does a domain backorder work?",
     title: "How Does a Domain Backorder Work? Costs, Auctions and Where the Domain Lands",
@@ -323,6 +325,8 @@ const GUIDES = [
   },
   {
     slug: "how-do-expired-domain-auctions-work",
+    // Live NameSilo/catch.club source links (the 25-35% owner-link share; see tests/guides.test.js).
+    linkOwner: true,
     question: "How do expired domain auctions work?",
     title: "How Do Expired Domain Auctions Work? Timeline, Rules and Costs",
     description:
@@ -807,6 +811,8 @@ const HUBS = [
   {
     hub: true,
     slug: "expired-domains-backorder-guide",
+    // Live NameSilo/catch.club source links (the 25-35% owner-link share; see tests/guides.test.js).
+    linkOwner: true,
     published: "2026-12-01",
     modified: "2026-12-01",
     byline: "URL Snatcher",

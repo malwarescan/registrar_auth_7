@@ -43,6 +43,8 @@ module.exports = {
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-03",
   status: "approved",
+  // namesilo.com is the primary source for rules this post states, so its NameSilo and catch.club sources are live links.
+  linkOwner: true,
   critic: { date: "2026-12-03", passes: 4, result: "CLEAN (skeptical HN critic, 6 categories; clean on pass 4)" },
   approval: { by: "site owner (in chat: \"work autonomously\" / \"publish all of them now\")", date: "2026-12-03" },
   evidence: {

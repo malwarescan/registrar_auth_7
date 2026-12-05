@@ -325,3 +325,43 @@ test("hub: harness opening, short version, sourced custody check and frozen ques
   assert.match(md, /\| Capability \| Cloudflare \| Dynadot \| GoDaddy \| NameSilo \| Porkbun \|/);
   assert.match(md, /^## The short version/m);
 });
+
+// Owner links and JSON-LD citation/mentions (BRIEF-inline-citations 2026-12-05).
+test("guides: owner links deep only, on 25-35% of guide pages, each with 2+ neutral authorities; citation and mentions in the first 32KB", () => {
+  const { isOwnerUrl, isOwnerHomepage } = require("../server/blog/store");
+  const { renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+  const NEUTRAL_AUTHORITY = /(^|\.)(icann\.org|icann-nsp\.my\.site\.com|iana\.org|rfc-editor\.org|developers\.google\.com)$/;
+  const pages = [...HUBS, ...GUIDES];
+  const linking = pages.filter((guide) => guide.linkOwner === true);
+  const share = linking.length / pages.length;
+  assert.ok(share >= 0.25 && share <= 0.35, `guide owner-link share ${linking.length}/${pages.length}`);
+  for (const guide of pages) {
+    const html = renderGuidePage(guide.slug, BASE, { auctionData: null });
+    const article = html.slice(html.indexOf("<article>"), html.indexOf("</article>"));
+    const hrefs = [...article.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((match) => match[1].replace(/&amp;/g, "&"));
+    for (const href of [...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((match) => match[1])) assert.ok(!isOwnerHomepage(href), `${guide.slug}: owner homepage link ${href}`);
+    const owner = hrefs.filter(isOwnerUrl);
+    const md = renderGuideMarkdown(guide.slug, BASE);
+    if (guide.linkOwner) {
+      assert.ok(owner.length >= 1, `${guide.slug}: flagged linkOwner but links no owner page`);
+      assert.ok(new Set(hrefs.filter((href) => NEUTRAL_AUTHORITY.test(new URL(href).hostname))).size >= 2, `${guide.slug}: 2+ neutral authorities`);
+    } else {
+      assert.deepEqual(owner, [], `${guide.slug}: owner links on a guide not flagged linkOwner`);
+      assert.doesNotMatch(md, /\]\(https:\/\/(www\.|mcp\.)?(namesilo\.com|catch\.club)/, `${guide.slug}: owner links in Markdown`);
+    }
+    const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.ok(Buffer.byteLength(html.slice(0, graphs[0].index + graphs[0][0].length)) < 32768, `${guide.slug}: JSON-LD within 32KB`);
+    const node = jsonLdBlocks(html).find((block) => block["@type"] === "Article");
+    assert.deepEqual(new Set(node.citation.map((item) => item.url)), new Set(hrefs), `${guide.slug}: citation = external body links`);
+    assert.ok(node.mentions.length >= 2, `${guide.slug}: mentions`);
+    for (const item of node.mentions.filter((entry) => !entry["@id"])) assert.ok(item["@type"] === "Organization" && item.url, `${guide.slug}: ${item.name}`);
+  }
+});
+
+test("guides: the site footer names NameSilo without a link and carries no hub links", () => {
+  const html = renderGuidePage("what-is-a-domain-backorder", BASE);
+  const footer = html.slice(html.indexOf('<footer class="site-footer">'));
+  assert.match(footer, /is run by NameSilo\. <a href="\/about\/">/);
+  assert.doesNotMatch(footer, /href="https?:\/\//);
+  assert.doesNotMatch(footer, /namemog|tldeezy|snatch\.auction|tld\.reviews|namesilo\.com/i);
+});

@@ -1,6 +1,6 @@
 // Post registry for /blog. Drafts are visible outside production or with
 // BLOG_PREVIEW=1; production serves approved posts only.
-const { SOURCES, newestChecked } = require("./store");
+const { SOURCES, newestChecked, isOwnerUrl } = require("./store");
 
 const BLOG_PATH = "/blog";
 
@@ -40,17 +40,44 @@ function blogPostPath(slug) {
   return `${BLOG_PATH}/${slug}`;
 }
 
-/** The post with its body built from the store, its source records and dateModified. */
+/** "[label](https://www.namesilo.com/...)" becomes "label": the page is named, not linked. */
+function unlinkOwner(text) {
+  return String(text).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, label, href) => (isOwnerUrl(href) ? label : all));
+}
+
+/** Every text field of a block with owner links unlinked. */
+function unlinkBlock(block) {
+  switch (block.type) {
+    case "p":
+      return { ...block, text: unlinkOwner(block.text) };
+    case "list":
+      return { ...block, items: block.items.map(unlinkOwner) };
+    case "table":
+      return { ...block, caption: unlinkOwner(block.caption), rows: block.rows.map((row) => row.map(unlinkOwner)) };
+    case "faq":
+      return { ...block, items: block.items.map((item) => ({ ...item, answer: unlinkOwner(item.answer) })) };
+    default:
+      return block;
+  }
+}
+
+/**
+ * The post with its body built from the store, its source records and dateModified.
+ * Posts link NameSilo, saw.com and catch.club pages only when flagged linkOwner;
+ * otherwise those pages are named in plain text and their sources carry linked: false.
+ */
 function renderPost(post) {
   const { build, ...meta } = post;
-  const body = build();
+  const linkOwner = post.linkOwner === true;
+  const built = build();
+  const body = linkOwner ? built : { ...built, lead: built.lead.map(unlinkOwner), blocks: built.blocks.map(unlinkBlock) };
   const sources = body.sources.map((key) => {
     if (!SOURCES[key]) throw new Error(`${post.slug} cites unknown source ${key}`);
-    return { key, ...SOURCES[key] };
+    return { key, ...SOURCES[key], linked: linkOwner || !isOwnerUrl(SOURCES[key].url) };
   });
   // Never "updated" before it was published; otherwise the newest source check it depends on.
   const dateModified = [newestChecked(body.sources), post.datePublished].sort().at(-1);
-  return { ...meta, ...body, sources, dateModified, path: blogPostPath(post.slug) };
+  return { ...meta, linkOwner, ...body, sources, dateModified, path: blogPostPath(post.slug) };
 }
 
 function getPost(slug, includeDrafts = blogPreview()) {
@@ -58,4 +85,4 @@ function getPost(slug, includeDrafts = blogPreview()) {
   return post ? renderPost(post) : null;
 }
 
-module.exports = { BLOG_PATH, BLOG_POSTS, blogPreview, listPosts, listPublishedPosts, blogPostPath, renderPost, getPost };
+module.exports = { unlinkOwner, BLOG_PATH, BLOG_POSTS, blogPreview, listPosts, listPublishedPosts, blogPostPath, renderPost, getPost };

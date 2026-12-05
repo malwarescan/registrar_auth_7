@@ -291,6 +291,53 @@ function warningWindows() {
   };
 }
 
+// Hosts run by the site's operator. Live links to them appear only on posts
+// flagged linkOwner (server/blog/posts.js); every other post names them as text.
+const OWNER_HOSTS = /(^|\.)(namesilo\.com|saw\.com|catch\.club)$/i;
+
+/** True for an absolute URL on a NameSilo, saw.com or catch.club host. */
+function isOwnerUrl(url) {
+  try {
+    return OWNER_HOSTS.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** True for the root page of an owner host (never linked). */
+function isOwnerHomepage(url) {
+  try {
+    const parsed = new URL(url);
+    return OWNER_HOSTS.test(parsed.hostname) && /^\/?$/.test(parsed.pathname) && !parsed.search;
+  } catch {
+    return false;
+  }
+}
+
+/** The default anchor: the source label without its trailing note, never a question mark. */
+function defaultAnchor(source) {
+  return source.anchor || source.label.replace(/\s*\([^)]*\)\s*$/, "").replace(/\?/g, "");
+}
+
+/**
+ * An inline source for the sentence or cell that states the fact:
+ * "([Descriptive anchor](url), checked YYYY-MM-DD)". The date is always the
+ * stored checked date. Owner links are turned into plain text by renderPost
+ * on posts that are not flagged linkOwner.
+ */
+function cite(key, anchor) {
+  const source = SOURCES[key];
+  if (!source) throw new Error(`Unknown blog source: ${key}`);
+  const text = anchor || defaultAnchor(source);
+  if (/[\[\]?]/.test(text)) throw new Error(`Anchor for ${key} must not contain brackets or a question mark: ${text}`);
+  return `([${text}](${source.url}), checked ${source.checked})`;
+}
+
+/** cite() for the source behind a fact record. */
+function citeFact(id, anchor) {
+  return cite(fact(id).source, anchor);
+}
+
 /** Newest checked date among the sources a post cites (its dateModified). */
 function newestChecked(sourceKeys) {
   return sourceKeys.map((key) => SOURCES[key].checked).sort().at(-1);
@@ -372,5 +419,9 @@ module.exports = {
   DNS_CHECK,
   newestChecked,
   allowedNumbers,
+  cite,
+  citeFact,
+  isOwnerUrl,
+  isOwnerHomepage,
   daysBetween,
 };

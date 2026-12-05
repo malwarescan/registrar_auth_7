@@ -16,6 +16,7 @@ const POST_TOPICS = {
   "redemption-period-by-extension": ["redemption", "drop-timing"],
   "domain-expired-what-to-do-today": ["owner-expiry", "redemption"],
   "stop-domain-expiring-by-accident": ["owner-expiry"],
+  "dropping-domain-catch-rates": ["backorder", "drop-timing"],
 };
 
 // Page key (guide slug, or "/" for the homepage) -> topics, most relevant first.

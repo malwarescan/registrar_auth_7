@@ -39,6 +39,8 @@ function disclosureFor(post) {
 const BLOG_DATA_FILES = {
   "rdap-sample-2026-12-03.json": "rdap-sample-2026-12-03.json",
   "rdap-dns-check-2026-12-04.json": "rdap-dns-check-2026-12-04.json",
+  "dropping-domain-catch-rates.json": "dropping-domain-catch-rates.json",
+  "dropping-domain-catch-rates.csv": "dropping-domain-catch-rates.csv",
 };
 
 function escapeHtml(value) {
@@ -203,6 +205,37 @@ function renderBlogMarkdown(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL, options = {
 
 // ---------- JSON-LD ----------
 
+/**
+ * The Dataset node for a post that publishes its own measurements (post.dataset): the JSON and CSV
+ * files under /blog/data/, what was measured, when, and the sources the measurements rest on.
+ */
+function datasetNode(post, url, baseUrl) {
+  const d = post.dataset;
+  return {
+    "@type": "Dataset",
+    "@id": `${url}#dataset`,
+    name: d.name,
+    description: d.description,
+    url,
+    creator: { "@id": orgId(baseUrl) },
+    publisher: { "@id": orgId(baseUrl) },
+    license: d.license,
+    isAccessibleForFree: true,
+    dateModified: d.dateModified,
+    temporalCoverage: d.temporalCoverage,
+    variableMeasured: d.variableMeasured,
+    measurementTechnique: d.measurementTechnique,
+    isBasedOn: d.isBasedOn,
+    subjectOf: { "@id": `${url}#article` },
+    distribution: d.files.map((file) => ({
+      "@type": "DataDownload",
+      contentUrl: `${baseUrl}${file.path}`,
+      encodingFormat: file.format,
+      dateModified: d.dateModified,
+    })),
+  };
+}
+
 function postSchemaNodes(post, baseUrl) {
   const url = `${baseUrl}${post.path}`;
   const faqs = post.blocks.flatMap((block) => (block.type === "faq" ? block.items : []));
@@ -222,7 +255,9 @@ function postSchemaNodes(post, baseUrl) {
       inLanguage: "en",
       citation: citationNodes(postLinks(post)),
       mentions: mentionNodes(bodyTexts(post).map(plainText).join("\n")),
+      ...(post.dataset ? { isBasedOn: { "@id": `${url}#dataset` } } : {}),
     },
+    ...(post.dataset ? [datasetNode(post, url, baseUrl)] : []),
     ...(faqs.length
       ? [
           {
@@ -356,7 +391,7 @@ function renderBlogIndexPage(baseUrl = DEFAULT_PUBLIC_BASE_URL, options = {}) {
 function resolveBlogRoute(pathname, options = {}) {
   const clean = String(pathname || "").replace(/\/+$/, "");
   if (clean === BLOG_PATH) return { type: "index" };
-  const data = clean.match(/^\/blog\/data\/([a-z0-9.-]+\.json)$/);
+  const data = clean.match(/^\/blog\/data\/([a-z0-9.-]+\.(?:json|csv))$/);
   if (data && BLOG_DATA_FILES[data[1]]) return { type: "data", file: BLOG_DATA_FILES[data[1]] };
   const md = clean.match(/^\/blog\/([a-z0-9-]+)\.md$/);
   if (md && getPost(md[1], options.includeDrafts)) return { type: "markdown", slug: md[1] };

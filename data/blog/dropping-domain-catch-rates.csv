@@ -1,0 +1,36 @@
+dimension,group,n,caught_at_drop,registered_later,unregistered,caught_pct,weighted_caught_pct,unregistered_pct,ci95_low,ci95_high,gone_pct,gone_ci95_low,gone_ci95_high,weighted_gone_pct,weighted_gone_ci95_low,weighted_gone_ci95_high,effective_n,weighted_ci95_low,weighted_ci95_high
+overall,all measured names,954,105,9,840,11,8.4,88.1,9.2,13.2,11.9,10,14.2,9.4,6.7,12.9,349.1,6,11.8
+length,4-5,154,24,0,130,15.6,15.4,84.4,10.7,22.1,15.6,10.7,22.1,15.4,9.7,23.5,105.1,9.7,23.5
+length,6-7,200,32,3,165,16,16.6,82.5,11.6,21.7,17.5,12.9,23.4,16.6,10.7,25,102.9,10.6,25
+length,8-10,200,21,1,178,10.5,9.7,89,7,15.5,11,7.4,16.1,9.8,5.2,17.6,90.3,5.2,17.6
+length,11-14,200,15,4,181,7.5,7,90.5,4.6,12,9.5,6.2,14.4,8.7,4.3,16.8,80.7,3.2,14.8
+length,15+,200,13,1,186,6.5,3.4,93,3.8,10.8,7,4.2,11.4,5,2,12.1,80.3,1.1,10
+character type,"letters only, split into words by SnapNames",204,42,7,155,20.6,18.9,76,15.6,26.7,24,18.7,30.3,21.8,16.1,28.8,158.1,13.6,25.7
+character type,"letters only, no word split",250,27,2,221,10.8,8.9,88.4,7.5,15.3,11.6,8.2,16.2,10.1,6.6,15.1,195.4,5.6,13.7
+character type,"contains a digit, no hyphen",250,23,0,227,9.2,9.9,90.8,6.2,13.4,9.2,6.2,13.4,9.9,6.5,14.7,205,6.5,14.7
+character type,contains a hyphen,250,13,0,237,5.2,2.3,94.8,3.1,8.7,5.2,3.1,8.7,2.3,0.8,6,156.7,0.8,6
+length x character type,"4-5 / letters only, split into words by SnapNames",4,2,0,2,50,50,50,15,85,50,15,85,50,15,85,4,15,85
+length x character type,"4-5 / letters only, no word split",50,6,0,44,12,12,88,5.6,23.8,12,5.6,23.8,12,5.6,23.8,50,5.6,23.8
+length x character type,"4-5 / contains a digit, no hyphen",50,10,0,40,20,20,80,11.2,33,20,11.2,33,20,11.2,33,50,11.2,33
+length x character type,4-5 / contains a hyphen,50,6,0,44,12,12,88,5.6,23.8,12,5.6,23.8,12,5.6,23.8,50,5.6,23.8
+length x character type,"6-7 / letters only, split into words by SnapNames",50,13,3,34,26,26,68,15.9,39.6,32,20.8,45.8,32,20.8,45.8,50,15.9,39.6
+length x character type,"6-7 / letters only, no word split",50,10,0,40,20,20,80,11.2,33,20,11.2,33,20,11.2,33,50,11.2,33
+length x character type,"6-7 / contains a digit, no hyphen",50,6,0,44,12,12,88,5.6,23.8,12,5.6,23.8,12,5.6,23.8,50,5.6,23.8
+length x character type,6-7 / contains a hyphen,50,3,0,47,6,6,94,2.1,16.2,6,2.1,16.2,6,2.1,16.2,50,2.1,16.2
+length x character type,"8-10 / letters only, split into words by SnapNames",50,8,1,41,16,16,82,8.3,28.5,18,9.8,30.8,18,9.8,30.8,50,8.3,28.5
+length x character type,"8-10 / letters only, no word split",50,5,0,45,10,10,90,4.3,21.4,10,4.3,21.4,10,4.3,21.4,50,4.3,21.4
+length x character type,"8-10 / contains a digit, no hyphen",50,5,0,45,10,10,90,4.3,21.4,10,4.3,21.4,10,4.3,21.4,50,4.3,21.4
+length x character type,8-10 / contains a hyphen,50,3,0,47,6,6,94,2.1,16.2,6,2.1,16.2,6,2.1,16.2,50,2.1,16.2
+length x character type,"11-14 / letters only, split into words by SnapNames",50,8,3,39,16,16,78,8.3,28.5,22,12.8,35.2,22,12.8,35.2,50,8.3,28.5
+length x character type,"11-14 / letters only, no word split",50,4,1,45,8,8,90,3.2,18.8,10,4.3,21.4,10,4.3,21.4,50,3.2,18.8
+length x character type,"11-14 / contains a digit, no hyphen",50,2,0,48,4,4,96,1.1,13.5,4,1.1,13.5,4,1.1,13.5,50,1.1,13.5
+length x character type,11-14 / contains a hyphen,50,1,0,49,2,2,98,0.4,10.5,2,0.4,10.5,2,0.4,10.5,50,0.4,10.5
+length x character type,"15+ / letters only, split into words by SnapNames",50,11,0,39,22,22,78,12.8,35.2,22,12.8,35.2,22,12.8,35.2,50,12.8,35.2
+length x character type,"15+ / letters only, no word split",50,2,1,47,4,4,94,1.1,13.5,6,2.1,16.2,6,2.1,16.2,50,1.1,13.5
+length x character type,"15+ / contains a digit, no hyphen",50,0,0,50,0,0,100,0,7.1,0,0,7.1,0,0,7.1,50,0,7.1
+length x character type,15+ / contains a hyphen,50,0,0,50,0,0,100,0,7.1,0,0,7.1,0,0,7.1,50,0,7.1
+decision group,"letters only, split into words by SnapNames, any length",204,42,7,155,20.6,18.9,76,15.6,26.7,24,18.7,30.3,21.8,16.1,28.8,158.1,13.6,25.7
+decision group,"letters only without a word split, or containing a digit; 4-7 characters",200,32,0,168,16,16.7,84,11.6,21.7,16,11.6,21.7,16.7,11.5,23.6,145.6,11.5,23.6
+decision group,"letters only without a word split, or containing a digit; 8+ characters",300,18,2,280,6,7,93.3,3.8,9.3,6.7,4.4,10.1,8.2,5.1,13.1,188.7,4.1,11.5
+decision group,"contains a hyphen, any length",250,13,0,237,5.2,2.3,94.8,3.1,8.7,5.2,3.1,8.7,2.3,0.8,6,156.7,0.8,6
+cohort (SnapNames join-by date),12/05/2026,954,105,9,840,11,8.4,88.1,9.2,13.2,11.9,10,14.2,9.4,6.7,12.9,349.1,6,11.8

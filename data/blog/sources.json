@@ -479,6 +479,52 @@
    "pageDate": "2026-11-20",
    "anchor": "NameSilo's question page on auto-renew with an expired card",
    "quote": "NameSilo's renewing-domains guidance says a failed month-start auto-renew attempt requires manual renewal."
+  },
+  "snapnamesDeletingList": {
+   "label": "SnapNames: deleting list download (deletinglist.zip, downloaded 2026-12-05; its terms page returned HTTP 403, so the list is used only as a sample frame and not republished)",
+   "url": "https://www.snapnames.com/file_dl.sn?file=deletinglist.zip",
+   "checked": "2026-12-05",
+   "anchor": "the SnapNames deleting list",
+   "quote": "Domain Name\tCurrent Bid\tJoin By Date (ET)\tJoin By Date (PT)\tBidders\tSeller\tTLD\tLength\tWords\tWord Count\tCategories\tHyphens\tNumbers\tAuction Type"
+  },
+  "ianaRegistrarIds": {
+   "label": "IANA: Registrar IDs, with each accredited registrar's RDAP base URL (last updated 2026-12-03)",
+   "url": "https://www.iana.org/assignments/registrar-ids",
+   "checked": "2026-12-05",
+   "pageDate": "2026-12-03",
+   "anchor": "IANA's registrar ID list",
+   "quote": "ID Registrar Name Status RDAP Base URL 1 Reserved Reserved 2 Network Solutions, LLC Accredited https://rdap.networksolutions.com/rdap/"
+  },
+  "catchRatesData": {
+   "label": "This site's own catch-rate measurements: a stratified sample of .com names from the SnapNames deleting list, queried at Verisign RDAP before and after each drop (aggregates only; JSON)",
+   "url": "/blog/data/dropping-domain-catch-rates.json",
+   "checked": "2026-12-05",
+   "anchor": "this post's catch-rate data file",
+   "quote": "Aggregates only: outcome counts by name length, character type, cohort and registrar network; no individual names."
+  },
+  "nsDropcatchSpeed": {
+   "label": "NameSilo Blog: How dropcatching works: speed, bots, and expired domains (published 2025-12-11)",
+   "url": "https://www.namesilo.com/blog/en/domain-names/dropcatch-speed-explained",
+   "checked": "2026-12-05",
+   "pageDate": "2025-12-11",
+   "anchor": "NameSilo's blog post on drop-catch speed",
+   "quote": "They maintain persistent protocol-level connections to registries, operate on high-performance servers placed as close as possible to registry data centers, and submit fully formed registration requests within milliseconds of detection."
+  },
+  "nsDropTimes": {
+   "label": "NameSilo Blog: Drop times and why they vary (published 2026-01-16)",
+   "url": "https://www.namesilo.com/blog/en/domain-backorder/drop-times-and-why-they-vary",
+   "checked": "2026-12-05",
+   "pageDate": "2026-01-16",
+   "anchor": "NameSilo's blog post on drop times",
+   "quote": "This variance makes manual registration attempts even more challenging, you can't know the precise second to click \"register.\""
+  },
+  "nsqPendingDeletePrepare": {
+   "label": "NameSilo Questions: The domain I want says pending delete. What should I prepare before attempting to catch it? (published 2026-11-20)",
+   "url": "https://www.namesilo.com/questions/developers-and-investors/the-domain-i-want-says-pending-delete-what-should-i-prepare-before-attempting-to-catch-it",
+   "checked": "2026-12-05",
+   "pageDate": "2026-11-20",
+   "anchor": "NameSilo's question page on preparing to catch a pending-delete name",
+   "quote": "A status code describes lifecycle state; it does not guarantee that your order will obtain the domain."
   }
  }
 }

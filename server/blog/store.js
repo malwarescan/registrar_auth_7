@@ -15,6 +15,8 @@ const { sources: SOURCES } = readJson("sources.json");
 const { facts: FACTS } = readJson("facts.json");
 const RDAP_SAMPLE = readJson("rdap-sample-2026-12-03.json");
 const DNS_CHECK = readJson("rdap-dns-check-2026-12-04.json");
+// Catch-rate measurements (aggregates only), published at /blog/data/dropping-domain-catch-rates.json and .csv.
+const CATCH_RATES = readJson("dropping-domain-catch-rates.json");
 
 const FACT_INDEX = new Map(FACTS.map((fact) => [fact.id, fact]));
 
@@ -291,6 +293,20 @@ function warningWindows() {
   };
 }
 
+/**
+ * The catch-rate dataset with lookups: row(dimension, group) and network(label). Every number
+ * the post prints comes from this file, which is the one served at /blog/data/.
+ */
+function catchRates() {
+  const row = (dimension, group) => {
+    const found = CATCH_RATES.rows.find((item) => item.dimension === dimension && item.group === group);
+    if (!found) throw new Error(`No catch-rate row ${dimension} / ${group}`);
+    return found;
+  };
+  const network = (label) => CATCH_RATES.networks.find((item) => item.network === label) || { network: label, caught_at_drop: 0, registered_later: 0, distinctRegistrarIdsAmongCatches: 0 };
+  return { ...CATCH_RATES, row, network };
+}
+
 // Hosts run by the site's operator. Live links to them appear only on posts
 // flagged linkOwner (server/blog/posts.js); every other post names them as text.
 const OWNER_HOSTS = /(^|\.)(namesilo\.com|saw\.com|catch\.club)$/i;
@@ -394,6 +410,11 @@ function allowedNumbers() {
   for (const key of ["total", "redemption", "renewed", "redemptionNxdomain", "redemptionWithRdapNs", "renewedResolving", "redemptionDayMin", "redemptionDayMax"]) add(check[key]);
   for (const row of check.rows) add([row.closeDay, row.deletionDay, row.redemptionDay, row.releaseDay, row.rdapNameservers.length]);
   add(Object.values(warningWindows()));
+  // The catch-rate dataset: every value in its rows, networks, frame and summaries.
+  add(CATCH_RATES.rows);
+  add(CATCH_RATES.networks.map(({ network, ...counts }) => counts));
+  add([CATCH_RATES.frame, CATCH_RATES.dropWindowMinutes, CATCH_RATES.sampled, CATCH_RATES.n, CATCH_RATES.speedSecondsAfterFirstCatch, CATCH_RATES.populationWeighted, CATCH_RATES.sameRegistrarAsBefore]);
+  add([CATCH_RATES.beforeSnapshot.n, CATCH_RATES.beforeSnapshot.pending_delete, CATCH_RATES.cohortsMeasured.length, CATCH_RATES.cohortsMeasured, CATCH_RATES.catchWindowUtc, CATCH_RATES.laterWindowUtc, CATCH_RATES.beforeLastCheckPerJoinByDate]);
   // RFC numbers and the RDAP example the posts show.
   add([8056]);
   if (summary.example) add([summary.example.registration, summary.example.expiration, summary.example.lastChanged]);
@@ -417,6 +438,8 @@ module.exports = {
   dnsCheckSummary,
   warningWindows,
   DNS_CHECK,
+  CATCH_RATES,
+  catchRates,
   newestChecked,
   allowedNumbers,
   cite,

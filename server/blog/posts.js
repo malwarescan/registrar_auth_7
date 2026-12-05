@@ -8,6 +8,7 @@ const BLOG_PATH = "/blog";
 const BLOG_POSTS = [
   require("./posts/buying-an-expired-domain-auctions-age-spam"),
   require("./posts/domain-expired-what-to-do-today"),
+  require("./posts/dropping-domain-catch-rates"),
   require("./posts/find-expiring-domains-before-they-drop"),
   require("./posts/redemption-period-by-extension"),
   require("./posts/should-you-backorder-check-rdap-status"),

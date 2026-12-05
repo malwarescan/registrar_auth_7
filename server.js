@@ -610,7 +610,8 @@ const server = http.createServer(async (req, res) => {
   if ((req.method === "GET" || req.method === "HEAD") && blogRoute) {
     const metadataBaseUrl = getMetadataBaseUrl({ port: PORT, isProduction: IS_PRODUCTION });
     if (blogRoute.type === "data") {
-      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex" });
+      const contentType = blogRoute.file.endsWith(".csv") ? "text/csv; charset=utf-8" : "application/json; charset=utf-8";
+      res.writeHead(200, { "Content-Type": contentType, "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex" });
       res.end(req.method === "HEAD" ? undefined : fs.readFileSync(path.join(ROOT, "data", "blog", blogRoute.file)));
       return;
     }

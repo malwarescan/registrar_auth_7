@@ -53,8 +53,8 @@ function sentences(text) {
 }
 
 test("Layer 0: every post declares an archetype and a full evidence pack", () => {
-  assert.equal(BLOG_POSTS.length, 7);
-  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 7);
+  assert.equal(BLOG_POSTS.length, 8);
+  assert.equal(new Set(BLOG_POSTS.map((post) => post.slug)).size, 8);
   for (const post of BLOG_POSTS) {
     assert.ok(post.archetype && post.primaryChannel, post.slug);
     assert.ok(post.evidence.trigger.length > 40, post.slug);
@@ -96,8 +96,9 @@ test("decision structure: lead rule, situation table, inputs, walkthrough, cost 
   // The cost section is per day for expiry posts, per number of services for the backorder-service post,
   // the computed auction-snapshot figures for the expired-domain buying post, and the per-extension
   // recovery deadline and release day for the redemption-by-extension post, and the days of warning
-  // each source gives for the finding-expiring-domains post.
-  const COST_IDS = ["cost-by-day", "cost-at-several-services", "what-the-auction-data-shows", "last-day-by-extension", "warning-days-by-source"];
+  // each source gives for the finding-expiring-domains post, and the measured catch rate by name type
+  // with the cost of each path for the dropping-domain catch-rate post.
+  const COST_IDS = ["cost-by-day", "cost-at-several-services", "what-the-auction-data-shows", "last-day-by-extension", "warning-days-by-source", "catch-rate-by-name-type"];
   for (const post of posts()) {
     // Lead: 2-3 sentences, stating the rule with its numbers.
     assert.equal(post.lead.length, 1, post.slug);

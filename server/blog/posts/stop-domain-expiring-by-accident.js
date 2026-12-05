@@ -1,6 +1,6 @@
 // Decision post: the settings that keep a domain from lapsing. Registrar
 // behaviour comes from each registrar's own help pages via the store.
-const { val, usd, range, dynadotPrice, restorePremium } = require("../store");
+const { val, usd, range, dynadotPrice, restorePremium, cite } = require("../store");
 
 /** @type {import("../types").BlogPost} */
 module.exports = {
@@ -54,43 +54,43 @@ module.exports = {
             [
               `.com at Cloudflare, more than ${cfFirst} days before expiry`,
               "Confirm auto-renew is on and the primary payment method works",
-              `Cloudflare enrolls domains in auto-renew by default, first tries about ${cfFirst} days before expiry, last tries the day before, and makes ${val("cloudflare.autoRenewRetries")} more attempts after a failed charge (Cloudflare docs)`,
+              `Cloudflare enrolls domains in auto-renew by default, first tries about ${cfFirst} days before expiry, last tries the day before, and makes ${val("cloudflare.autoRenewRetries")} more attempts after a failed charge ${cite("cloudflareRenew")}`,
               "The primary payment method's expiry date",
             ],
             [
               `.com at Dynadot, more than ${dyFirst} days before expiry`,
               `Keep account credit covering the combined renewal price of every domain due in the next ${dyFirst} days (${usd(com.renew)} per .com) or set a card or PayPal`,
-              `Dynadot tries auto-renewal ${dyFirst} days before expiry; account credit is the default of its ${val("dynadot.autoRenewPaymentTypes")} payment types; after a failure it emails and retries every day (Dynadot Help)`,
+              `Dynadot tries auto-renewal ${dyFirst} days before expiry; account credit is the default of its ${val("dynadot.autoRenewPaymentTypes")} payment types; after a failure it emails and retries every day ${cite("dynadotSetAutoRenew")} ${cite("dynadotAutoRenewPayment")}`,
               "The account credit balance",
             ],
             [
               ".com at NameSilo, before day 0 (the expiry date)",
               "Turn auto-renew on for the domain and fund Account Funds",
-              "NameSilo draws Account Funds before any card; a domain without auto-renewal does not renew automatically, whatever the balance (NameSilo blog)",
+              `NameSilo draws Account Funds before any card; a domain without auto-renewal does not renew automatically, whatever the balance ${cite("namesiloAccountFunds")}`,
               "The auto-renew setting on each domain",
             ],
             [
               ".com at Porkbun, before day 0 (the expiry date)",
               "Confirm auto-renew is still on for the domain",
-              "Porkbun enables auto-renew by default when you register a domain; it can be turned off per domain (Porkbun knowledge base)",
+              `Porkbun enables auto-renew by default when you register a domain; it can be turned off per domain ${cite("porkbunAutoRenew")}`,
               "The auto-renew toggle in Domain Management",
             ],
             [
               `.com or other gTLD at Namecheap, more than ${val("namecheap.reminderDays")[0]} days before expiry`,
               "Make sure the reminder emails reach an inbox you read",
-              `Namecheap sends reminders ${val("namecheap.reminderDays").slice(0, 4).join(", ")} days before expiry and on the expiry date (Namecheap knowledgebase)`,
+              `Namecheap sends reminders ${val("namecheap.reminderDays").slice(0, 4).join(", ")} days before expiry and on the expiry date ${cite("namecheapAfterExpiry")}`,
               "The account email address",
             ],
             [
               `.uk at Cloudflare, days 1-${val("cloudflare.ukRenewDays")} after expiry`,
               "Renew it; the standard redemption process does not apply",
-              `Cloudflare renews .uk names with no restore fee up to ${val("cloudflare.ukRenewDays")} days after expiry (Cloudflare FAQ)`,
+              `Cloudflare renews .uk names with no restore fee up to ${val("cloudflare.ukRenewDays")} days after expiry ${cite("cloudflareFaq")}`,
               "The expiry date in the Cloudflare dashboard",
             ],
             [
               ".de, .cx or .am at Porkbun, before day 0 (the expiry date)",
               "Renew before the expiry date; how many days early these extensions can enter redemption or deletion is Not verified",
-              "Porkbun says some ccTLDs, such as .de, .cx and .am, may have no grace period and may enter redemption or deletion before expiry",
+              `Porkbun says some ccTLDs, such as .de, .cx and .am, may have no grace period and may enter redemption or deletion before expiry ${cite("porkbunExpiry")}`,
               "The registrar's rules for that extension",
             ],
           ],
@@ -104,7 +104,7 @@ module.exports = {
             "**Each domain's expiry date.** Every deadline in the walkthrough counts back from it.",
             "**Which payment source pays.** Account credit, a card or PayPal, and when that card expires.",
             "**Which email gets the notices.** Both the account email and the registrant email in the registration data.",
-            `**How many years to renew ahead.** Cloudflare's renewal form allows up to ${val("cloudflare.maxRenewYears")} years; whether that caps the total remaining term is Not verified. A longer term pushes every deadline further out.`,
+            `**How many years to renew ahead.** Cloudflare's renewal form allows up to ${val("cloudflare.maxRenewYears")} years ${cite("cloudflareRenew")}; whether that caps the total remaining term is Not verified. A longer term pushes every deadline further out.`,
           ],
         },
 
@@ -113,39 +113,39 @@ module.exports = {
           type: "list",
           ordered: true,
           items: [
-            "**Auto-renew, any day.** Turn it on for every domain you want to keep. Cloudflare and Porkbun turn it on by default; at NameSilo, a domain without auto-renewal does not renew from Account Funds.",
-            "**Payment source, any day.** Dynadot accepts account credit (its default), a card or PayPal; Cloudflare charges the primary payment method; NameSilo draws Account Funds before a card.",
-            `**Balance or card, before the first attempt day in step 6.** Keep credit for the combined one-year renewal of every domain due in that window: at Dynadot ${usd(com.renew)} per .com, ${usd(co.renew)} per .co and ${usd(io.renew)} per .io.`,
-            `**Notice email, before day -${val("icann.noticeMonthBefore")[1]}.** ICANN's first required notice goes out ${range("icann.noticeMonthBefore")} days before expiry for gTLDs, the second ${range("icann.noticeWeekBefore")} days before, and one more within ${val("icann.noticeAfterExpiry")} days after.`,
-            "**Registration data, the day the annual reminder arrives.** Confirm or correct the registrant name and email it shows.",
-            `**First renewal attempt day.** Cloudflare first tries about ${cfFirst} days before expiry (day -${cfFirst}) and Dynadot ${dyFirst} days before (day -${dyFirst}); for NameSilo, Porkbun and Namecheap the first attempt day is Not verified, so fund the account before ICANN's ${range("icann.noticeMonthBefore")}-day notice.`,
+            `**Auto-renew, any day.** Turn it on for every domain you want to keep. Cloudflare and Porkbun turn it on by default ${cite("cloudflareRenew")} ${cite("porkbunAutoRenew")}; at NameSilo, a domain without auto-renewal does not renew from Account Funds ${cite("namesiloAccountFunds")}.`,
+            `**Payment source, any day.** Dynadot accepts account credit (its default), a card or PayPal ${cite("dynadotAutoRenewPayment")}; Cloudflare charges the primary payment method; NameSilo draws Account Funds before a card ${cite("namesiloAccountFunds")}.`,
+            `**Balance or card, before the first attempt day in step 6.** Keep credit for the combined one-year renewal of every domain due in that window: at Dynadot ${usd(com.renew)} per .com, ${usd(co.renew)} per .co and ${usd(io.renew)} per .io ${cite("dynadotTlds")}.`,
+            `**Notice email, before day -${val("icann.noticeMonthBefore")[1]}.** ICANN's first required notice goes out ${range("icann.noticeMonthBefore")} days before expiry for gTLDs, the second ${range("icann.noticeWeekBefore")} days before, and one more within ${val("icann.noticeAfterExpiry")} days after ${cite("icannErrp")}. NameSilo's question page on renewals before the expiration date summarizes the same two pre-expiry notices ${cite("nsqRenewBeforeExpiry")}.`,
+            `**Registration data, the day the annual reminder arrives.** Confirm or correct the registrant name and email it shows; registrars must present it at least annually ${cite("icannWdrp")}.`,
+            `**First renewal attempt day.** Cloudflare first tries about ${cfFirst} days before expiry (day -${cfFirst}) ${cite("cloudflareRenew")} and Dynadot ${dyFirst} days before (day -${dyFirst}) ${cite("dynadotSetAutoRenew")}; for NameSilo, Porkbun and Namecheap the first attempt day is Not verified, so fund the account before ICANN's ${range("icann.noticeMonthBefore")}-day notice.`,
           ],
         },
 
         { type: "h2", id: "cost-by-day", text: "What a missed renewal costs, by day" },
         {
           type: "p",
-          text: `Before expiry and through Dynadot's grace period of typically ${val("dynadot.graceDays")} days, a renewal costs the regular price. After deletion, the same year of the name costs the restore price, which includes the renewal. The table uses Dynadot's regular prices because Dynadot is the one registrar here whose restore prices we could verify; the others are Not verified.`,
+          text: `Before expiry and through Dynadot's grace period of typically ${val("dynadot.graceDays")} days, a renewal costs the regular price ${cite("dynadotRestore")}. After deletion, the same year of the name costs the restore price, which includes the renewal. The table uses Dynadot's regular prices because Dynadot is the one registrar here whose restore prices we could verify; the others are Not verified.`,
         },
         {
           type: "table",
-          caption: "Dynadot regular prices, checked December 3, 2026: renewing on time vs restoring after deletion",
+          caption: `Dynadot regular prices, renewing on time vs restoring after deletion ${cite("dynadotTlds")}`,
           columns: ["Extension", "Before expiry and through grace (typically 30 days at Dynadot), renew", "Redemption, restore", "Extra cost of missing the grace period"],
           rows: [premiumRow("com", com), premiumRow("net", net), premiumRow("org", org), premiumRow("io", io), premiumRow("co", co)],
         },
         {
           type: "p",
-          text: `After the ${val("icann.pendingDeleteDays")}-day pending delete, no price applies: the name is gone unless you catch it at the drop like any other buyer. If your domain has already expired, the [expired-domain walkthrough](/blog/domain-expired-what-to-do-today) covers what to do by day.`,
+          text: `After the ${val("icann.pendingDeleteDays")}-day pending delete, no price applies ${cite("icannExpiryFaq")}: the name is gone unless you catch it at the drop like any other buyer. If your domain has already expired, the [expired-domain walkthrough](/blog/domain-expired-what-to-do-today) covers what to do by day.`,
         },
 
         { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },
         {
           type: "list",
           items: [
-            "**A ccTLD.** ICANN's notice rules are written for gTLDs; for .co, .io and .ai, notices and grace periods come from the registry and the registrar.",
-            "**A .co name's DNS.** Porkbun says that for some TLDs, such as .co, the registry may assign its own name servers right after expiry, so the site can stop working on day 0.",
-            `**An expired-domain auction.** At Porkbun a lapsed name may be listed at auction on days ${range("porkbun.auctionListDays")} and is renewable only until it gets a bid; at NameSilo expired-domain auctions run from day ${val("namesilo.auctionDays")[0]} to day ${val("namesilo.auctionDays")[1]} and for most domains renewal is possible only before day ${val("namesilo.renewBeforeDay")}. Renew before expiry rather than counting on the grace period.`,
-            "**A failed charge.** Cloudflare stops after the extra attempts and you must renew by hand; Dynadot keeps retrying daily until the domain leaves the account.",
+            `**A ccTLD.** ICANN's notice rules are written for gTLDs ${cite("icannErrp")}; for .co, .io and .ai, notices and grace periods come from the registry and the registrar.`,
+            `**A .co name's DNS.** Porkbun says that for some TLDs, such as .co, the registry may assign its own name servers right after expiry, so the site can stop working on day 0 ${cite("porkbunExpiry")}.`,
+            `**An expired-domain auction.** At Porkbun a lapsed name may be listed at auction on days ${range("porkbun.auctionListDays")} and is renewable only until it gets a bid ${cite("porkbunExpiry")}; at NameSilo expired-domain auctions run from day ${val("namesilo.auctionDays")[0]} to day ${val("namesilo.auctionDays")[1]} and for most domains renewal is possible only before day ${val("namesilo.renewBeforeDay")} ${cite("namesiloFaq")}. Renew before expiry rather than counting on the grace period.`,
+            `**A failed charge.** Cloudflare stops after the extra attempts and you must renew by hand ${cite("cloudflareRenew")}; Dynadot keeps retrying daily until the domain leaves the account ${cite("dynadotSetAutoRenew")}.`,
             "**A registrar's own defaults.** We did not find Dynadot's or NameSilo's default auto-renew setting on the pages we read, so it is Not verified: check each domain.",
           ],
         },
@@ -160,7 +160,7 @@ module.exports = {
             },
             {
               question: "What happens if the auto-renew charge fails?",
-              answer: `At Cloudflare you get an email and ${val("cloudflare.autoRenewRetries")} more attempts, then you must renew by hand. Dynadot emails you and retries every day until the domain leaves your account. Fixing the card or adding credit lets the next attempt succeed.`,
+              answer: `At Cloudflare you get an email and ${val("cloudflare.autoRenewRetries")} more attempts, then you must renew by hand ${cite("cloudflareRenew")}. Dynadot emails you and retries every day until the domain leaves your account. Fixing the card or adding credit lets the next attempt succeed.`,
             },
             {
               question: "Does account credit renew a domain that has auto-renew turned off?",
@@ -187,6 +187,7 @@ module.exports = {
         "namecheapGrace",
         "namesiloAccountFunds",
         "namesiloFaq",
+        "nsqRenewBeforeExpiry",
         "porkbunAutoRenew",
         "porkbunExpiry",
       ],

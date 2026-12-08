@@ -1,0 +1,335 @@
+{
+ "description": "Evidence behind /answers pages. Every source is an official page (ICANN, a registry, or the registrar or service's own site) fetched with curl on the date in checked; pages that answered with a bot challenge or HTTP 403 were not bypassed and their facts are \"Not verified\". Each fact has one value (a number, a [from, to] range, a string, or \"Not verified\"), the source key and the exact sentence on the page that supports it (quote). Answer pages render every number from these records; tests/answers.test.js fails on any number in an answer, table or FAQ that is not here.",
+ "sources": {
+  "icannErrp": {
+   "label": "ICANN: Expired Registration Recovery Policy (ERRP), updated 21 February 2024",
+   "url": "https://www.icann.org/en/contracted-parties/consensus-policies/expired-registration-recovery-policy/expired-registration-recovery-policy-21-02-2024-en",
+   "checked": "2026-12-09"
+  },
+  "icannAboutErrp": {
+   "label": "ICANN: 5 things every domain name registrant should know about the ERRP",
+   "url": "https://www.icann.org/resources/pages/registrant-about-errp-2018-12-07-en",
+   "checked": "2026-12-09"
+  },
+  "icannExpiryFaq": {
+   "label": "ICANN: FAQs for registrants, domain name renewals and expiration",
+   "url": "https://www.icann.org/resources/pages/domain-name-renewal-expiration-faqs-2018-12-07-en",
+   "checked": "2026-12-09"
+  },
+  "icannTransferPolicy": {
+   "label": "ICANN: Transfer Policy, updated 21 February 2024 (in force from 21 August 2025 at the latest)",
+   "url": "https://www.icann.org/en/contracted-parties/accredited-registrars/resources/domain-name-transfers/policy",
+   "checked": "2026-12-09"
+  },
+  "icannTdrp": {
+   "label": "ICANN: Transfer Dispute Resolution Policy (TDRP), updated 21 February 2024",
+   "url": "https://www.icann.org/en/contracted-parties/accredited-registrars/registrar-transfer-dispute-resolution-policy-21-02-2024-en",
+   "checked": "2026-12-09"
+  },
+  "icannTransferInfo": {
+   "label": "ICANN: Inter-registrar transfer information for registrants (transfer disputes)",
+   "url": "https://www.icann.org/en/contracted-parties/accredited-registrars/resources/domain-name-transfers/inter-registrar-transfer-information",
+   "checked": "2026-12-09"
+  },
+  "icannNameHolderFaq": {
+   "label": "ICANN: Transfer Policy FAQs for domain name holders",
+   "url": "https://www.icann.org/resources/pages/name-holder-faqs-2017-10-10-en",
+   "checked": "2026-12-09"
+  },
+  "icannHijackBlog": {
+   "label": "ICANN blog: How to protect your domain name against hijacking or unauthorized transfers (Part IV)",
+   "url": "https://www.icann.org/en/blogs/details/do-you-have-a-domain-name-heres-what-you-need-to-know-26-3-2018-en",
+   "checked": "2026-12-09"
+  },
+  "icannComplaint": {
+   "label": "ICANN: Submitting a complaint to ICANN Contractual Compliance",
+   "url": "https://www.icann.org/compliance/complaint",
+   "checked": "2026-12-09"
+  },
+  "icannLookup": {
+   "label": "ICANN Lookup (registration data)",
+   "url": "https://lookup.icann.org/",
+   "checked": "2026-12-09"
+  },
+  "verisignRegistrar": {
+   "label": "Verisign: Registrar resources (Verisign Restore Services, Redemption Grace Period)",
+   "url": "https://www.verisign.com/resources/registrar-resources/",
+   "checked": "2026-12-09"
+  },
+  "pirFaq": {
+   "label": "Public Interest Registry (.org): FAQ, domain lifecycle",
+   "url": "https://pir.org/for-orgs/faq/",
+   "checked": "2026-12-09"
+  },
+  "cloudflareFaq": {
+   "label": "Cloudflare Registrar: FAQ (what happens when a domain expires, restore fee)",
+   "url": "https://developers.cloudflare.com/registrar/faq/",
+   "checked": "2026-12-09"
+  },
+  "dynadotPrices": {
+   "label": "Dynadot: Domain prices (renew grace days, delete days and restore price per TLD)",
+   "url": "https://www.dynadot.com/domain/prices",
+   "checked": "2026-12-09"
+  },
+  "dynadotRestore": {
+   "label": "Dynadot Help: What is a domain restore?",
+   "url": "https://www.dynadot.com/help/question/what-is-a-restore",
+   "checked": "2026-12-09"
+  },
+  "dynadotExpiredAuction": {
+   "label": "Dynadot Help: What is an expired auction?",
+   "url": "https://www.dynadot.com/help/question/what-is-expired-auction",
+   "checked": "2026-12-09"
+  },
+  "dynadotCloseout": {
+   "label": "Dynadot Help: What is a closeout? (updated 20 May 2026)",
+   "url": "https://www.dynadot.com/help/question/what-is-a-closeout",
+   "checked": "2026-12-09"
+  },
+  "dynadotCloseoutMarket": {
+   "label": "Dynadot: Expired Closeout listings",
+   "url": "https://www.dynadot.com/market/expired-closeout",
+   "checked": "2026-12-09"
+  },
+  "dynadotBackorderService": {
+   "label": "Dynadot Help: Backorder service",
+   "url": "https://www.dynadot.com/help/question/backorder-service",
+   "checked": "2026-12-09"
+  },
+  "dynadotBackorderAuction": {
+   "label": "Dynadot Help: Backorder auctions",
+   "url": "https://www.dynadot.com/help/question/backorder-auction",
+   "checked": "2026-12-09"
+  },
+  "dynadotPlaceBackorder": {
+   "label": "Dynadot Help: How do I place a backorder request for a pending delete domain?",
+   "url": "https://www.dynadot.com/help/question/place-a-backorder",
+   "checked": "2026-12-09"
+  },
+  "epikPrices": {
+   "label": "Epik: Domain prices (Redeem column)",
+   "url": "https://registrar.epik.com/prices",
+   "checked": "2026-12-09"
+  },
+  "gandiPrices": {
+   "label": "Gandi: Domain name prices, extensions starting with C (A rates, USD, excluding VAT)",
+   "url": "https://www.gandi.net/en-US/domain/tld?prefix=c",
+   "checked": "2026-12-09"
+  },
+  "ionosPrices": {
+   "label": "IONOS: Domain prices and renewal costs (Restore fee column)",
+   "url": "https://www.ionos.com/domains/domain-name-prices",
+   "checked": "2026-12-09"
+  },
+  "namecheapGrace": {
+   "label": "Namecheap Knowledgebase: TLDs' grace periods",
+   "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/9916/2207/tlds-grace-periods/",
+   "checked": "2026-12-09"
+  },
+  "namecheapRedemptionFee": {
+   "label": "Namecheap Knowledgebase: Why is the redemption fee so high?",
+   "url": "https://www.namecheap.com/support/knowledgebase/article.aspx/1420/2207/why-is-the-redemption-fee-so-high/",
+   "checked": "2026-12-09"
+  },
+  "namesiloAuctionFaq": {
+   "label": "NameSilo: Expired Domain Auction FAQ",
+   "url": "https://www.namesilo.com/support/v2/articles/account-options/expired-domain-auction-frequently-asked-questions",
+   "checked": "2026-12-09"
+  },
+  "namesiloPricing": {
+   "label": "NameSilo: Pricing page (returned HTTP 403 on 2026-12-09; not bypassed)",
+   "url": "https://www.namesilo.com/pricing",
+   "checked": "2026-12-09",
+   "status": 403
+  },
+  "nfsPrices": {
+   "label": "NearlyFreeSpeech.NET: Domain registration prices (Restore column and note)",
+   "url": "https://www.nearlyfreespeech.net/services/domains",
+   "checked": "2026-12-09"
+  },
+  "porkbunExpiry": {
+   "label": "Porkbun Knowledge Base: What happens after a domain expires?",
+   "url": "https://kb.porkbun.com/article/37-what-happens-after-a-domain-expires",
+   "checked": "2026-12-09"
+  },
+  "wordpressPricing": {
+   "label": "WordPress.com Support: Domain pricing and available TLDs (domain redemption cost)",
+   "url": "https://wordpress.com/support/domains/domain-pricing-and-available-tlds/",
+   "checked": "2026-12-09"
+  },
+  "catchclubHiw": {
+   "label": "catch.club: How it works",
+   "url": "https://catch.club/how-it-works/",
+   "checked": "2026-12-09"
+  },
+  "catchclubResolved": {
+   "label": "NameSilo blog: How multiple domain backorders are resolved (catch.club)",
+   "url": "https://www.namesilo.com/blog/en/domain-backorder/how-multiple-backorders-are-resolved",
+   "checked": "2026-12-09"
+  },
+  "dropcatchBackorders": {
+   "label": "DropCatch: How it works, backorders (page text is served in the site's JavaScript)",
+   "url": "https://www.dropcatch.com/hiw/backorders",
+   "checked": "2026-12-09"
+  },
+  "dropcatchAuctions": {
+   "label": "DropCatch: How it works, auctions (page text is served in the site's JavaScript)",
+   "url": "https://www.dropcatch.com/hiw/auctions",
+   "checked": "2026-12-09"
+  },
+  "parkioPricing": {
+   "label": "Park.io: Pricing",
+   "url": "https://park.io/pricing",
+   "checked": "2026-12-09"
+  },
+  "parkioHome": {
+   "label": "Park.io: Home page (available extensions)",
+   "url": "https://park.io/",
+   "checked": "2026-12-09"
+  },
+  "godaddyBackorderEnd": {
+   "label": "GoDaddy: GoDaddy phases out domain backorders (8 August 2024)",
+   "url": "https://www.godaddy.com/resources/news/godaddy-phases-out-domain-backorders",
+   "checked": "2026-12-09"
+  },
+  "godaddyAuctionsHelp": {
+   "label": "GoDaddy Help: Timeline for GoDaddy Auctions expired domains (returned HTTP 403 on 2026-12-09; not bypassed)",
+   "url": "https://www.godaddy.com/help/timeline-for-godaddy-auctions-expired-domains-42743",
+   "checked": "2026-12-09",
+   "status": 403
+  },
+  "snapnamesFaq": {
+   "label": "SnapNames: FAQ (returned a bot challenge, HTTP 403, on 2026-12-09; not bypassed)",
+   "url": "https://www.snapnames.com/faq",
+   "checked": "2026-12-09",
+   "status": 403
+  },
+  "namejetHome": {
+   "label": "NameJet (returned a bot challenge, HTTP 403, on 2026-12-09; not bypassed)",
+   "url": "https://www.namejet.com/",
+   "checked": "2026-12-09",
+   "status": 403
+  }
+ },
+ "facts": [
+  { "id": "icann.rgpDays", "value": 30, "unit": "days", "source": "icannErrp", "checked": "2026-12-09", "quote": "all gTLD registries must offer a Redemption Grace Period (\"RGP\") of 30 days immediately following the deletion of a registration, during which time the deleted registration may be restored at the request of the RAE by the registrar that deleted it." },
+  { "id": "icann.rgpBlocks", "value": "DNS disabled; transfers prohibited", "source": "icannErrp", "checked": "2026-12-09", "quote": "During the Redemption Grace Period, the registry must disable DNS resolution and prohibit attempted transfers of the registration." },
+  { "id": "icann.mustPermitRedeem", "value": true, "source": "icannErrp", "checked": "2026-12-09", "quote": "Registrars must permit the RAE to redeem a deleted registration during RGP (if RGP is offered by the respective registry)." },
+  { "id": "icann.noticeMonthBefore", "value": [26, 35], "unit": "days before expiry", "source": "icannErrp", "checked": "2026-12-09", "quote": "if the notices required to be sent approximately one month and one week prior to expiration described in paragraph 2.1.1 are transmitted between 26-35 days and between 4-10 days prior to expiration, respectively, this would be ..." },
+  { "id": "icann.noticeWeekBefore", "value": [4, 10], "unit": "days before expiry", "source": "icannErrp", "checked": "2026-12-09", "quote": "between 26-35 days and between 4-10 days prior to expiration" },
+  { "id": "icann.noticeAfterExpiry", "value": 5, "unit": "days after expiry", "source": "icannErrp", "checked": "2026-12-09", "quote": "within five days after the expiration of the registration, the registrar must transmit at least one additional expiration notice to the RAE that includes instructions for renewing the registration." },
+  { "id": "icann.dnsInterruptDays", "value": 8, "unit": "days", "source": "icannErrp", "checked": "2026-12-09", "quote": "For registrations deleted eight or more days after expiration: For at least the last eight consecutive days (after expiration) that the registration is renewable by the RAE, the existing DNS resolution path specified by the RAE must be interrupted" },
+  { "id": "icann.deleteAnyTime", "value": "registrars may delete registrations at any time after they expire", "source": "icannErrp", "checked": "2026-12-09", "quote": "Subject to applicable consensus policies and provisions of the Registrar Accreditation Agreement (\"RAA\"), registrars may delete registrations at any time after they expire." },
+  { "id": "icann.feesDisplayed", "value": "renewal, post-expiration renewal and redemption/restore fees on the registrar's website", "source": "icannErrp", "checked": "2026-12-09", "quote": "Registrars must make their renewal fees, post-expiration renewal fees (if different), and redemption/restore fees reasonably available to Registered Name Holders and prospective Registered Name Holders at the time of registration of a gTLD name." },
+  { "id": "icann.autoRenewGraceDays", "value": [1, 45], "unit": "days", "source": "icannAboutErrp", "checked": "2026-12-09", "quote": "If the Registrar does not immediately delete the domain name upon expiration, it may offer an Auto Renew Grace Period, a 1-45-day period during which you may renew an expired domain name." },
+  { "id": "icann.pendingDeleteDays", "value": 5, "unit": "days", "source": "icannExpiryFaq", "checked": "2026-12-09", "quote": "If it is not restored, the domain name will enter into PendingDelete status for 5 days. After this period, the domain name will be released and made available for registration on a first-come-first-served basis." },
+  { "id": "icann.transferExpired", "value": "allowed unless a previous period is unpaid", "source": "icannExpiryFaq", "checked": "2026-12-09", "quote": "You have the right to transfer an expired domain. Registrars are not allowed to deny a transfer due to expiration or non-renewal. (unless you haven't paid for a previous registration period)." },
+  { "id": "icann.redemptionRestoreFirst", "value": "restore before transfer", "source": "icannExpiryFaq", "checked": "2026-12-09", "quote": "if the current registrar has begun to delete your domain ... shows the domain in Redemption Grace Period, the name must be restored by your current registrar before it can be transferred. This may result in an additional fee, sometimes referred to as a redemption fee." },
+  { "id": "icann.renewalComplaint", "value": "Domain Renewal Complaint Form", "source": "icannExpiryFaq", "checked": "2026-12-09", "quote": "If you did not receive renewal reminders from your registrar (or reseller), please submit a Domain Renewal Complaint Form." },
+  { "id": "icann.renewalComplaintResponseDays", "value": [3, 5], "unit": "business days", "source": "icannExpiryFaq", "checked": "2026-12-09", "quote": "Please allow 3-5 business days for our Contractual Compliance Team to respond to your complaint submission." },
+  { "id": "icann.noCcTldAuthority", "value": "no contractual authority over ccTLDs", "source": "icannComplaint", "checked": "2026-12-09", "quote": "ICANN has no contractual authority to address complaints involving country code top-level domains (ccTLDs), such as .us, .eu, .ac" },
+  { "id": "icann.lookupRegistrar", "value": "the Registrar field shows the registrar", "source": "icannNameHolderFaq", "checked": "2026-12-09", "quote": "If you don't know who your current registrar is, you can look it up by performing a search for your domain name at: https://lookup.icann.org/. The \"Registrar\" field shows you who your registrar is." },
+  { "id": "icann.transferComplaint", "value": "formal Transfer Complaint with ICANN", "source": "icannNameHolderFaq", "checked": "2026-12-09", "quote": "If you think your request to transfer your domain name was inappropriately denied or you do not agree with the reason (if any) provided by your current registrar for denying your request, you should then submit a formal Transfer Complaint with ICANN." },
+  { "id": "transfer.rnhOnly", "value": "only the Registered Name Holder approves or denies a transfer", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "The Registered Name Holder is the only party that has the authority to approve or deny a transfer request to the Gaining Registrar." },
+  { "id": "transfer.authInfoDays", "value": 5, "unit": "calendar days", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "Registrars must provide the Registered Name Holder with the unique \"AuthInfo\" code and remove the \"ClientTransferProhibited\" within five (5) calendar days of the Registered Name Holder's initial request if the Registrar does not provide facilities for the Registered Name Holder to generate and manage their own unique \"AuthInfo\" code" },
+  { "id": "transfer.authInfoNotHarder", "value": "no more restrictive than a contact change", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "Registrars may not employ any mechanism for complying with a Registered Name Holder's request to remove the \"ClientTransferProhibited\" status or obtain the applicable \"AuthInfo Code\" that is more restrictive than the mechanisms used for changing any aspect of the Registered Name Holder's contact or name server information." },
+  { "id": "transfer.noPaymentHostage", "value": "a payment dispute is no reason to withhold the AuthInfo code", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "The Registrar of Record must not refuse to remove the \"ClientTransferProhibited\" status or release an \"AuthInfo Code\" to the Registered Name Holder solely because there is a dispute between the Registered Name Holder and the Registrar over payment." },
+  { "id": "transfer.registryCompleteDays", "value": 5, "unit": "calendar days", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "The Registry Operator shall complete the requested transfer unless, within five (5) calendar days, Registry Operator receives a NACK protocol command from the Registrar of Record." },
+  { "id": "transfer.undoDays", "value": 5, "unit": "calendar days", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "The Registry Operator must undo the transfer within five (5) calendar days of receipt of the notice except in the case of a Registry dispute decision" },
+  { "id": "transfer.newRegistrationDays", "value": 60, "unit": "days", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "The transfer was requested within 60 days of the creation date as shown in the registry RDDS record for the domain name." },
+  { "id": "transfer.afterTransferDays", "value": 60, "unit": "days", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "A domain name is within 60 days (or a lesser period to be determined) after being transferred" },
+  { "id": "transfer.changeOfRegistrantLockDays", "value": 60, "unit": "days", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "The Registrar must impose a 60-day inter-registrar transfer lock following a Change of Registrant, provided, however, that the Registrar may allow the Registered Name Holder to opt out of the 60-day inter-registrar transfer lock prior to any Change of Registrant request." },
+  { "id": "transfer.changeOfRegistrantConsent", "value": "prior and new registrant both confirm", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "obtain confirmation of the Change of Registrant request from the Prior Registrant, or the Designated Agent of the Prior Registrant. The Registrar must use a secure mechanism to confirm that the Prior Registrant and/or their respective Designated Agents have explicitly consented to the Change of Registrant." },
+  { "id": "transfer.identityDispute", "value": "may deny", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "Reasonable dispute over the identity of the Registered Name Holder." },
+  { "id": "transfer.courtOrder", "value": "must deny", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "The Registrar of Record must deny a transfer request in the following circumstances: ... Court order by a court of competent jurisdiction." },
+  { "id": "transfer.unpaidPrevious", "value": "may deny, after placing Registrar Hold", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "No payment for previous registration period (including credit card charge-backs) if the domain name is past its expiration date ... the domain name must be put into \"Registrar Hold\" status by the Registrar of Record prior to the denial of transfer." },
+  { "id": "transfer.lockNotReason", "value": "may not deny for lock status alone", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "Domain name in Registrar Lock Status, unless the Registered Name Holder is provided with the reasonable opportunity and ability to unlock the domain name prior to the Transfer Request." },
+  { "id": "transfer.noResponseNotReason", "value": "may not deny", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "Instances when the requested change of Registrar may not be denied include, but are not limited to: ... No response from the Registered Name Holder." },
+  { "id": "transfer.reasonGiven", "value": "registrar must give the reason for a denial", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "Upon denying a transfer request for any of the following reasons, the Registrar of Record must provide the Registered Name Holder and the potential Gaining Registrar with the reason for denial." },
+  { "id": "transfer.foaCopyDays", "value": 5, "unit": "calendar days", "source": "icannTransferPolicy", "checked": "2026-12-09", "quote": "In instances where the Registrar of Record has requested copies of the FOA, the Gaining Registrar must fulfill the Registrar of Record's request (including providing the attendant supporting documentation) within five (5) calendar days." },
+  { "id": "tdrp.filingMonths", "value": 12, "unit": "months", "source": "icannTdrp", "checked": "2026-12-09", "quote": "A dispute must be filed no later than twelve (12) months after the alleged violation of the Transfer Policy." },
+  { "id": "tdrp.whoFiles", "value": "registrars", "source": "icannTdrp", "checked": "2026-12-09", "quote": "Either the Gaining Registrar or Losing Registrar may submit a Complaint." },
+  { "id": "transferInfo.unauthorized", "value": "contact the original registrar", "source": "icannTransferInfo", "checked": "2026-12-09", "quote": "If you believe that your domain name was transferred to a new registrar without your authorization or consent, please contact the original registrar." },
+  { "id": "transferInfo.denied", "value": "contact the gaining registrar", "source": "icannTransferInfo", "checked": "2026-12-09", "quote": "If you believe that your transfer request was inappropriately denied by your registrar, please contact the registrar to whom you wish to transfer for assistance." },
+  { "id": "hijack.actNow", "value": "contact your registrar immediately", "source": "icannHijackBlog", "checked": "2026-12-09", "quote": "If you believe your domain name was transferred to a new registrar or registrant or if your account information was modified without your consent, immediately contact your registrar." },
+  { "id": "hijack.foa", "value": "ask for the authorization form", "source": "icannHijackBlog", "checked": "2026-12-09", "quote": "Ask your registrar to request a copy of the form used for authorizing the transfer. The registrar that the domain name was transferred to must be able to produce a copy of this documentation when it is requested. Failure to do so is grounds for reversal" },
+  { "id": "hijack.noThirdPartyRegistrant", "value": "do not list designers or hosts as registrant", "source": "icannHijackBlog", "checked": "2026-12-09", "quote": "It is not recommended that you list website designers, hosting providers, or any other third parties as the registrant(s) of your domain name." },
+  { "id": "hijack.legalAdvice", "value": "seek legal advice on third-party registrants", "source": "icannHijackBlog", "checked": "2026-12-09", "quote": "If you choose to do so, seek legal advice as to contractual obligations that third parties should adhere to with regards to the administration of your domain." },
+  { "id": "hijack.separateEmail", "value": "use an email address not on the domain", "source": "icannHijackBlog", "checked": "2026-12-09", "quote": "If you used an email address that is not associated with your domain name in WHOIS, you will be able to provide that email address as evidence to the registrar that you were the registered holder of the domain name" },
+  { "id": "verisign.rgpDays", "value": 30, "unit": "days", "source": "verisignRegistrar", "checked": "2026-12-09", "quote": "Domain names can be restored within 30 days of deletion, during the Redemption Grace Period." },
+  { "id": "pir.autoRenewGraceDays", "value": [0, 45], "unit": "days", "source": "pirFaq", "checked": "2026-12-09", "quote": "The phases of the lifecycles are: Domain creation 5-day Add Grace Period Registration period Domain expiration 0-45 days Auto-Renew Grace Period Domain Deletion 30-day Redemption Grace Period 5-day Pending Delete Period" },
+  { "id": "pir.rgpDays", "value": 30, "unit": "days", "source": "pirFaq", "checked": "2026-12-09", "quote": "30-day Redemption Grace Period" },
+  { "id": "pir.pendingDeleteDays", "value": 5, "unit": "days", "source": "pirFaq", "checked": "2026-12-09", "quote": "5-day Pending Delete Period" },
+  { "id": "cloudflare.graceDays", "value": 40, "unit": "days after expiry", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "Cloudflare currently offers a 40-day grace period for most top-level domains (TLDs)." },
+  { "id": "cloudflare.resolvesDays", "value": 30, "unit": "days after expiry", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "Day 1 - 30 : Grace Period (domain resolves normally)." },
+  { "id": "cloudflare.redemptionDays", "value": [41, 70], "unit": "days after expiry", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "Day 41 - 70 : Redemption Period." },
+  { "id": "cloudflare.pendingDeleteDays", "value": [71, 75], "unit": "days after expiry", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "Day 71 - 75 : Pending Delete Period." },
+  { "id": "cloudflare.restoreFee", "value": "Not verified", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "The amount varies depending on the TLD. The restore fee is separate from the renewal fee. You will be presented with both the restore and renewal fees before confirming that you wish to proceed." },
+  { "id": "cloudflare.auction", "value": "Not verified", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "The FAQ's expiry lifecycle (grace, suspension, redemption, pending delete) does not mention an auction." },
+  { "id": "dynadot.graceDaysCom", "value": 30, "unit": "days", "source": "dynadotPrices", "checked": "2026-12-09", "quote": "TLD Register (Price/1 year) Renew Transfer Privacy Renew (Grace Period/days) Delete Restore IDN Restrictions Usage .com $11.62 $11.62 $11.62 Yes 30 5 $100.92" },
+  { "id": "dynadot.restoreCom", "value": 100.92, "unit": "USD", "source": "dynadotPrices", "checked": "2026-12-09", "quote": ".com $11.62 $11.62 $11.62 Yes 30 5 $100.92" },
+  { "id": "dynadot.restoreIncludesRenewal", "value": "includes a one-year renewal", "source": "dynadotRestore", "checked": "2026-12-09", "quote": "All restores include a one-year renewal." },
+  { "id": "dynadot.redemptionDays", "value": 30, "unit": "days", "source": "dynadotRestore", "checked": "2026-12-09", "quote": "If you don't renew during the renewal grace period, the domain enters the Redemption Period (typically 30 days)." },
+  { "id": "dynadot.auctionAfterGrace", "value": "expired auction after the grace period", "source": "dynadotExpiredAuction", "checked": "2026-12-09", "quote": "When a domain is not renewed by the registrant and has passed its grace renewal period, it will go to expired auction." },
+  { "id": "dynadot.expiredAuctionDays", "value": 7, "unit": "days", "source": "dynadotExpiredAuction", "checked": "2026-12-09", "quote": "Dynadot Auctions 7 days 3–5 days" },
+  { "id": "dynadot.partnerAuctionDays", "value": [7, 30], "unit": "days", "source": "dynadotExpiredAuction", "checked": "2026-12-09", "quote": "Partner Auctions 7–30 days" },
+  { "id": "dynadot.expiredWinnerPays", "value": "winning bid plus the renewal fee", "source": "dynadotExpiredAuction", "checked": "2026-12-09", "quote": "if you win, you pay your winning bid plus the renewal fee within 48 hours." },
+  { "id": "dynadot.expiredPayHours", "value": 48, "unit": "hours", "source": "dynadotExpiredAuction", "checked": "2026-12-09", "quote": "If you are the highest bidder when the auction ends, you have 48 hours to pay." },
+  { "id": "dynadot.expiredMinSpend", "value": 5, "unit": "USD", "source": "dynadotExpiredAuction", "checked": "2026-12-09", "quote": "We require at least $5 account spending before you can participate in our expired domain auctions." },
+  { "id": "dynadot.closeoutPrices", "value": [30, 15, 5], "unit": "USD on day 1, 2 and 3, plus renewal", "source": "dynadotCloseout", "checked": "2026-12-09", "quote": "This fixed cost decreases every day that the domain is not acquired: Day 1 Fixed Cost: $30 Day 2 Fixed Cost: $15 Day 3 Fixed Cost: $5" },
+  { "id": "dynadot.closeoutPlusRenewal", "value": "fixed cost plus the renewal cost", "source": "dynadotCloseout", "checked": "2026-12-09", "quote": "These are domains that did not receive bids during the expired auction and are now being offered at a reduced price. This pricing structure is the fixed cost plus the renewal cost (applied during checkout)." },
+  { "id": "dynadot.closeoutFirstCome", "value": "first come, first served; no bidding", "source": "dynadotCloseout", "checked": "2026-12-09", "quote": "This program does not require a bid system and these domains are first come, first serve." },
+  { "id": "dynadot.closeoutLockDays", "value": 15, "unit": "days", "source": "dynadotCloseout", "checked": "2026-12-09", "quote": "The Closeout domain has a 15-day lock." },
+  { "id": "dynadot.closeoutHours", "value": 72, "unit": "hours", "source": "dynadotCloseoutMarket", "checked": "2026-12-09", "quote": "No bidding and no waiting. The price is fixed, it drops every day, and the listing ends after 72 hours." },
+  { "id": "dynadot.backorderPrice", "value": "Not verified", "source": "dynadotBackorderService", "checked": "2026-12-09", "quote": "The backorder help pages read on 2026-12-09 state no backorder price." },
+  { "id": "dynadot.backorderChargeOnCatch", "value": "Not verified", "source": "dynadotBackorderService", "checked": "2026-12-09", "quote": "The help pages read on 2026-12-09 say payment is due within 48 hours after the order is created, but do not say whether an order is created only on a successful catch." },
+  { "id": "dynadot.backorderPayHours", "value": 48, "unit": "hours", "source": "dynadotBackorderService", "checked": "2026-12-09", "quote": "for most TLDs, payment must be received within 48 hours after the order's created or our system will automatically cancel your backorder order." },
+  { "id": "dynadot.backorderAuctionDays", "value": [7, 10], "unit": "days", "source": "dynadotBackorderAuction", "checked": "2026-12-09", "quote": "If a domain receives multiple backorder requests and we catch it successfully, there will be a backorder auction for the domain. This auction will be open to the public and will last 7-10 days." },
+  { "id": "dynadot.backorderMinSpend", "value": 5, "unit": "USD", "source": "dynadotPlaceBackorder", "checked": "2026-12-09", "quote": "You must have $5 in account balance or have successfully completed an order of $5 or more in the last 365 days." },
+  { "id": "epik.redeemCom", "value": 129.00, "unit": "USD", "source": "epikPrices", "checked": "2026-12-09", "quote": "TLDs Registration Annual Renewal Transfer Redeem ... .com $11.24 $11.24 $11.24 $129.00" },
+  { "id": "gandi.restoreCom", "value": 56.00, "unit": "USD", "source": "gandiPrices", "checked": "2026-12-09", "quote": "TLDs Creation Transfer Renewal Owner Change Restore ... .com $11.71 $11.71 $38.38 FREE $56.00 (Currency: USD; Taxes: Excluding VAT; Grid: A rates)" },
+  { "id": "ionos.restoreCom", "value": 90, "unit": "USD", "source": "ionosPrices", "checked": "2026-12-09", "quote": ".com Special offer $ 10 Domain Bundle Price $ 1 Welcome offer $ 1 Regular renewal fee $ 20 Domain transfers $ 9.50 Restore fee $ 90 ICANN fee included" },
+  { "id": "nfs.restoreCom", "value": 69.69, "unit": "USD", "source": "nfsPrices", "checked": "2026-12-09", "quote": "TLD New Registration Renewal Transfer Restore * com $14.59 $14.89/year $14.59 $69.69" },
+  { "id": "nfs.manualAssistFee", "value": 5.00, "unit": "USD", "source": "nfsPrices", "checked": "2026-12-09", "quote": "The price shown is for an automated restore performed through our member interface. Manually assisted restores are also possible for an additional $5.00 fee, although this extra fee is waived for subscription members." },
+  { "id": "wordpress.redemptionFee", "value": 80, "unit": "USD plus the standard renewal price", "source": "wordpressPricing", "checked": "2026-12-09", "quote": "Expired domains that are renewed within the redemption grace period will be renewed at the standard renewal price plus a US$80 non-refundable redemption fee." },
+  { "id": "namecheap.graceDays", "value": 30, "unit": "days (about)", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "for generic TLDs (.com, .net, .org, .biz, .info, etc.), you have a period of about 30 days after the actual expiration date during which you can still renew the domain at Namecheap at the regular rate." },
+  { "id": "namecheap.mayAuction", "value": "may be auctioned after the grace period", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "If you do not renew the domain within this grace period, your domain name may be auctioned off and purchased by someone else." },
+  { "id": "namecheap.rgpDays", "value": 30, "unit": "days (sometimes more)", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "it may enter the Redemption Grace Period that lasts 30 days (sometimes more) at the Registry." },
+  { "id": "namecheap.icannFee", "value": 0.20, "unit": "USD", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "you still have the option to get the domain back at this stage for a redemption price (plus $0.20 ICANN fee for generic TLDs)." },
+  { "id": "namecheap.redemptionPrice", "value": "Not verified", "source": "namecheapRedemptionFee", "checked": "2026-12-09", "quote": "It is set by our upstream Registrar and Domain Registry, that is why we cannot waive it. (No amount on the page.)" },
+  { "id": "namecheap.releaseDays", "value": [70, 80], "unit": "days after expiry", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "Normally, generic TLDs get released approximately in 70-80 days (in rare cases, up to 120 days) after the expiration date if not auctioned off and not reinstated from RGP." },
+  { "id": "namesilo.renewBeforeDay", "value": 31, "unit": "day after expiry (not included)", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "Expired domain auctions run until day 41 of expiration, but the original registrant may renew the domain only up to (and not including) day 31." },
+  { "id": "namesilo.auctionDays", "value": [5, 41], "unit": "days after expiry", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "Expired domain auctions occur between 5 days after the expiration date and entering the restoration period. Expired domain auctions run until day 41 of expiration" },
+  { "id": "namesilo.renewCancelsAuction", "value": "auction canceled if the owner renews", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "If you have bid on an expired domain and the domain is renewed while you have an active bid, the auction will be canceled and you will be notified." },
+  { "id": "namesilo.winnerPays", "value": "bid plus a one-year renewal", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "Yes, if you win an expired domain auction, you will need to pay the bid price plus a one-year renewal for the domain." },
+  { "id": "namesilo.creationDateKept", "value": "creation date unchanged", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "No, if you win an expired domain auction, the domain is moved to your account and the creation date of the domain remains unchanged." },
+  { "id": "namesilo.restoreFee", "value": "Not verified", "source": "namesiloPricing", "checked": "2026-12-09", "quote": "The auction FAQ states no restore fee, and the pricing and expiration-process pages returned HTTP 403 on 2026-12-09." },
+  { "id": "porkbun.workingDays", "value": 10, "unit": "days after expiry", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "For the first 10 days of the Renewal Grace Period, your expired domain should continue to function as normal." },
+  { "id": "porkbun.auctionQueueDay", "value": 21, "unit": "days after expiry", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "At about 21 days into the Renewal Grace Period, the expired domain may be submitted to third-party auction services." },
+  { "id": "porkbun.auctionDays", "value": [26, 37], "unit": "days after expiry", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "For days 26-37 after expiration, the expired domain may be available at a third-party auction service. The domain may still be renewed during this period as long as it has not received a bid at auction." },
+  { "id": "porkbun.graceEndDays", "value": [35, 45], "unit": "days after expiry", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "On day 35-45 after expiration (typically on day 37 or 38), the Renewal Grace Period ends and the domain is removed from your account." },
+  { "id": "porkbun.normalPrice", "value": "normal renewal price, no extra fees", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "During this time, expired domains can still be renewed for their normal renewal price with no extra fees." },
+  { "id": "porkbun.redemptionFee", "value": "Not verified", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "may be redeemed for the normal renewal fee plus a redemption fee which varies by the registry. (No amount on the page.)" },
+  { "id": "catchclub.commission", "value": 20, "unit": "percent plus the registration cost", "source": "catchclubResolved", "checked": "2026-12-09", "quote": "They pay the standard backorder commission 20% plus the domain's registration cost, and the domain registers immediately to their account." },
+  { "id": "catchclub.chargeOnCatch", "value": true, "source": "catchclubResolved", "checked": "2026-12-09", "quote": "If catch.club doesn't successfully capture the domain, because a competitor caught it first or it was renewed by its owner, users are not charged. You only pay if catch.club successfully catches the domain." },
+  { "id": "catchclub.auctionDays", "value": [3, 7], "unit": "days", "source": "catchclubResolved", "checked": "2026-12-09", "quote": "Private auctions among backorder holders typically run for three to seven days" },
+  { "id": "catchclub.privateAuction", "value": "private auction among catch.club backorder holders", "source": "catchclubResolved", "checked": "2026-12-09", "quote": "the auction includes only catch.club users who placed backorders, it's not a public auction open to anyone." },
+  { "id": "catchclub.auctionStart", "value": "backorder fee plus registration cost", "source": "catchclubResolved", "checked": "2026-12-09", "quote": "The auction starting price equals the basic backorder fee plus registration cost." },
+  { "id": "catchclub.noGuarantee", "value": 100, "unit": "percent (no service catches every name)", "source": "catchclubResolved", "checked": "2026-12-09", "quote": "No service catches 100% of requested domains because multiple services attempt the same drops simultaneously." },
+  { "id": "catchclub.extensions", "value": ".com, .org, .net, .tv and more", "source": "catchclubHiw", "checked": "2026-12-09", "quote": "We currently support a variety of TLDs, including .com, .org, .net, .tv, and more." },
+  { "id": "catchclub.trusteeDays", "value": 60, "unit": "days", "source": "catchclubHiw", "checked": "2026-12-09", "quote": "For the first 60 days we will run ... Then the domain will be delivered to your account for full control." },
+  { "id": "dropcatch.placeFree", "value": true, "source": "dropcatchBackorders", "checked": "2026-12-09", "quote": "Backordering a domain name costs nothing and you are only charged if DropCatch.com successfully secures the domain for you." },
+  { "id": "dropcatch.price", "value": "Not verified", "source": "dropcatchBackorders", "checked": "2026-12-09", "quote": "The backorder price on the page is loaded at run time; no amount appears in the page text fetched on 2026-12-09." },
+  { "id": "dropcatch.auctionDays", "value": [3, 5], "unit": "days", "source": "dropcatchAuctions", "checked": "2026-12-09", "quote": "When more than one backorder has been placed on a domain captured by DropCatch.com, the domain will enter a public auction. Auctions on DropCatch.com are open for 3 to 5 days" },
+  { "id": "dropcatch.payDays", "value": 4, "unit": "days", "source": "dropcatchAuctions", "checked": "2026-12-09", "quote": "The DropCatch auction system gives the winning bidder four days after the close of the auction" },
+  { "id": "dropcatch.proxy", "value": "second-highest bid plus an increment", "source": "dropcatchAuctions", "checked": "2026-12-09", "quote": "All bids in DropCatch auctions are placed as proxy bids; the auction winner pays the second-highest bid plus a predefined bidding increment." },
+  { "id": "parkio.price", "value": 99, "unit": "USD per backordered domain", "source": "parkioPricing", "checked": "2026-12-09", "quote": "$ 99 * per backordered domain name ... * Note: For some of the backorders, we allow you to specify a maximum price." },
+  { "id": "parkio.chargeOnCatch", "value": true, "source": "parkioPricing", "checked": "2026-12-09", "quote": "Park.io Guarantee: Your card is only charged if you get the domain." },
+  { "id": "parkio.multipleAuction", "value": "auction when more than one person is interested", "source": "parkioHome", "checked": "2026-12-09", "quote": "If more than one person is interested in the domain, we create an auction for it." },
+  { "id": "parkio.extensions", "value": ".io, .co, .us, .to, .gg, .ly, .vc, .me, .sh, .bz, .ag, .sc, .ac, .lc, .je, .mn, .pro, .info, .red", "source": "parkioHome", "checked": "2026-12-09", "quote": "Available domain extensions include: .io .co .us .to .gg .ly .vc .me .sh .bz .ag .sc .ac .lc .je .mn .pro .info .red" },
+  { "id": "godaddy.backordersEnded", "value": "2024-08-08", "source": "godaddyBackorderEnd", "checked": "2026-12-09", "quote": "Starting today, August 8, we will no longer accept new backorder purchases. Instead, buyers should monitor GoDaddy Auctions or use GoDaddy's Domain Broker Services for specific domain targets." },
+  { "id": "godaddy.auctionTerms", "value": "Not verified", "source": "godaddyAuctionsHelp", "checked": "2026-12-09", "quote": "The GoDaddy Auctions help page returned HTTP 403; not bypassed." },
+  { "id": "snapnames.terms", "value": "Not verified", "source": "snapnamesFaq", "checked": "2026-12-09", "quote": "The site returned a Cloudflare bot challenge (HTTP 403); not bypassed." },
+  { "id": "namejet.terms", "value": "Not verified", "source": "namejetHome", "checked": "2026-12-09", "quote": "The site returned a Cloudflare bot challenge (HTTP 403); not bypassed." }
+ ]
+}

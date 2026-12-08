@@ -8,6 +8,7 @@ const { renderGuideMarkdown } = require("./guide-markdown");
 const { renderRelatedArticleItems } = require("../blog/related-articles");
 const { isOwnerUrl } = require("../blog/store");
 const { citationNodes, mentionNodes } = require("../schema-mentions");
+const { listAnswersForPillar } = require("../answers/answers-content");
 const GUIDES_INDEX_TITLE = "Expired Domain Auction Guides: Backorders, Bidding and Due Diligence";
 const GUIDES_INDEX_DESCRIPTION =
   "Decision guides for buying expired domains: how auctions and backorders work, what to check before bidding, how to set a fair maximum bid, and when a new domain is the better choice.";
@@ -351,6 +352,18 @@ function renderRelatedArticles(slug) {
         </section>`;
 }
 
+// Server-rendered links down to the /answers pages whose pillar is this hub.
+function renderHubAnswers(hub) {
+  const answers = listAnswersForPillar(hub.slug);
+  if (!answers.length) return "";
+  return `<section class="guide-section">
+          <h2 id="answers">Answers</h2>
+          <p>Short answers to single questions on this topic, each checked against official pages.</p>
+          <ul>${answers.map((answer) => `<li><a href="/answers/${escapeHtml(answer.slug)}">${escapeHtml(answer.question)}</a></li>`).join("")}</ul>
+          <p><a href="/answers">All answers</a></p>
+        </section>`;
+}
+
 function renderHubPage(hub, baseUrl) {
   const canonical = guideUrl(baseUrl, hub.slug);
   const linkOwner = hub.linkOwner === true;
@@ -364,7 +377,10 @@ function renderHubPage(hub, baseUrl) {
     ]),
   ];
 
-  const toc = [...hub.sections, ...HUB_FIXED_SECTIONS]
+  const fixed = listAnswersForPillar(hub.slug).length
+    ? [HUB_FIXED_SECTIONS[0], { id: "answers", heading: "Answers" }, ...HUB_FIXED_SECTIONS.slice(1)]
+    : HUB_FIXED_SECTIONS;
+  const toc = [...hub.sections, ...fixed]
     .map((section) => `<li><a href="#${escapeHtml(section.id)}">${escapeHtml(section.heading)}</a></li>`)
     .join("");
   const keyFacts = hub.keyFacts
@@ -406,6 +422,7 @@ function renderHubPage(hub, baseUrl) {
           <h2 id="faq">Frequently asked questions</h2>
           ${hub.faqs.map((faq) => `<h3>${escapeHtml(faq.q)}</h3>\n          <p>${escapeHtml(faq.a)}</p>`).join("\n          ")}
         </section>
+        ${renderHubAnswers(hub)}
         <section class="guide-section">
           <h2 id="related-guides">Related guides</h2>
           <ul>${related}</ul>

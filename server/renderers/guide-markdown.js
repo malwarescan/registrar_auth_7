@@ -4,6 +4,7 @@
 const { SOURCES, MODIFIED, getGuide } = require("../guides/guide-content");
 const { SITE_NAME } = require("../site-identity");
 const { isOwnerUrl } = require("../blog/store");
+const { listAnswersForPillar } = require("../answers/answers-content");
 
 /** A source as a Markdown link, or its plain label for an owner page on a guide not flagged linkOwner. */
 function mdSource(source, linkOwner) {
@@ -103,6 +104,10 @@ function renderGuideMarkdown(slug, baseUrl) {
   if (guide.nextStep) out.push(`## Next step\n\n${guide.nextStep}`);
   if (guide.faqs?.length) {
     out.push(`## Frequently asked questions\n\n${guide.faqs.map((faq) => `### ${faq.q}\n\n${faq.a}`).join("\n\n")}`);
+  }
+  const answers = guide.hub ? listAnswersForPillar(guide.slug) : [];
+  if (answers.length) {
+    out.push(`## Answers\n\n${answers.map((answer) => `- [${answer.question}](${baseUrl}/answers/${answer.slug})`).join("\n")}`);
   }
   if (guide.related?.length) {
     const related = guide.related.map(getGuide).filter(Boolean).map((item) => `- [${item.question}](${baseUrl}/guides/${item.slug})`);

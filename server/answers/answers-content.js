@@ -5,7 +5,7 @@
 //
 // Rows are alphabetical. Unknown values stay "Not verified", NameSilo's included.
 
-const { NOT_VERIFIED, SOURCES, usd, createContext } = require("./evidence");
+const { NOT_VERIFIED, SOURCES, usd, createContext, groupFacts } = require("./evidence");
 
 const PUBLISHED = "2026-12-09";
 const MODIFIED = "2026-12-09";
@@ -26,20 +26,34 @@ function notVerifiedNames(ctx, rows) {
   return rows.filter((row) => ctx.v(row.fact) === NOT_VERIFIED).map((row) => row.name);
 }
 
-// .com restore prices, shared by the restore-fee and redemption answers.
+// .com restore prices, shared by the restore-fee, redemption and expired-handling
+// answers. `renewal` says whether the price includes a renewal year, from the same
+// pages; where a page does not say, the fact is "Not verified".
 function restoreRows(ctx) {
-  return [
-    { name: "Cloudflare", fact: "cloudflare.restoreFee", covers: "Varies by TLD; shown with the renewal fee before you confirm", sources: ["cloudflareFaq"] },
-    { name: "Dynadot", fact: "dynadot.restoreCom", covers: `Restore ${ctx.v("dynadot.restoreIncludesRenewal")}`, sources: ["dynadotPrices", "dynadotRestore"] },
-    { name: "Epik", fact: "epik.redeemCom", covers: "Listed as the Redeem price", sources: ["epikPrices"] },
-    { name: "Gandi", fact: "gandi.restoreCom", covers: "A-rate price in USD, excluding VAT", sources: ["gandiPrices"] },
-    { name: "IONOS", fact: "ionos.restoreCom", covers: "Restore fee, ICANN fee included", sources: ["ionosPrices"] },
-    { name: "Namecheap", fact: "namecheap.redemptionPrice", covers: `Redemption price set upstream, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee for gTLDs`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
-    { name: "NameSilo", fact: "namesilo.restoreFee", covers: "No amount on the auction FAQ; the pricing page refused the request", sources: ["namesiloAuctionFaq", "namesiloPricing"] },
-    { name: "NearlyFreeSpeech.NET", fact: "nfs.restoreCom", covers: `Automated restore; ${ctx.usd("nfs.manualAssistFee")} more if manually assisted`, sources: ["nfsPrices"] },
-    { name: "Porkbun", fact: "porkbun.redemptionFee", covers: "Normal renewal fee plus a redemption fee that varies by registry", sources: ["porkbunExpiry"] },
-    { name: "WordPress.com", fact: "wordpress.redemptionFee", display: `${ctx.usd("wordpress.redemptionFee")} plus the standard renewal price`, covers: "Non-refundable redemption fee", partial: true, sources: ["wordpressPricing"] },
+  const rows = [
+    { name: "Cloudflare", fact: "cloudflare.restoreFee", renewal: "cloudflare.restoreRenewal", covers: "Varies by TLD; shown with the renewal fee before you confirm", sources: ["cloudflareFaq"] },
+    { name: "Dynadot", fact: "dynadot.restoreCom", renewal: "dynadot.restoreRenewal", covers: "Restore column of the .com price list", sources: ["dynadotPrices", "dynadotRestore"] },
+    { name: "Epik", fact: "epik.redeemCom", renewal: "epik.restoreRenewal", covers: "Listed as the Redeem price", sources: ["epikPrices"] },
+    { name: "Gandi", fact: "gandi.restoreCom", renewal: "gandi.restoreRenewal", covers: "A-rate price in USD, excluding VAT", sources: ["gandiPrices"] },
+    { name: "IONOS", fact: "ionos.restoreCom", renewal: "ionos.restoreRenewal", covers: "Restore fee, ICANN fee included", sources: ["ionosPrices"] },
+    { name: "Namecheap", fact: "namecheap.redemptionPrice", renewal: "namecheap.restoreRenewal", covers: `Redemption price set upstream, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee for gTLDs`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
+    { name: "NameSilo", fact: "namesilo.restoreFee", renewal: "namesilo.restoreRenewal", covers: "No amount on the auction FAQ; the pricing page refused the request", sources: ["namesiloAuctionFaq", "namesiloPricing"] },
+    { name: "NearlyFreeSpeech.NET", fact: "nfs.restoreCom", renewal: "nfs.restoreRenewal", covers: `Automated restore; ${ctx.usd("nfs.manualAssistFee")} more if manually assisted`, sources: ["nfsPrices"] },
+    { name: "Porkbun", fact: "porkbun.redemptionFee", renewal: "porkbun.restoreRenewal", covers: "Redemption fee varies by registry", sources: ["porkbunExpiry"] },
+    { name: "WordPress.com", fact: "wordpress.redemptionFee", renewal: "wordpress.restoreRenewal", display: `${ctx.usd("wordpress.redemptionFee")} plus the standard renewal price`, covers: "Non-refundable redemption fee", partial: true, sources: ["wordpressPricing"] },
   ];
+  // Lowest/highest are computed over every provider in the data: a restore price
+  // or renewal-inclusion fact added to the evidence without a row here fails the build.
+  for (const [group, key] of [["comRestorePrice", "fact"], ["comRestoreRenewal", "renewal"]]) {
+    const missing = groupFacts(group).filter((id) => !rows.some((row) => row[key] === id));
+    if (missing.length) throw new Error(`restoreRows: no row for ${missing.join(", ")}`);
+  }
+  return rows;
+}
+
+/** Names whose page does not say whether the restore price includes a renewal year. */
+function renewalUnstated(ctx, rows) {
+  return rows.filter((row) => ctx.v(row.renewal) === NOT_VERIFIED).map((row) => row.name);
 }
 
 function restoreSummary(ctx) {
@@ -53,12 +67,17 @@ function restoreTable(ctx) {
   const { rows } = restoreSummary(ctx);
   return {
     caption: ".com restore (redemption) price on each registrar's own price list or help page",
-    columns: ["Registrar", ".com restore price", "What the page says it covers"],
+    columns: ["Registrar", ".com restore price", "Includes a renewal year?", "What the page says it covers"],
     rows: rows.map((row) => ({
-      cells: [row.name, row.display || ctx.cell(row.fact, usd), row.covers],
+      cells: [row.name, row.display || ctx.cell(row.fact, usd), ctx.cell(row.renewal), row.covers],
       sources: row.sources,
     })),
   };
+}
+
+/** catch.club's delivery terms from its how-it-works page (trustee period, then restrictions lift). */
+function catchclubDelivery(ctx) {
+  return `Held by catch.club as trustee for the first ${ctx.v("catchclub.trusteeDays")} days, then delivered to your account; all restrictions lift ${ctx.v("catchclub.restrictionsLiftDays")} days after delivery`;
 }
 
 const ANSWERS = [
@@ -71,13 +90,16 @@ const ANSWERS = [
     build(ctx) {
       const { rows, stated, min, max, unverified } = restoreSummary(ctx);
       const date = checkedOf(ctx, min.fact);
+      const unstated = renewalUnstated(ctx, [min, max]);
+      const renewalCaveat = unstated.length === 2 ? ", though neither page says whether a renewal year is included" : unstated.length === 1 ? `, though ${unstated[0]}'s page does not say whether a renewal year is included` : "";
+      const minCaveat = unstated.includes(min.name) ? ", without saying whether a renewal year is included" : "";
       return {
-        answer: `As of ${date}, ${stated.length} of the ${rows.length} registrars checked publish a single .com restore price: ${min.name} is lowest at ${ctx.usd(min.fact)} and ${max.name} highest at ${ctx.usd(max.fact)}. WordPress.com adds ${ctx.usd("wordpress.redemptionFee")} to its standard renewal price. ${listNames(unverified)} publish no amount, so they are Not verified.`,
+        answer: `As of ${date}, ${stated.length} of the ${rows.length} registrars checked publish a single .com restore price: ${min.name} is lowest at ${ctx.usd(min.fact)} and ${max.name} highest at ${ctx.usd(max.fact)}${renewalCaveat}. WordPress.com adds ${ctx.usd("wordpress.redemptionFee")} to its standard renewal price. ${listNames(unverified)} publish no amount, so they are Not verified.`,
         table: restoreTable(ctx),
         faqs: [
           {
             q: "Which registrar charges the lowest redemption fee?",
-            a: `Of the registrars whose own pages state a single .com restore amount on ${date}, ${min.name} lists the lowest, ${ctx.usd(min.fact)} excluding VAT. Prices cover different things: Dynadot's restore ${ctx.v("dynadot.restoreIncludesRenewal")}, and WordPress.com charges its fee on top of the renewal price.`,
+            a: `Of the registrars whose own pages state a single .com restore amount on ${date}, ${min.name} lists the lowest, ${ctx.usd(min.fact)} excluding VAT${minCaveat}. Prices cover different things: Dynadot's restore ${ctx.v("dynadot.restoreIncludesRenewal")}, and WordPress.com charges its fee on top of the renewal price.`,
           },
           {
             q: "What is the domain redemption period and fee at different registrars?",
@@ -164,9 +186,12 @@ const ANSWERS = [
       ];
       const statesRestore = rows.filter((row) => row.restore !== NOT_VERIFIED && !row.restore.startsWith(NOT_VERIFIED));
       if (statesRestore.length !== 1 || statesRestore[0].name !== "Dynadot") throw new Error("how-registrars-handle-expired-domains: update the answer template");
+      // "Only Dynadot" holds for these rows, not for every registrar in the data, so the
+      // claim is scoped and the lowest price across all of them is computed and linked.
+      const { min } = restoreSummary(ctx);
       const date = checkedOf(ctx, "porkbun.workingDays");
       return {
-        answer: `Checked ${date}, the ${rows.length} registrars differ on what ICANN leaves to them: how long an expired name keeps working (Porkbun ${ctx.v("porkbun.workingDays")} days, Cloudflare ${ctx.v("cloudflare.resolvesDays")}), whether it is auctioned before deletion (NameSilo from day ${ctx.v("namesilo.auctionDays")[0]}, Porkbun from about day ${ctx.v("porkbun.auctionQueueDay")}), and restore price (only ${listNames(statesRestore.map((row) => row.name))} states one, ${ctx.usd("dynadot.restoreCom")}).`,
+        answer: `Checked ${date}, the ${rows.length} registrars differ on what ICANN leaves to them: how long an expired name keeps working (Porkbun ${ctx.v("porkbun.workingDays")} days, Cloudflare ${ctx.v("cloudflare.resolvesDays")}), whether it is auctioned before deletion (NameSilo from day ${ctx.v("namesilo.auctionDays")[0]}, Porkbun from about day ${ctx.v("porkbun.auctionQueueDay")}), and restore price (of these ${rows.length}, only ${listNames(statesRestore.map((row) => row.name))} states one, ${ctx.usd("dynadot.restoreCom")}; the restore-fee answer lists ${min.name} lowest at ${ctx.usd(min.fact)}).`,
         table: {
           caption: "Expired .com handling on each registrar's own expiry, auction and price pages",
           columns: ["Registrar", "Site keeps working after expiry", "Auction before deletion", ".com restore price"],
@@ -204,23 +229,24 @@ const ANSWERS = [
     related: ["pending-delete-domains", "closeout-domains", "how-registrars-handle-expired-domains"],
     build(ctx) {
       const rows = [
-        { name: "catch.club (NameSilo)", when: `Private auction among catch.club backorder holders after a catch, typically ${ctx.range("catchclub.auctionDays")} days`, pays: `Starts at the ${ctx.v("catchclub.auctionStart")}`, sources: ["catchclubResolved"] },
-        { name: "DropCatch", when: `Public auction when more than one backorder was placed on a name it caught, open ${ctx.range("dropcatch.auctionDays")} days`, pays: `The ${ctx.v("dropcatch.proxy")}; ${ctx.v("dropcatch.payDays")} days to pay`, sources: ["dropcatchAuctions"] },
-        { name: "Dynadot", when: `Expired auctions after the grace period: ${ctx.v("dynadot.expiredAuctionDays")} days (Dynadot), ${ctx.range("dynadot.partnerAuctionDays")} days (partner)`, pays: `The ${ctx.v("dynadot.expiredWinnerPays")} within ${ctx.v("dynadot.expiredPayHours")} hours; ${ctx.usd("dynadot.expiredMinSpend")} account spending first`, sources: ["dynadotExpiredAuction"] },
-        { name: "GoDaddy Auctions", fact: "godaddy.auctionTerms", when: ctx.cell("godaddy.auctionTerms"), pays: NOT_VERIFIED, sources: ["godaddyAuctionsHelp"] },
-        { name: "NameJet", fact: "namejet.terms", when: ctx.cell("namejet.terms"), pays: NOT_VERIFIED, sources: ["namejetHome"] },
-        { name: "NameSilo", when: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry; ${ctx.v("namesilo.renewCancelsAuction")} (before day ${ctx.v("namesilo.renewBeforeDay")})`, pays: `The ${ctx.v("namesilo.winnerPays")}; ${ctx.v("namesilo.creationDateKept")}`, sources: ["namesiloAuctionFaq"] },
-        { name: "Porkbun", when: `Sent to a third-party auction service, days ${ctx.range("porkbun.auctionDays")} after expiry (service not named)`, pays: NOT_VERIFIED, sources: ["porkbunExpiry"] },
-        { name: "SnapNames", fact: "snapnames.terms", when: ctx.cell("snapnames.terms"), pays: NOT_VERIFIED, sources: ["snapnamesFaq"] },
+        { name: "catch.club (NameSilo)", when: `Private auction among catch.club backorder holders after a catch, typically ${ctx.range("catchclub.auctionDays")} days`, pays: `Starts at the ${ctx.v("catchclub.auctionStart")}`, delivery: catchclubDelivery(ctx), sources: ["catchclubResolved", "catchclubHiw"] },
+        { name: "DropCatch", when: `Public auction when more than one backorder was placed on a name it caught, open ${ctx.range("dropcatch.auctionDays")} days`, pays: `The ${ctx.v("dropcatch.proxy")}; ${ctx.v("dropcatch.payDays")} days to pay`, delivery: NOT_VERIFIED, sources: ["dropcatchAuctions"] },
+        { name: "Dynadot", when: `Expired auctions after the grace period: ${ctx.v("dynadot.expiredAuctionDays")} days (Dynadot), ${ctx.range("dynadot.partnerAuctionDays")} days (partner)`, pays: `The ${ctx.v("dynadot.expiredWinnerPays")} within ${ctx.v("dynadot.expiredPayHours")} hours; ${ctx.usd("dynadot.expiredMinSpend")} account spending first`, delivery: `Not verified for auction wins; names that get no bids and go to closeout carry a ${ctx.v("dynadot.closeoutLockDays")}-day lock`, sources: ["dynadotExpiredAuction", "dynadotCloseout"] },
+        { name: "GoDaddy Auctions", fact: "godaddy.auctionTerms", when: ctx.cell("godaddy.auctionTerms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["godaddyAuctionsHelp"] },
+        { name: "NameJet", fact: "namejet.terms", when: ctx.cell("namejet.terms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["namejetHome"] },
+        { name: "NameSilo", when: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry; ${ctx.v("namesilo.renewCancelsAuction")} (before day ${ctx.v("namesilo.renewBeforeDay")})`, pays: `The ${ctx.v("namesilo.winnerPays")}`, delivery: `Moved to your account, ${ctx.v("namesilo.creationDateKept")}; any lock Not verified`, sources: ["namesiloAuctionFaq"] },
+        { name: "Porkbun", when: `Sent to a third-party auction service, days ${ctx.range("porkbun.auctionDays")} after expiry (service not named)`, pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["porkbunExpiry"] },
+        { name: "SnapNames", fact: "snapnames.terms", when: ctx.cell("snapnames.terms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["snapnamesFaq"] },
       ];
       const unverified = rows.filter((row) => row.fact && ctx.v(row.fact) === NOT_VERIFIED).map((row) => row.name.replace(" Auctions", ""));
       const date = checkedOf(ctx, "namesilo.auctionDays");
+      // Services are named in the table's alphabetical order, NameSilo's own included.
       return {
-        answer: `Checked ${date}: registrars auction expired names before deletion, and drop-catch services auction names they caught. NameSilo runs auctions from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry, Dynadot's own last ${ctx.v("dynadot.expiredAuctionDays")} days, and DropCatch auctions a caught name for ${ctx.range("dropcatch.auctionDays")} days when several people backordered it. ${listNames(unverified)} terms are Not verified.`,
+        answer: `Checked ${date}: registrars auction expired names before deletion and drop-catch services auction names they caught. catch.club holds private auctions, typically for ${ctx.range("catchclub.auctionDays")} days, DropCatch public ones for ${ctx.range("dropcatch.auctionDays")}, Dynadot its own for ${ctx.v("dynadot.expiredAuctionDays")}, and NameSilo from day ${ctx.v("namesilo.auctionDays")[0]} to ${ctx.v("namesilo.auctionDays")[1]}, cancelled if the owner renews before day ${ctx.v("namesilo.renewBeforeDay")}. ${listNames(unverified)} terms are Not verified.`,
         table: {
-          caption: "Expired-domain auctions: when each runs and what the winner pays, from each service's own pages",
-          columns: ["Where", "When it runs", "What the winner pays"],
-          rows: rows.map((row) => ({ cells: [row.name, row.when, row.pays], sources: row.sources })),
+          caption: "Expired-domain auctions: when each runs, what the winner pays and when the name is fully theirs, from each service's own pages",
+          columns: ["Where", "When it runs", "What the winner pays", "Delivery or lock after the win"],
+          rows: rows.map((row) => ({ cells: [row.name, row.when, row.pays, row.delivery], sources: row.sources })),
         },
         faqs: [
           {
@@ -255,13 +281,13 @@ const ANSWERS = [
     build(ctx) {
       const yes = (id) => (ctx.v(id) === true ? "✓" : ctx.cell(id));
       const rows = [
-        { name: "catch.club (NameSilo)", price: `${ctx.v("catchclub.commission")}% commission plus registration cost`, onCatch: yes("catchclub.chargeOnCatch"), several: `Private auction among catch.club backorder holders, typically ${ctx.range("catchclub.auctionDays")} days`, sources: ["catchclubResolved", "catchclubHiw"] },
-        { name: "DropCatch", price: ctx.cell("dropcatch.price"), onCatch: yes("dropcatch.placeFree"), several: `Public auction, ${ctx.range("dropcatch.auctionDays")} days`, sources: ["dropcatchBackorders", "dropcatchAuctions"] },
-        { name: "Dynadot", price: ctx.cell("dynadot.backorderPrice"), onCatch: ctx.cell("dynadot.backorderChargeOnCatch"), several: `Public backorder auction, ${ctx.range("dynadot.backorderAuctionDays")} days`, sources: ["dynadotBackorderService", "dynadotBackorderAuction"] },
-        { name: "GoDaddy", price: `✗ No new backorders since ${ctx.v("godaddy.backordersEnded")}`, onCatch: "✗", several: "✗", sources: ["godaddyBackorderEnd"] },
-        { name: "NameJet", fact: "namejet.terms", price: ctx.cell("namejet.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, sources: ["namejetHome"] },
-        { name: "Park.io", price: `${ctx.usd("parkio.price")} per backordered domain (ccTLDs and a few others; no .com)`, onCatch: yes("parkio.chargeOnCatch"), several: "Auction when more than one person is interested", sources: ["parkioPricing", "parkioHome"] },
-        { name: "SnapNames", fact: "snapnames.terms", price: ctx.cell("snapnames.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, sources: ["snapnamesFaq"] },
+        { name: "catch.club (NameSilo)", price: `${ctx.v("catchclub.commission")}% commission plus registration cost`, onCatch: yes("catchclub.chargeOnCatch"), several: `Private auction among catch.club backorder holders, typically ${ctx.range("catchclub.auctionDays")} days`, delivery: catchclubDelivery(ctx), sources: ["catchclubResolved", "catchclubHiw"] },
+        { name: "DropCatch", price: ctx.cell("dropcatch.price"), onCatch: yes("dropcatch.placeFree"), several: `Public auction, ${ctx.range("dropcatch.auctionDays")} days`, delivery: NOT_VERIFIED, sources: ["dropcatchBackorders", "dropcatchAuctions"] },
+        { name: "Dynadot", price: ctx.cell("dynadot.backorderPrice"), onCatch: ctx.cell("dynadot.backorderChargeOnCatch"), several: `Public backorder auction, ${ctx.range("dynadot.backorderAuctionDays")} days`, delivery: NOT_VERIFIED, sources: ["dynadotBackorderService", "dynadotBackorderAuction"] },
+        { name: "GoDaddy", price: `✗ No new backorders since ${ctx.v("godaddy.backordersEnded")}`, onCatch: "✗", several: "✗", delivery: "✗", sources: ["godaddyBackorderEnd"] },
+        { name: "NameJet", fact: "namejet.terms", price: ctx.cell("namejet.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["namejetHome"] },
+        { name: "Park.io", price: `${ctx.usd("parkio.price")} per backordered domain (ccTLDs and a few others; no .com)`, onCatch: yes("parkio.chargeOnCatch"), several: "Auction when more than one person is interested", delivery: NOT_VERIFIED, sources: ["parkioPricing", "parkioHome"] },
+        { name: "SnapNames", fact: "snapnames.terms", price: ctx.cell("snapnames.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["snapnamesFaq"] },
       ];
       ctx.v("parkio.multipleAuction");
       const payOnCatch = rows.filter((row) => row.onCatch === "✓").map((row) => row.name.replace(" (NameSilo)", ""));
@@ -270,8 +296,8 @@ const ANSWERS = [
         answer: `A pendingDelete domain cannot be bought or restored: it is released ${ctx.v("icann.pendingDeleteDays")} days after redemption ends, and backorder services try to register it at that moment. Checked ${date}: Park.io lists ${ctx.usd("parkio.price")} per caught domain, catch.club a ${ctx.v("catchclub.commission")}% commission plus registration, and DropCatch charges only on a catch at a price that is Not verified.`,
         table: {
           caption: "Backorder services for pending-delete domains, from each service's own pages",
-          columns: ["Service", "Price", "Charged only on a catch", "If several people backorder it"],
-          rows: rows.map((row) => ({ cells: [row.name, row.price, row.onCatch, row.several], sources: row.sources })),
+          columns: ["Service", "Price", "Charged only on a catch", "If several people backorder it", "Delivery or lock after catch"],
+          rows: rows.map((row) => ({ cells: [row.name, row.price, row.onCatch, row.several, row.delivery], sources: row.sources })),
         },
         faqs: [
           {
@@ -284,7 +310,7 @@ const ANSWERS = [
           },
           {
             q: "Does Park.io catch .com domains?",
-            a: `Not on the evidence checked. Park.io's home page lists ${ctx.v("parkio.extensions")} as available extensions; .com is not among them. For a .com, the other services in the table, such as DropCatch or catch.club, are the ones that state .com support.`,
+            a: `Not on the evidence checked. Park.io's home page lists ${ctx.v("parkio.extensions")} as available extensions; .com is not among them. For a .com, of the pages read for this answer only catch.club's states .com support; DropCatch's and Dynadot's .com coverage is Not verified here.`,
           },
           {
             q: "Is catch.club, NameSilo's backorder service, sure to catch the domain?",

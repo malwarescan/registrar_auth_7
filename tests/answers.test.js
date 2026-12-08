@@ -111,6 +111,48 @@ test("gate: data-prose parity, every number printed traces to a fact the page re
   assert.match(restore.answer, new RegExp(`^As of [0-9-]+, ${amounts.length} of the ${restore.table.rows.length} registrars`));
 });
 
+test("gate: 'only' and 'lowest/highest' claims are computed over every provider in the data, or scoped", () => {
+  const { groupFacts, usd } = require("../server/answers/evidence");
+  const SCOPE = /\b(of these|of the|of \d+|among)\b/i;
+  const SUPERLATIVE = /(?<!-)\b(lowest|highest|cheapest|longest|shortest)\b/i;
+  // "only Dynadot states one", "only catch.club's states ..." : a provider singled out.
+  const ONLY_PROVIDER = /\bonly [A-Za-z][\w.]*('s)? (states?|publishes|lists|offers)\b/i;
+  // Restore-price superlatives without "of these" must match the min/max over the whole group.
+  const prices = groupFacts("comRestorePrice")
+    .map((id) => FACTS.get(id))
+    .filter((fact) => typeof fact.value === "number" && fact.unit === "USD")
+    .map((fact) => fact.value);
+  const [low, high] = [usd(Math.min(...prices)), usd(Math.max(...prices))];
+  for (const answer of listAnswers()) {
+    const texts = [answer.answer, ...answer.faqs.map((faq) => faq.a)];
+    for (const sentence of texts.flatMap((text) => text.split(/(?<=[.;])\s+(?=[A-Z])/))) {
+      if (SUPERLATIVE.test(sentence) || ONLY_PROVIDER.test(sentence)) {
+        assert.match(sentence, SCOPE, `${answer.slug}: unscoped claim "${sentence}"`);
+      }
+      if (/\blowest\b/i.test(sentence) && /restore|\$/.test(sentence) && !/\bof these\b/i.test(sentence)) {
+        assert.ok(sentence.includes(low), `${answer.slug}: "lowest" restore claim is not the minimum over every provider (${low}): "${sentence}"`);
+      }
+      if (/(?<!-)\bhighest\b/i.test(sentence) && /restore|\$/.test(sentence) && !/\bof these\b/i.test(sentence)) {
+        assert.ok(sentence.includes(high), `${answer.slug}: "highest" restore claim is not the maximum over every provider (${high}): "${sentence}"`);
+      }
+    }
+  }
+  // Every restore price and renewal-inclusion fact in the evidence has a row on the restore-fee answer.
+  const restore = getAnswer("cheapest-domain-restore-fee");
+  for (const id of [...groupFacts("comRestorePrice"), ...groupFacts("comRestoreRenewal")]) assert.ok(restore.usedFacts.includes(id), `restore-fee answer does not read ${id}`);
+  // Where a page does not say whether a renewal year is included, the table says Not verified.
+  const column = restore.table.columns.indexOf("Includes a renewal year?");
+  assert.ok(column > 0);
+  for (const name of ["Epik", "Gandi", "IONOS", "NearlyFreeSpeech.NET"]) {
+    assert.equal(restore.table.rows.find((row) => row.cells[0] === name).cells[column], NOT_VERIFIED, name);
+  }
+  // catch.club's trustee period is shown wherever catch.club is in a table.
+  for (const slug of ["pending-delete-domains", "expired-domain-auctions"]) {
+    const row = getAnswer(slug).table.rows.find((item) => item.cells[0].startsWith("catch.club"));
+    assert.ok(row.cells.some((cell) => cell.includes(`first ${FACTS.get("catchclub.trusteeDays").value} days`)), slug);
+  }
+});
+
 test("templates: answer content has no hardcoded figures outside the evidence file", () => {
   const source = fs.readFileSync(path.join(ROOT, "server", "answers", "answers-content.js"), "utf8");
   const templates = [...source.matchAll(/`([^`]*)`/g)].map((match) => match[1].replace(/\$\{[^}]*\}/g, ""));

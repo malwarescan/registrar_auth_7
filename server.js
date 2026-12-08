@@ -48,6 +48,7 @@ const { renderGuideMarkdown, renderGuidePage, renderGuidesIndexPage, resolveGuid
 const { renderAuctionHubPage, resolveAuctionHubRoute } = require("./server/renderers/auction-hubs");
 const { renderHomeGuideItems, renderHomePostsSection } = require("./server/renderers/home-guides");
 const { renderBlogIndexPage, renderBlogMarkdown, renderBlogPostPage, resolveBlogRoute } = require("./server/renderers/blog-renderer");
+const { renderAnswerMarkdown, renderAnswerPage, renderAnswersIndexPage, resolveAnswerRoute } = require("./server/renderers/answers-renderer");
 const { startAuctionRefreshLoop, getAuctionDataMeta, getLastRefreshError } = require("./server/candidate-store/auction-snapshot");
 const { resolveLocalProductAssetPath } = require("./server/product-asset");
 
@@ -601,6 +602,26 @@ const server = http.createServer(async (req, res) => {
       guideRoute.type === "index"
         ? renderGuidesIndexPage(metadataBaseUrl)
         : renderGuidePage(guideRoute.slug, metadataBaseUrl);
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" });
+    res.end(req.method === "HEAD" ? undefined : html);
+    return;
+  }
+
+  // /answers: one sourced answer per question, plus its Markdown copy.
+  const answerRoute = resolveAnswerRoute(pathname);
+  if ((req.method === "GET" || req.method === "HEAD") && answerRoute) {
+    const metadataBaseUrl = getMetadataBaseUrl({ port: PORT, isProduction: IS_PRODUCTION });
+    if (answerRoute.type === "markdown") {
+      res.writeHead(200, {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+        Link: `<${metadataBaseUrl}/answers/${answerRoute.slug}>; rel="canonical"`,
+        "X-Robots-Tag": "noindex",
+      });
+      res.end(req.method === "HEAD" ? undefined : renderAnswerMarkdown(answerRoute.slug, metadataBaseUrl));
+      return;
+    }
+    const html = answerRoute.type === "index" ? renderAnswersIndexPage(metadataBaseUrl) : renderAnswerPage(answerRoute.slug, metadataBaseUrl);
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" });
     res.end(req.method === "HEAD" ? undefined : html);
     return;

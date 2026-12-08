@@ -814,7 +814,7 @@ const HUBS = [
     // Live NameSilo/catch.club source links (the 25-35% owner-link share; see tests/guides.test.js).
     linkOwner: true,
     published: "2026-12-01",
-    modified: "2026-12-01",
+    modified: "2026-12-09",
     byline: "URL Snatcher",
     question: "Expired domains and backorders: the complete guide",
     title: "Expired Domains and Backorders: The Complete Guide",

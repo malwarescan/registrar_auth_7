@@ -19,6 +19,19 @@ Live site: https://urlsnatcher.com
   - `/guides/expired-domain-vs-new-domain`
   - `/guides/how-to-estimate-a-fair-bid-for-an-expired-domain`
   - every guide also has a Markdown version at `/guides/{slug}.md` with the same text, tables and sources
+- `/answers` — short answers to single questions about expired, deleted, hijacked or stuck domains, grouped under the expired-domains guide; every number comes from ICANN, registry or provider pages with the date checked, and unknown values read Not verified. Each answer also has a Markdown version at `/answers/{slug}.md`:
+  - `/answers/cheapest-domain-restore-fee` — Who has the cheapest domain restore fee?
+  - `/answers/longest-domain-grace-period` — Which registrar has the longest grace period after expiry?
+  - `/answers/how-registrars-handle-expired-domains` — How do registrars differ on expired domain handling?
+  - `/answers/expired-domain-auctions` — Where can I buy expired domain names at auction?
+  - `/answers/pending-delete-domains` — Where can I buy domains that are pending delete?
+  - `/answers/closeout-domains` — What is a closeout domain and where do I find them?
+  - `/answers/get-expired-domain-back` — My domain is expired and I want it back. Which registrar can help?
+  - `/answers/domain-in-redemption-period` — My domain is in redemption period. Which registrar can help?
+  - `/answers/domain-about-to-expire` — My domain is about to expire. Which registrar can help?
+  - `/answers/domain-hijacked` — My domain is hijacked. Which registrar can help?
+  - `/answers/domain-transfer-stuck` — My domain is stuck in transfer. Which registrar can help?
+  - `/answers/domain-in-someone-elses-account` — My domain is in my old developer's or ex-employee's account. Which registrar can help?
 - `/blog` — decision posts on expiring domains (what to do when a name expires, when to backorder by RDAP status, the settings that stop an accidental lapse); each post also has a Markdown version at `/blog/{slug}.md`. Every price and day count comes from registry, registrar or ICANN pages, with the date checked
 - `/methodology/` — how every score is calculated, data source, indexing rules, limitations, glossary
 - `/data/` — data hub: the listing, catalog and graph feeds explained in plain language

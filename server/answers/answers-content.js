@@ -1,0 +1,634 @@
+// /answers/<slug>: one page per distinct question from the ChatGPT prompt study
+// (citations/tld_hubs/analysis/answer-hubs-2026-12-09). Every number in an
+// answer, table cell or FAQ is read from data/answers/evidence.json through
+// ctx (server/answers/evidence.js); tests/answers.test.js enforces it.
+//
+// Rows are alphabetical. Unknown values stay "Not verified", NameSilo's included.
+
+const { NOT_VERIFIED, SOURCES, usd, createContext } = require("./evidence");
+
+const PUBLISHED = "2026-12-09";
+const MODIFIED = "2026-12-09";
+const PILLAR = "expired-domains-backorder-guide";
+
+/** "A, B and C" */
+function listNames(names) {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+function checkedOf(ctx, id) {
+  return ctx.fact(id).checked;
+}
+
+/** Rows whose value fact is "Not verified" (by registrar name). */
+function notVerifiedNames(ctx, rows) {
+  return rows.filter((row) => ctx.v(row.fact) === NOT_VERIFIED).map((row) => row.name);
+}
+
+// .com restore prices, shared by the restore-fee and redemption answers.
+function restoreRows(ctx) {
+  return [
+    { name: "Cloudflare", fact: "cloudflare.restoreFee", covers: "Varies by TLD; shown with the renewal fee before you confirm", sources: ["cloudflareFaq"] },
+    { name: "Dynadot", fact: "dynadot.restoreCom", covers: `Restore ${ctx.v("dynadot.restoreIncludesRenewal")}`, sources: ["dynadotPrices", "dynadotRestore"] },
+    { name: "Epik", fact: "epik.redeemCom", covers: "Listed as the Redeem price", sources: ["epikPrices"] },
+    { name: "Gandi", fact: "gandi.restoreCom", covers: "A-rate price in USD, excluding VAT", sources: ["gandiPrices"] },
+    { name: "IONOS", fact: "ionos.restoreCom", covers: "Restore fee, ICANN fee included", sources: ["ionosPrices"] },
+    { name: "Namecheap", fact: "namecheap.redemptionPrice", covers: `Redemption price set upstream, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee for gTLDs`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
+    { name: "NameSilo", fact: "namesilo.restoreFee", covers: "No amount on the auction FAQ; the pricing page refused the request", sources: ["namesiloAuctionFaq", "namesiloPricing"] },
+    { name: "NearlyFreeSpeech.NET", fact: "nfs.restoreCom", covers: `Automated restore; ${ctx.usd("nfs.manualAssistFee")} more if manually assisted`, sources: ["nfsPrices"] },
+    { name: "Porkbun", fact: "porkbun.redemptionFee", covers: "Normal renewal fee plus a redemption fee that varies by registry", sources: ["porkbunExpiry"] },
+    { name: "WordPress.com", fact: "wordpress.redemptionFee", display: `${ctx.usd("wordpress.redemptionFee")} plus the standard renewal price`, covers: "Non-refundable redemption fee", partial: true, sources: ["wordpressPricing"] },
+  ];
+}
+
+function restoreSummary(ctx) {
+  const rows = restoreRows(ctx);
+  const stated = rows.filter((row) => !row.partial && typeof ctx.v(row.fact) === "number");
+  const sorted = [...stated].sort((a, b) => ctx.v(a.fact) - ctx.v(b.fact));
+  return { rows, stated, min: sorted[0], max: sorted.at(-1), unverified: notVerifiedNames(ctx, rows) };
+}
+
+function restoreTable(ctx) {
+  const { rows } = restoreSummary(ctx);
+  return {
+    caption: ".com restore (redemption) price on each registrar's own price list or help page",
+    columns: ["Registrar", ".com restore price", "What the page says it covers"],
+    rows: rows.map((row) => ({
+      cells: [row.name, row.display || ctx.cell(row.fact, usd), row.covers],
+      sources: row.sources,
+    })),
+  };
+}
+
+const ANSWERS = [
+  {
+    slug: "cheapest-domain-restore-fee",
+    question: "Who has the cheapest domain restore fee?",
+    title: "Who Has the Cheapest Domain Restore Fee?",
+    description: ".com restore (redemption) prices from 10 registrars' own price pages, with the lowest and highest stated amounts and which registrars publish none.",
+    related: ["domain-in-redemption-period", "how-registrars-handle-expired-domains", "get-expired-domain-back"],
+    build(ctx) {
+      const { rows, stated, min, max, unverified } = restoreSummary(ctx);
+      const date = checkedOf(ctx, min.fact);
+      return {
+        answer: `As of ${date}, ${stated.length} of the ${rows.length} registrars checked publish a single .com restore price: ${min.name} is lowest at ${ctx.usd(min.fact)} and ${max.name} highest at ${ctx.usd(max.fact)}. WordPress.com adds ${ctx.usd("wordpress.redemptionFee")} to its standard renewal price. ${listNames(unverified)} publish no amount, so they are Not verified.`,
+        table: restoreTable(ctx),
+        faqs: [
+          {
+            q: "Which registrar charges the lowest redemption fee?",
+            a: `Of the registrars whose own pages state a single .com restore amount on ${date}, ${min.name} lists the lowest, ${ctx.usd(min.fact)} excluding VAT. Prices cover different things: Dynadot's restore ${ctx.v("dynadot.restoreIncludesRenewal")}, and WordPress.com charges its fee on top of the renewal price.`,
+          },
+          {
+            q: "What is the domain redemption period and fee at different registrars?",
+            a: `For .com and .net, Verisign states that deleted names can be restored within ${ctx.v("verisign.rgpDays")} days; Public Interest Registry gives .org the same ${ctx.v("pir.rgpDays")}-day Redemption Grace Period. The fee is each registrar's own: ${listNames(stated.map((row) => `${row.name} ${ctx.usd(row.fact)}`))}.`,
+          },
+          {
+            q: "Do registrars have to publish their restore fee?",
+            a: `Yes, for generic domains such as .com. ICANN's Expired Registration Recovery Policy requires registrars to make renewal, post-expiration renewal and redemption/restore fees available at the time of registration, clearly displayed on their website. Several registrars here state no amount anyway, so their cells read Not verified.`,
+          },
+          {
+            q: "Is NameSilo's restore fee lower than these?",
+            a: `Not verified. NameSilo's expired-domain auction FAQ gives no restore amount, and its pricing page returned HTTP ${SOURCES.namesiloPricing.status} to a request on ${date}, so this page shows no NameSilo figure. Check the price in your NameSilo account before you let a domain lapse.`,
+          },
+        ],
+        derived: [stated.length, rows.length],
+        extraFacts: ["verisign.rgpDays", "pir.rgpDays", "icann.feesDisplayed"],
+      };
+    },
+  },
+  {
+    slug: "longest-domain-grace-period",
+    question: "Which registrar has the longest grace period after expiry?",
+    title: "Which Registrar Has the Longest Grace Period After Expiry?",
+    linkOwner: true,
+    description: "How long five registrars let you renew an expired .com at the normal price, from their own expiry pages, and why ICANN sets no single length.",
+    related: ["how-registrars-handle-expired-domains", "get-expired-domain-back", "domain-about-to-expire"],
+    build(ctx) {
+      const windows = [
+        { name: "Cloudflare", max: ctx.v("cloudflare.graceDays"), phrase: `${ctx.v("cloudflare.graceDays")} days`, cells: [`${ctx.v("cloudflare.graceDays")} days for most TLDs`, `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page`, `Redemption from day ${ctx.v("cloudflare.redemptionDays")[0]}`], sources: ["cloudflareFaq"] },
+        { name: "Dynadot", max: ctx.v("dynadot.graceDaysCom"), phrase: `${ctx.v("dynadot.graceDaysCom")} days for .com`, cells: [`${ctx.v("dynadot.graceDaysCom")} days for .com (price list)`, NOT_VERIFIED, "Goes to expired auction once the grace period has passed"], sources: ["dynadotPrices", "dynadotExpiredAuction"] },
+        { name: "Namecheap", max: ctx.v("namecheap.graceDays"), phrase: `about ${ctx.v("namecheap.graceDays")} days`, cells: [`About ${ctx.v("namecheap.graceDays")} days at the regular rate (gTLDs)`, NOT_VERIFIED, "May be auctioned off after the grace period"], sources: ["namecheapGrace"] },
+        { name: "NameSilo", max: ctx.v("namesilo.renewBeforeDay") - 1, phrase: `up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, cells: [`Up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, NOT_VERIFIED, `Auctioned from day ${ctx.v("namesilo.auctionDays")[0]}; renewing cancels the auction`], sources: ["namesiloAuctionFaq"] },
+        { name: "Porkbun", max: ctx.v("porkbun.graceEndDays")[1], phrase: `ending ${ctx.range("porkbun.graceEndDays")} days after expiry`, cells: [`Ends ${ctx.range("porkbun.graceEndDays")} days after expiry, at the normal renewal price`, `First ${ctx.v("porkbun.workingDays")} days`, `No renewal once a bid is placed at the third-party auction (days ${ctx.range("porkbun.auctionDays")})`], sources: ["porkbunExpiry"] },
+      ];
+      ctx.v("porkbun.normalPrice");
+      const ranked = [...windows].sort((a, b) => b.max - a.max);
+      const [first, second, ...rest] = ranked;
+      // The answer's caveat is about Porkbun's auction cut-off; fail loudly if the data no longer puts Porkbun first.
+      if (first.name !== "Porkbun") throw new Error("longest-domain-grace-period: update the answer template");
+      const date = checkedOf(ctx, "cloudflare.graceDays");
+      return {
+        answer: `Checked ${date}: of ${windows.length} registrars, ${first.name} states the longest renewal window, ${first.phrase}, though a bid at its third-party auction (days ${ctx.range("porkbun.auctionDays")}) ends renewal sooner. ${second.name} states ${second.phrase}; ${listNames(rest.map((item) => `${item.name} ${item.phrase}`))}.`,
+        table: {
+          caption: "Renewal window after expiry on each registrar's own expiry page (gTLDs such as .com)",
+          columns: ["Registrar", "Renewal window after expiry", "Site keeps working", "What ends it"],
+          rows: windows.map((item) => ({ cells: [item.name, ...item.cells], sources: item.sources })),
+        },
+        faqs: [
+          {
+            q: "Which registrar gives the most time to renew a domain after it expires?",
+            a: `Among the registrars checked on ${date}, ${first.name}'s window can run to day ${first.max}, but only while no one has bid on the name at auction. ${second.name}'s ${second.phrase} has no auction cut-off on its FAQ. Others state about ${ctx.v("namecheap.graceDays")} days.`,
+          },
+          {
+            q: "Does ICANN set the grace period?",
+            a: `No. ICANN's ERRP lets registrars delete expired registrations at any time after expiry, subject to its notice and DNS rules, and ICANN describes an optional Auto Renew Grace Period of ${ctx.range("icann.autoRenewGraceDays")} days. The fixed part is the ${ctx.v("icann.rgpDays")}-day Redemption Grace Period after deletion.`,
+          },
+          {
+            q: "Is the grace period different for .org domains?",
+            a: `The registry side is similar. Public Interest Registry lists a ${ctx.range("pir.autoRenewGraceDays")} day Auto-Renew Grace Period for .org, then a ${ctx.v("pir.rgpDays")}-day Redemption Grace Period and a ${ctx.v("pir.pendingDeleteDays")}-day Pending Delete Period. How much of that window the owner gets to renew is set by the registrar.`,
+          },
+          {
+            q: "Does NameSilo have the longest grace period?",
+            a: `Not among these registrars. NameSilo lets the owner renew up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")} after expiry, shorter than Cloudflare's ${ctx.v("cloudflare.graceDays")} days and Porkbun's window that ends ${ctx.range("porkbun.graceEndDays")} days after expiry. NameSilo also auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]}.`,
+          },
+        ],
+        derived: [windows.length, first.max],
+        extraFacts: ["icann.deleteAnyTime"],
+      };
+    },
+  },
+  {
+    slug: "how-registrars-handle-expired-domains",
+    question: "How do registrars differ on expired domain handling?",
+    title: "How Do Registrars Differ on Expired Domain Handling?",
+    description: "What five registrars do with an expired .com: how long it keeps working, whether it is auctioned before deletion, and what restoring it costs.",
+    related: ["longest-domain-grace-period", "cheapest-domain-restore-fee", "expired-domain-auctions"],
+    build(ctx) {
+      const rows = [
+        { name: "Cloudflare", works: `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page until day ${ctx.v("cloudflare.graceDays")}`, auction: ctx.cell("cloudflare.auction"), restore: ctx.cell("cloudflare.restoreFee", usd), sources: ["cloudflareFaq"] },
+        { name: "Dynadot", works: NOT_VERIFIED, auction: "Expired auction once the grace period has passed", restore: `${ctx.usd("dynadot.restoreCom")}, ${ctx.v("dynadot.restoreIncludesRenewal")}`, sources: ["dynadotExpiredAuction", "dynadotPrices", "dynadotRestore"] },
+        { name: "Namecheap", works: NOT_VERIFIED, auction: "May be auctioned off after the grace period", restore: `${ctx.cell("namecheap.redemptionPrice", usd)}, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
+        { name: "NameSilo", works: NOT_VERIFIED, auction: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}; renewing before day ${ctx.v("namesilo.renewBeforeDay")} cancels it`, restore: ctx.cell("namesilo.restoreFee", usd), sources: ["namesiloAuctionFaq", "namesiloPricing"] },
+        { name: "Porkbun", works: `First ${ctx.v("porkbun.workingDays")} days`, auction: `Third-party auction: queued about day ${ctx.v("porkbun.auctionQueueDay")}, listed days ${ctx.range("porkbun.auctionDays")}`, restore: ctx.cell("porkbun.redemptionFee", usd), sources: ["porkbunExpiry"] },
+      ];
+      const statesRestore = rows.filter((row) => row.restore !== NOT_VERIFIED && !row.restore.startsWith(NOT_VERIFIED));
+      if (statesRestore.length !== 1 || statesRestore[0].name !== "Dynadot") throw new Error("how-registrars-handle-expired-domains: update the answer template");
+      const date = checkedOf(ctx, "porkbun.workingDays");
+      return {
+        answer: `Checked ${date}, the ${rows.length} registrars differ on what ICANN leaves to them: how long an expired name keeps working (Porkbun ${ctx.v("porkbun.workingDays")} days, Cloudflare ${ctx.v("cloudflare.resolvesDays")}), whether it is auctioned before deletion (NameSilo from day ${ctx.v("namesilo.auctionDays")[0]}, Porkbun from about day ${ctx.v("porkbun.auctionQueueDay")}), and restore price (only ${listNames(statesRestore.map((row) => row.name))} states one, ${ctx.usd("dynadot.restoreCom")}).`,
+        table: {
+          caption: "Expired .com handling on each registrar's own expiry, auction and price pages",
+          columns: ["Registrar", "Site keeps working after expiry", "Auction before deletion", ".com restore price"],
+          rows: rows.map((row) => ({ cells: [row.name, row.works, row.auction, row.restore], sources: row.sources })),
+        },
+        faqs: [
+          {
+            q: "What does ICANN require of every registrar when a domain expires?",
+            a: `Under the ERRP, registrars send renewal notices about ${ctx.range("icann.noticeMonthBefore")} and ${ctx.range("icann.noticeWeekBefore")} days before expiry and one within ${ctx.v("icann.noticeAfterExpiry")} days after, interrupt DNS for at least the last ${ctx.v("icann.dnsInterruptDays")} days the name is renewable when deleting later, and let the owner redeem it during the ${ctx.v("icann.rgpDays")}-day Redemption Grace Period.`,
+          },
+          {
+            q: "Can a registrar auction my expired domain?",
+            a: `Several say they do. NameSilo auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]}, Porkbun may submit them to third-party auction services about day ${ctx.v("porkbun.auctionQueueDay")}, and Dynadot and Namecheap auction names after their grace period. At NameSilo and Porkbun the owner can still renew until a stated cut-off.`,
+          },
+          {
+            q: "When is an expired domain released to the public?",
+            a: `After deletion, ${ctx.v("icann.rgpDays")} days of redemption and ${ctx.v("icann.pendingDeleteDays")} days of pending delete, so the day depends on when the registrar deletes it. Namecheap says generic domains are normally released ${ctx.range("namecheap.releaseDays")} days after expiry; Cloudflare's pending delete runs days ${ctx.range("cloudflare.pendingDeleteDays")}.`,
+          },
+          {
+            q: "Does NameSilo publish its restore fee?",
+            a: `Not on any NameSilo page readable on ${date}. NameSilo's expired-domain auction FAQ describes the auction days but states no restore price, and its pricing page refused the request, so NameSilo's restore price is Not verified here, like Cloudflare's, Namecheap's and Porkbun's.`,
+          },
+        ],
+        derived: [rows.length],
+        extraFacts: ["namecheap.mayAuction", "dynadot.auctionAfterGrace"],
+      };
+    },
+  },
+  {
+    slug: "expired-domain-auctions",
+    question: "Where can I buy expired domain names at auction?",
+    title: "Where Can I Buy Expired Domain Names at Auction?",
+    description: "Where expired domains are auctioned, from each service's own pages: registrar auctions before deletion and drop-catch auctions after it, with timing and costs.",
+    linkOwner: true,
+    related: ["pending-delete-domains", "closeout-domains", "how-registrars-handle-expired-domains"],
+    build(ctx) {
+      const rows = [
+        { name: "catch.club (NameSilo)", when: `Private auction among catch.club backorder holders after a catch, typically ${ctx.range("catchclub.auctionDays")} days`, pays: `Starts at the ${ctx.v("catchclub.auctionStart")}`, sources: ["catchclubResolved"] },
+        { name: "DropCatch", when: `Public auction when more than one backorder was placed on a name it caught, open ${ctx.range("dropcatch.auctionDays")} days`, pays: `The ${ctx.v("dropcatch.proxy")}; ${ctx.v("dropcatch.payDays")} days to pay`, sources: ["dropcatchAuctions"] },
+        { name: "Dynadot", when: `Expired auctions after the grace period: ${ctx.v("dynadot.expiredAuctionDays")} days (Dynadot), ${ctx.range("dynadot.partnerAuctionDays")} days (partner)`, pays: `The ${ctx.v("dynadot.expiredWinnerPays")} within ${ctx.v("dynadot.expiredPayHours")} hours; ${ctx.usd("dynadot.expiredMinSpend")} account spending first`, sources: ["dynadotExpiredAuction"] },
+        { name: "GoDaddy Auctions", fact: "godaddy.auctionTerms", when: ctx.cell("godaddy.auctionTerms"), pays: NOT_VERIFIED, sources: ["godaddyAuctionsHelp"] },
+        { name: "NameJet", fact: "namejet.terms", when: ctx.cell("namejet.terms"), pays: NOT_VERIFIED, sources: ["namejetHome"] },
+        { name: "NameSilo", when: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry; ${ctx.v("namesilo.renewCancelsAuction")} (before day ${ctx.v("namesilo.renewBeforeDay")})`, pays: `The ${ctx.v("namesilo.winnerPays")}; ${ctx.v("namesilo.creationDateKept")}`, sources: ["namesiloAuctionFaq"] },
+        { name: "Porkbun", when: `Sent to a third-party auction service, days ${ctx.range("porkbun.auctionDays")} after expiry (service not named)`, pays: NOT_VERIFIED, sources: ["porkbunExpiry"] },
+        { name: "SnapNames", fact: "snapnames.terms", when: ctx.cell("snapnames.terms"), pays: NOT_VERIFIED, sources: ["snapnamesFaq"] },
+      ];
+      const unverified = rows.filter((row) => row.fact && ctx.v(row.fact) === NOT_VERIFIED).map((row) => row.name.replace(" Auctions", ""));
+      const date = checkedOf(ctx, "namesilo.auctionDays");
+      return {
+        answer: `Checked ${date}: registrars auction expired names before deletion, and drop-catch services auction names they caught. NameSilo runs auctions from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry, Dynadot's own last ${ctx.v("dynadot.expiredAuctionDays")} days, and DropCatch auctions a caught name for ${ctx.range("dropcatch.auctionDays")} days when several people backordered it. ${listNames(unverified)} terms are Not verified.`,
+        table: {
+          caption: "Expired-domain auctions: when each runs and what the winner pays, from each service's own pages",
+          columns: ["Where", "When it runs", "What the winner pays"],
+          rows: rows.map((row) => ({ cells: [row.name, row.when, row.pays], sources: row.sources })),
+        },
+        faqs: [
+          {
+            q: "Can the owner still renew a domain while it is at auction?",
+            a: `At some registrars, yes. NameSilo lets the original owner renew up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}, which cancels the auction; Porkbun allows renewal during its third-party auction only until the name receives a bid. A bid is therefore never a guarantee of getting the name.`,
+          },
+          {
+            q: "Do I pay more than my winning bid?",
+            a: `Usually. NameSilo charges the ${ctx.v("namesilo.winnerPays")}, and Dynadot the ${ctx.v("dynadot.expiredWinnerPays")}, due within ${ctx.v("dynadot.expiredPayHours")} hours. In DropCatch's auctions, which use proxy bids, the winner pays the ${ctx.v("dropcatch.proxy")}, not the full maximum bid.`,
+          },
+          {
+            q: "Does a domain bought at an expired auction keep its age?",
+            a: `At NameSilo, yes: the domain moves to the winner's account with its ${ctx.v("namesilo.creationDateKept")}. A name caught after it drops, as at DropCatch or catch.club, is a new registration. The other services' pages read for this answer do not say.`,
+          },
+          {
+            q: "Is NameSilo's auction the only place to look?",
+            a: `No. Each registrar sells the names that expire in its own accounts, so a name registered at Dynadot or Porkbun will not appear in NameSilo's auctions. Look up the domain's registrar in ICANN Lookup first, then check that registrar's auction or the partner it uses.`,
+          },
+        ],
+        derived: [],
+        extraFacts: ["icann.lookupRegistrar", "icann.deleteAnyTime"],
+      };
+    },
+  },
+  {
+    slug: "pending-delete-domains",
+    question: "Where can I buy domains that are pending delete?",
+    title: "Where Can I Buy Domains That Are Pending Delete?",
+    description: "A pendingDelete domain cannot be bought or restored, only caught at the drop. Backorder services' prices and terms from their own pages, checked 2026-12-09.",
+    linkOwner: true,
+    related: ["expired-domain-auctions", "closeout-domains", "how-registrars-handle-expired-domains"],
+    build(ctx) {
+      const yes = (id) => (ctx.v(id) === true ? "✓" : ctx.cell(id));
+      const rows = [
+        { name: "catch.club (NameSilo)", price: `${ctx.v("catchclub.commission")}% commission plus registration cost`, onCatch: yes("catchclub.chargeOnCatch"), several: `Private auction among catch.club backorder holders, typically ${ctx.range("catchclub.auctionDays")} days`, sources: ["catchclubResolved", "catchclubHiw"] },
+        { name: "DropCatch", price: ctx.cell("dropcatch.price"), onCatch: yes("dropcatch.placeFree"), several: `Public auction, ${ctx.range("dropcatch.auctionDays")} days`, sources: ["dropcatchBackorders", "dropcatchAuctions"] },
+        { name: "Dynadot", price: ctx.cell("dynadot.backorderPrice"), onCatch: ctx.cell("dynadot.backorderChargeOnCatch"), several: `Public backorder auction, ${ctx.range("dynadot.backorderAuctionDays")} days`, sources: ["dynadotBackorderService", "dynadotBackorderAuction"] },
+        { name: "GoDaddy", price: `✗ No new backorders since ${ctx.v("godaddy.backordersEnded")}`, onCatch: "✗", several: "✗", sources: ["godaddyBackorderEnd"] },
+        { name: "NameJet", fact: "namejet.terms", price: ctx.cell("namejet.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, sources: ["namejetHome"] },
+        { name: "Park.io", price: `${ctx.usd("parkio.price")} per backordered domain (ccTLDs and a few others; no .com)`, onCatch: yes("parkio.chargeOnCatch"), several: "Auction when more than one person is interested", sources: ["parkioPricing", "parkioHome"] },
+        { name: "SnapNames", fact: "snapnames.terms", price: ctx.cell("snapnames.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, sources: ["snapnamesFaq"] },
+      ];
+      ctx.v("parkio.multipleAuction");
+      const payOnCatch = rows.filter((row) => row.onCatch === "✓").map((row) => row.name.replace(" (NameSilo)", ""));
+      const date = checkedOf(ctx, "parkio.price");
+      return {
+        answer: `A pendingDelete domain cannot be bought or restored: it is released ${ctx.v("icann.pendingDeleteDays")} days after redemption ends, and backorder services try to register it at that moment. Checked ${date}: Park.io lists ${ctx.usd("parkio.price")} per caught domain, catch.club a ${ctx.v("catchclub.commission")}% commission plus registration, and DropCatch charges only on a catch at a price that is Not verified.`,
+        table: {
+          caption: "Backorder services for pending-delete domains, from each service's own pages",
+          columns: ["Service", "Price", "Charged only on a catch", "If several people backorder it"],
+          rows: rows.map((row) => ({ cells: [row.name, row.price, row.onCatch, row.several], sources: row.sources })),
+        },
+        faqs: [
+          {
+            q: "What domain backorder services are there?",
+            a: `Of the ${rows.length} services checked on ${date}, ${listNames(payOnCatch)} state that you pay only if they catch the domain. Dynadot's help pages do not say, GoDaddy stopped taking new backorders on ${ctx.v("godaddy.backordersEnded")}, and SnapNames and NameJet are Not verified because their sites returned a bot challenge.`,
+          },
+          {
+            q: "Can I buy a pendingDelete domain from its owner or registrar?",
+            a: `No. ICANN's renewal FAQ says that after ${ctx.v("icann.rgpDays")} days of redemption the name sits in PendingDelete for ${ctx.v("icann.pendingDeleteDays")} days and is then released first come, first served. Earlier, while the name is still in the registrar's renewal window, some registrars sell it in an expired-domain auction instead.`,
+          },
+          {
+            q: "Does Park.io catch .com domains?",
+            a: `Not on the evidence checked. Park.io's home page lists ${ctx.v("parkio.extensions")} as available extensions; .com is not among them. For a .com, the other services in the table, such as DropCatch or catch.club, are the ones that state .com support.`,
+          },
+          {
+            q: "Is catch.club, NameSilo's backorder service, sure to catch the domain?",
+            a: `No. NameSilo's own explainer says no service catches ${ctx.v("catchclub.noGuarantee")}% of requested domains because several services attempt the same drop at once. If a competitor catches it first or the owner renews it, catch.club users are not charged, but they do not get the name.`,
+          },
+        ],
+        derived: [rows.length],
+        extraFacts: ["catchclub.extensions", "dropcatch.placeFree"],
+      };
+    },
+  },
+  {
+    slug: "closeout-domains",
+    question: "What is a closeout domain and where do I find them?",
+    title: "What Is a Closeout Domain and Where Do I Find Them?",
+    description: "A closeout is an expired domain that got no auction bids, sold at a fixed price. Dynadot's closeout prices and rules, from its own pages; GoDaddy's not verified.",
+    related: ["expired-domain-auctions", "pending-delete-domains", "how-registrars-handle-expired-domains"],
+    build(ctx) {
+      const [day1, day2, day3] = ctx.v("dynadot.closeoutPrices");
+      const date = checkedOf(ctx, "dynadot.closeoutPrices");
+      return {
+        answer: `A closeout is an expired domain that got no bids in the registrar's expired auction and is then sold at a fixed price. Dynadot, checked ${date}, lists closeouts for ${ctx.v("dynadot.closeoutHours")} hours at ${usd(day1)}, ${usd(day2)} and then ${usd(day3)} plus the renewal fee, first come first served, with a ${ctx.v("dynadot.closeoutLockDays")}-day lock. GoDaddy's closeout terms are Not verified.`,
+        table: {
+          caption: "Closeout programs on each registrar's own pages",
+          columns: ["Where", "Price", "How long it is listed", "Rules"],
+          rows: [
+            { cells: ["Dynadot Expired Closeout", `${usd(day1)}, then ${usd(day2)}, then ${usd(day3)}: ${ctx.v("dynadot.closeoutPlusRenewal")}`, `${ctx.v("dynadot.closeoutHours")} hours; the price drops each day`, `${ctx.v("dynadot.closeoutFirstCome")}; ${ctx.v("dynadot.closeoutLockDays")}-day lock`], sources: ["dynadotCloseout", "dynadotCloseoutMarket"] },
+            { cells: ["GoDaddy Auctions", ctx.cell("godaddy.auctionTerms"), NOT_VERIFIED, NOT_VERIFIED], sources: ["godaddyAuctionsHelp"] },
+          ],
+        },
+        faqs: [
+          {
+            q: "Where do I find closeout domains?",
+            a: `On the registrar that ran the expired auction. Dynadot lists them on its Expired Closeout page after its expired auctions end without bids; each listing lasts ${ctx.v("dynadot.closeoutHours")} hours. GoDaddy's help pages on its auction timeline refused the request, so its closeout terms are Not verified.`,
+          },
+          {
+            q: "Is a closeout cheaper than the expired auction?",
+            a: `It is fixed rather than bid. At Dynadot the closeout price is ${usd(day1)}, ${usd(day2)} or ${usd(day3)} depending on the day, plus renewal, whereas an expired-auction winner pays the ${ctx.v("dynadot.expiredWinnerPays")}. A name only reaches closeout if its expired auction received no bids.`,
+          },
+          {
+            q: "Can I move a closeout domain to another registrar straight away?",
+            a: `Not at first. Dynadot states that a closeout domain has a ${ctx.v("dynadot.closeoutLockDays")}-day lock, so plan any move to another registrar for after it ends, and check the domain's status in ICANN Lookup before you start a transfer.`,
+          },
+          {
+            q: "Does NameSilo sell closeout domains?",
+            a: `This page shows none. NameSilo's expired-domain auction FAQ, read on ${date}, describes auctions from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry but no fixed-price closeout. If NameSilo offers one, it is Not verified here.`,
+          },
+        ],
+        derived: [],
+        extraFacts: [],
+      };
+    },
+  },
+  {
+    slug: "get-expired-domain-back",
+    question: "My domain is expired and I want it back. Which registrar can help?",
+    title: "My Domain Expired. Which Registrar Can Help Get It Back?",
+    description: "Only the registrar holding an expired domain can renew or restore it. The stages, who can act at each and for how long, from ICANN's rules.",
+    related: ["domain-in-redemption-period", "longest-domain-grace-period", "cheapest-domain-restore-fee"],
+    build(ctx) {
+      const date = checkedOf(ctx, "icann.rgpDays");
+      return {
+        answer: `Only the registrar the domain is registered with can renew or restore it, so find it in ICANN Lookup first. Under ICANN's rules, checked ${date}, renewal stays possible for a registrar-set window after expiry; after deletion there are ${ctx.v("icann.rgpDays")} days of redemption at that registrar, usually for a fee, then ${ctx.v("icann.pendingDeleteDays")} days of pending delete.`,
+        table: {
+          caption: "Getting an expired generic domain (.com, .net, .org) back, stage by stage, under ICANN policy",
+          columns: ["Stage", "Who can get it back", "How long"],
+          rows: [
+            { cells: ["Renewal window after expiry", "The owner, by renewing at the current registrar", `Set by the registrar; ICANN describes an optional Auto Renew Grace Period of ${ctx.range("icann.autoRenewGraceDays")} days`], sources: ["icannAboutErrp", "icannErrp"] },
+            { cells: ["DNS interrupted before deletion", "The owner, by renewing", `At least the last ${ctx.v("icann.dnsInterruptDays")} days the name is renewable, if deleted ${ctx.v("icann.dnsInterruptDays")} or more days after expiry`], sources: ["icannErrp"] },
+            { cells: ["Redemption Grace Period", "The previous registrant, through the registrar that deleted it", `${ctx.v("icann.rgpDays")} days; ${ctx.v("icann.rgpBlocks")}`], sources: ["icannErrp"] },
+            { cells: ["Pending delete", "Nobody", `${ctx.v("icann.pendingDeleteDays")} days`], sources: ["icannExpiryFaq"] },
+            { cells: ["Released", "Anyone, first come, first served", "Until someone registers it"], sources: ["icannExpiryFaq"] },
+          ],
+        },
+        faqs: [
+          {
+            q: "My domain expired while the registrar's email went to spam. What can I do?",
+            a: `Contact the registrar at once while the name is renewable or in its ${ctx.v("icann.rgpDays")}-day redemption period. Registrars must send notices about ${ctx.range("icann.noticeMonthBefore")} and ${ctx.range("icann.noticeWeekBefore")} days before expiry and within ${ctx.v("icann.noticeAfterExpiry")} days after; if they sent none, ICANN takes a Domain Renewal Complaint.`,
+          },
+          {
+            q: "Can another registrar recover it for me?",
+            a: `Not while it is in redemption: the registry blocks transfers then, and ICANN's FAQ says the current registrar must restore the name before it can be transferred, which may cost a redemption fee. Before deletion, ICANN says you have the right to transfer an expired domain unless a previous period is unpaid.`,
+          },
+          {
+            q: "How do I find which registrar has my domain?",
+            a: `Search the domain in ICANN Lookup. ICANN's transfer FAQ says the Registrar field in the result shows who your registrar is. That registrar, or the reseller you bought through, is the one that can renew or restore the name.`,
+          },
+          {
+            q: "Can URL Snatcher or NameSilo get back a domain registered elsewhere?",
+            a: `No. Only the registrar the domain is registered with can renew or restore it. URL Snatcher, which NameSilo runs, has no access to other registrars' accounts; if the domain is registered at NameSilo, NameSilo is that registrar and its support handles renewals and restores.`,
+          },
+        ],
+        derived: [],
+        extraFacts: ["icann.renewalComplaint", "icann.transferExpired", "icann.redemptionRestoreFirst", "icann.lookupRegistrar"],
+      };
+    },
+  },
+  {
+    slug: "domain-in-redemption-period",
+    question: "My domain is in redemption period. Which registrar can help?",
+    title: "My Domain Is in Redemption. Which Registrar Can Help?",
+    description: "Only the registrar that deleted a domain can restore it during the 30-day Redemption Grace Period. Registry periods and .com restore prices, checked 2026-12-09.",
+    related: ["cheapest-domain-restore-fee", "get-expired-domain-back", "domain-transfer-stuck"],
+    build(ctx) {
+      const { min, max } = restoreSummary(ctx);
+      const date = checkedOf(ctx, "icann.rgpDays");
+      return {
+        answer: `Only the registrar that deleted the domain can restore it. ICANN's ERRP, checked ${date}, gives the previous registrant ${ctx.v("icann.rgpDays")} days after deletion to redeem it there, while the registry disables DNS and blocks transfers. Among registrars that publish a .com restore price, it runs from ${ctx.usd(min.fact)} at ${min.name} to ${ctx.usd(max.fact)} at ${max.name}.`,
+        table: {
+          caption: "Redemption period by registry, from ICANN and the registries' own pages",
+          columns: ["Registry or policy", "Redemption period", "After it"],
+          rows: [
+            { cells: ["ICANN ERRP (all gTLDs except sponsored ones)", `${ctx.v("icann.rgpDays")} days after deletion, restorable only through the registrar that deleted it`, `PendingDelete for ${ctx.v("icann.pendingDeleteDays")} days, then released`], sources: ["icannErrp", "icannExpiryFaq"] },
+            { cells: [".com and .net (Verisign)", `Restorable within ${ctx.v("verisign.rgpDays")} days of deletion`, NOT_VERIFIED], sources: ["verisignRegistrar"] },
+            { cells: [".org (Public Interest Registry)", `${ctx.v("pir.rgpDays")}-day Redemption Grace Period`, `${ctx.v("pir.pendingDeleteDays")}-day Pending Delete Period`], sources: ["pirFaq"] },
+          ],
+        },
+        faqs: [
+          {
+            q: "Can I move a domain in redemption to another registrar?",
+            a: `No. During the Redemption Grace Period the registry must prohibit transfers, and ICANN's renewal FAQ says the current registrar must restore the name before it can be transferred, which may cost a redemption fee. You can transfer it after the restore, subject to the usual transfer rules.`,
+          },
+          {
+            q: "What if my registrar will not let me redeem the domain?",
+            a: `ICANN's ERRP says registrars must permit the registrant at expiration to redeem a deleted registration during the Redemption Grace Period. If you could not, ICANN accepts a Domain Renewal Complaint and asks for ${ctx.range("icann.renewalComplaintResponseDays")} business days to respond. ICANN has no contractual authority over ccTLDs.`,
+          },
+          {
+            q: "How much does it cost to get a domain out of redemption?",
+            a: `It is the registrar's restore price. For .com on ${date}, ${min.name} lists ${ctx.usd(min.fact)} and ${max.name} ${ctx.usd(max.fact)}, the lowest and highest single amounts among the registrars checked; Cloudflare, Namecheap, NameSilo and Porkbun publish no amount. The full table is on the restore-fee answer.`,
+          },
+          {
+            q: "Is the restore fee lower at NameSilo?",
+            a: `Not verified. NameSilo's auction FAQ states no restore price and its pricing page refused a request on ${date}. In any case, a domain in redemption can only be restored at the registrar that deleted it, so another registrar's price does not apply to it.`,
+          },
+        ],
+        derived: [],
+        extraFacts: ["icann.mustPermitRedeem", "icann.redemptionRestoreFirst", "icann.renewalComplaint", "icann.noCcTldAuthority", "cloudflare.restoreFee", "namecheap.redemptionPrice", "namesilo.restoreFee", "porkbun.redemptionFee"],
+      };
+    },
+  },
+  {
+    slug: "domain-about-to-expire",
+    question: "My domain is about to expire. Which registrar can help?",
+    title: "My Domain Is About to Expire. Which Registrar Can Help?",
+    description: "Renew at your current registrar or transfer before the lapse. ICANN's notice, transfer and fee rules for a domain close to expiry, checked 2026-12-09.",
+    related: ["longest-domain-grace-period", "get-expired-domain-back", "domain-transfer-stuck"],
+    build(ctx) {
+      const date = checkedOf(ctx, "icann.transferExpired");
+      return {
+        answer: `Your current registrar renews it, and you can also move it: ICANN's renewal FAQ, checked ${date}, says registrars may not deny a transfer because a domain expired, unless a previous period is unpaid. Registrars must send reminders about ${ctx.range("icann.noticeMonthBefore")} and ${ctx.range("icann.noticeWeekBefore")} days before expiry, and must release the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days.`,
+        table: {
+          caption: "What ICANN's policies require around a gTLD domain's expiry date",
+          columns: ["What", "Rule"],
+          rows: [
+            { cells: ["First renewal reminder", `About one month before expiry (${ctx.range("icann.noticeMonthBefore")} days)`], sources: ["icannErrp"] },
+            { cells: ["Second renewal reminder", `About one week before expiry (${ctx.range("icann.noticeWeekBefore")} days)`], sources: ["icannErrp"] },
+            { cells: ["Notice after expiry", `Within ${ctx.v("icann.noticeAfterExpiry")} days, with renewal instructions`], sources: ["icannErrp"] },
+            { cells: ["Fees you can check now", `Registrars must display renewal, post-expiration renewal and redemption/restore fees on their website`], sources: ["icannErrp"] },
+            { cells: ["Transfer before or after expiry", `Allowed unless a previous period is unpaid; AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days; a registrar may refuse within ${ctx.v("transfer.newRegistrationDays")} days of creation or of a previous transfer`], sources: ["icannExpiryFaq", "icannTransferPolicy"] },
+            { cells: ["Once it is deleted", `Transfers blocked; ${ctx.v("icann.rgpDays")} days of redemption at the deleting registrar`], sources: ["icannErrp"] },
+          ],
+        },
+        faqs: [
+          {
+            q: "How long do I have after the expiry date?",
+            a: `It depends on the registrar. ICANN describes an optional Auto Renew Grace Period of ${ctx.range("icann.autoRenewGraceDays")} days and lets registrars delete expired names at any time after expiry, within its rules. The grace-period answer compares five registrars' stated windows; renewing before the expiry date avoids the question.`,
+          },
+          {
+            q: "Can I transfer a domain that expires next week?",
+            a: `Usually yes. The current registrar must give you the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days if you cannot generate it yourself. It may refuse if the domain was registered or transferred within the last ${ctx.v("transfer.afterTransferDays")} days, or if a previous period is unpaid.`,
+          },
+          {
+            q: "What fees should I check before it lapses?",
+            a: `ICANN's ERRP requires registrars to make their renewal fee, any different post-expiration renewal fee and their redemption or restore fee available on their website. The restore fee matters most: for .com it ranges widely between registrars, as the restore-fee answer shows.`,
+          },
+          {
+            q: "Should I move the domain to NameSilo before it expires?",
+            a: `Not necessarily. Renewing at the current registrar is the simplest way to keep the name; a move is worth it only if that registrar's renewal or restore terms are worse for you. NameSilo's restore fee is Not verified on this site, so compare it in your account first.`,
+          },
+        ],
+        derived: [],
+        extraFacts: ["icann.feesDisplayed", "icann.deleteAnyTime", "transfer.afterTransferDays", "transfer.unpaidPrevious", "icann.rgpBlocks", "namesilo.restoreFee"],
+      };
+    },
+  },
+  {
+    slug: "domain-hijacked",
+    question: "My domain is hijacked. Which registrar can help?",
+    title: "My Domain Was Hijacked. Which Registrar Can Help?",
+    description: "Who to contact when a domain is transferred or changed without consent, and what ICANN's Transfer Policy and dispute rules let registrars do, checked 2026-12-09.",
+    related: ["domain-transfer-stuck", "domain-in-someone-elses-account", "get-expired-domain-back"],
+    build(ctx) {
+      const date = checkedOf(ctx, "transferInfo.unauthorized");
+      return {
+        answer: `Contact the registrar the domain was registered with before the change, immediately. ICANN's guidance, checked ${date}, says to contact that registrar, which can ask the gaining registrar for the transfer authorization form; failure to produce it is grounds for reversal. Registrars, not registrants, file Transfer Dispute Resolution Policy complaints, within ${ctx.v("tdrp.filingMonths")} months of the alleged violation.`,
+        table: {
+          caption: "Recovering a hijacked gTLD domain: the steps ICANN's rules describe",
+          columns: ["Step", "What ICANN's rules say"],
+          rows: [
+            { cells: ["Find the registrar of record", "Search the domain in ICANN Lookup; the Registrar field shows the registrar"], sources: ["icannNameHolderFaq", "icannLookup"] },
+            { cells: ["Contact the original registrar", "Contact it immediately if the domain was transferred, or account details changed, without your consent"], sources: ["icannTransferInfo", "icannHijackBlog"] },
+            { cells: ["Ask for the authorization form", `The gaining registrar must supply the transfer authorization to the losing registrar within ${ctx.v("transfer.foaCopyDays")} calendar days of a request; failing to produce it is grounds for reversal`], sources: ["icannTransferPolicy", "icannHijackBlog"] },
+            { cells: ["Registrar dispute", `Either registrar may file under the TDRP, no later than ${ctx.v("tdrp.filingMonths")} months after the alleged violation`], sources: ["icannTdrp"] },
+            { cells: ["Reversal at the registry", `The registry must undo a transfer within ${ctx.v("transfer.undoDays")} calendar days of receiving a qualifying notice, such as a dispute decision`], sources: ["icannTransferPolicy"] },
+            { cells: ["If a registrar ignores the Transfer Policy", "File a transfer complaint with ICANN Contractual Compliance (gTLDs only; ICANN has no authority over ccTLDs)"], sources: ["icannNameHolderFaq", "icannComplaint"] },
+          ],
+        },
+        faqs: [
+          {
+            q: "Can ICANN give my hijacked domain back?",
+            a: `ICANN's complaint process covers registrars and registries that break their agreements or policies such as the Transfer Policy, and it has no contractual authority over country-code domains like .us or .eu. Getting the name back runs through the registrars involved and, if they disagree, the TDRP.`,
+          },
+          {
+            q: "How do I show the domain was mine?",
+            a: `ICANN suggests registering with an email address that is not on the domain itself: if a hijacker changes the registration data, that address is evidence to the registrar that you were the registered holder. Keep invoices and account records with it.`,
+          },
+          {
+            q: "How long do registrars have to start a transfer dispute?",
+            a: `Under the TDRP, a dispute must be filed no later than ${ctx.v("tdrp.filingMonths")} months after the alleged violation of the Transfer Policy, and only a gaining or losing registrar can file it. Contacting your registrar quickly matters because ICANN warns a hijacked name may be transferred again and again.`,
+          },
+          {
+            q: "Can URL Snatcher or NameSilo recover a domain hijacked at another registrar?",
+            a: `No. Only the registrars involved in the transfer can act on it, through their own processes or the TDRP. URL Snatcher, which NameSilo runs, has no role in another registrar's dispute; if the domain was registered at NameSilo, NameSilo is the registrar to contact.`,
+          },
+        ],
+        derived: [],
+        extraFacts: ["hijack.actNow", "hijack.foa", "hijack.separateEmail", "tdrp.whoFiles", "icann.transferComplaint", "icann.noCcTldAuthority", "icann.lookupRegistrar"],
+      };
+    },
+  },
+  {
+    slug: "domain-transfer-stuck",
+    question: "My domain is stuck in transfer. Which registrar can help?",
+    title: "My Domain Is Stuck in Transfer. Which Registrar Can Help?",
+    description: "Why a domain transfer stops and who can fix it: the reasons ICANN's Transfer Policy lets a registrar refuse, and the ones it does not, checked 2026-12-09.",
+    related: ["domain-hijacked", "domain-in-someone-elses-account", "domain-about-to-expire"],
+    build(ctx) {
+      const date = checkedOf(ctx, "transfer.registryCompleteDays");
+      return {
+        answer: `Start with the registrar you are moving to: ICANN tells registrants to contact the gaining registrar when a transfer is denied. Under the Transfer Policy, checked ${date}, the current registrar must release the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days, and the registry completes the transfer after ${ctx.v("transfer.registryCompleteDays")} days unless refused for a listed reason, such as a ${ctx.v("transfer.newRegistrationDays")}-day lock.`,
+        table: {
+          caption: "Why a gTLD transfer stops, and whether ICANN's Transfer Policy lets the current registrar refuse",
+          columns: ["Reason", "Can the current registrar refuse?"],
+          rows: [
+            { cells: [`Within ${ctx.v("transfer.newRegistrationDays")} days of registration`, "May refuse"], sources: ["icannTransferPolicy"] },
+            { cells: [`Within ${ctx.v("transfer.afterTransferDays")} days after a previous transfer`, "May refuse"], sources: ["icannTransferPolicy"] },
+            { cells: [`${ctx.v("transfer.changeOfRegistrantLockDays")}-day lock after a change of registrant (unless you opted out)`, "Must refuse"], sources: ["icannTransferPolicy"] },
+            { cells: ["Domain in the Redemption Grace Period", "Transfers are blocked; it must be restored first"], sources: ["icannErrp", "icannExpiryFaq"] },
+            { cells: ["Unpaid previous registration period", "May refuse, after putting the domain on Registrar Hold"], sources: ["icannTransferPolicy"] },
+            { cells: ["Evidence of fraud, or a reasonable dispute over the registrant's identity", "May refuse"], sources: ["icannTransferPolicy"] },
+            { cells: ["Registrar lock that you had a reasonable way to remove", "May not refuse for the lock alone"], sources: ["icannTransferPolicy"] },
+            { cells: ["No response from the registrant", "May not refuse"], sources: ["icannTransferPolicy"] },
+            { cells: ["Payment dispute with the registrar", "Must not withhold the AuthInfo code for that reason alone"], sources: ["icannTransferPolicy"] },
+          ],
+        },
+        faqs: [
+          {
+            q: "How long should a domain transfer take?",
+            a: `Once the gaining registrar submits it, the registry completes the transfer unless the current registrar refuses it within ${ctx.v("transfer.registryCompleteDays")} calendar days. Before that, the current registrar must give you the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days of your request if you cannot generate it in your account.`,
+          },
+          {
+            q: "My registrar will not give me the transfer code. What can I do?",
+            a: `Ask in writing and note the date: the code is due within ${ctx.v("transfer.authInfoDays")} calendar days, the process may not be harder than changing your contact details, and a payment dispute alone is no reason to withhold it. If the registrar still refuses, ICANN accepts a formal Transfer Complaint.`,
+          },
+          {
+            q: "What if I disagree with the reason my transfer was denied?",
+            a: `The current registrar must tell you and the gaining registrar why it denied the transfer. Ask the gaining registrar for help first, as ICANN advises; if the reason is not one the Transfer Policy allows, you can submit a Transfer Complaint to ICANN for generic domains.`,
+          },
+          {
+            q: "Will moving to NameSilo get around a 60-day transfer lock?",
+            a: `No. The ${ctx.v("transfer.changeOfRegistrantLockDays")}-day locks come from ICANN's Transfer Policy and apply whichever registrar you are moving to, NameSilo included. The only way around the change-of-registrant lock is an opt-out the current registrar may offer before the change is made.`,
+          },
+        ],
+        derived: [],
+        extraFacts: ["transferInfo.denied", "transfer.unpaidPrevious", "transfer.identityDispute", "transfer.lockNotReason", "transfer.noResponseNotReason", "transfer.noPaymentHostage", "transfer.authInfoNotHarder", "transfer.reasonGiven", "icann.transferComplaint", "icann.rgpBlocks", "icann.redemptionRestoreFirst"],
+      };
+    },
+  },
+  {
+    slug: "domain-in-someone-elses-account",
+    question: "My domain is in my old developer's or ex-employee's account. Which registrar can help?",
+    title: "Domain in an Old Developer's Account: Who Can Help?",
+    description: "When a former developer or employee controls your domain: what ICANN's Transfer Policy says about the registrant, AuthInfo codes and change of registrant.",
+    related: ["domain-transfer-stuck", "domain-hijacked", "domain-about-to-expire"],
+    build(ctx) {
+      const date = checkedOf(ctx, "transfer.rnhOnly");
+      return {
+        answer: `The registrar of record decides, so find it in ICANN Lookup and contact it with evidence that your organization is the registrant. ICANN's Transfer Policy, checked ${date}, makes the Registered Name Holder the only party that can approve a transfer, and a change of registrant needs the prior registrant's confirmation and can bring a ${ctx.v("transfer.changeOfRegistrantLockDays")}-day transfer lock.`,
+        table: {
+          caption: "A domain held in someone else's account: what ICANN's policies say",
+          columns: ["Situation", "What the policy says"],
+          rows: [
+            { cells: ["You do not know the registrar", "ICANN Lookup's Registrar field shows it"], sources: ["icannNameHolderFaq", "icannLookup"] },
+            { cells: ["You are the registrant but lack the login", `The registrar must give the registrant the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days, by a process no stricter than changing contact details`], sources: ["icannTransferPolicy"] },
+            { cells: ["The developer or ex-employee is listed as registrant", `A change of registrant needs confirmation from the prior registrant (or its designated agent) and brings a ${ctx.v("transfer.changeOfRegistrantLockDays")}-day transfer lock unless opted out`], sources: ["icannTransferPolicy"] },
+            { cells: ["Who the registrant is, is disputed", "The registrar may refuse a transfer over a reasonable identity dispute, and must refuse under a court order"], sources: ["icannTransferPolicy"] },
+            { cells: ["Avoiding it next time", "ICANN advises against listing web designers, hosting providers or other third parties as registrant"], sources: ["icannHijackBlog"] },
+          ],
+        },
+        faqs: [
+          {
+            q: "My domain is locked by my old developer. Which registrar can help?",
+            a: `The registrar where the domain is registered, shown in ICANN Lookup. If your organization is the registrant, that registrar must give you the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days; if the developer is listed as registrant, the registrar's change-of-registrant process applies, which needs the developer's confirmation.`,
+          },
+          {
+            q: "My domain is registered under my ex-employee's account. What can I do?",
+            a: `Contact the registrar of record with proof that the company is the registrant, such as the registration data and invoices. ICANN's Transfer Policy treats the Registered Name Holder as the only party that can approve a transfer, so the account holder's name matters less than who is listed as registrant.`,
+          },
+          {
+            q: "Who decides if the developer refuses to hand it over?",
+            a: `ICANN's policies let the registrar refuse a transfer over a reasonable dispute about the registrant's identity and require it to follow a court order. ICANN's guidance suggests legal advice on what third parties listed as registrant must do; this page is not legal advice.`,
+          },
+          {
+            q: "Can NameSilo move the domain out of another registrar's account?",
+            a: `No. Only the registrar of record can change the registrant or release the AuthInfo code. A transfer to NameSilo, or to any other registrar, starts only once the Registered Name Holder has that code, and the ${ctx.v("transfer.changeOfRegistrantLockDays")}-day lock rules apply at every registrar.`,
+          },
+        ],
+        derived: [],
+        extraFacts: ["icann.lookupRegistrar", "transfer.authInfoNotHarder", "transfer.changeOfRegistrantConsent", "transfer.identityDispute", "transfer.courtOrder", "hijack.noThirdPartyRegistrant", "hijack.legalAdvice"],
+      };
+    },
+  },
+];
+
+/** Builds one page: the static definition plus the rendered content and the facts it read. */
+function buildAnswer(answer) {
+  const ctx = createContext();
+  const content = answer.build(ctx);
+  for (const id of content.extraFacts || []) ctx.fact(id);
+  return { ...answer, ...content, pillar: answer.pillar || PILLAR, published: answer.published || PUBLISHED, modified: answer.modified || MODIFIED, usedFacts: [...ctx.used] };
+}
+
+const BUILT = new Map(ANSWERS.map((answer) => [answer.slug, buildAnswer(answer)]));
+
+function getAnswer(slug) {
+  return BUILT.get(slug) || null;
+}
+
+function listAnswers() {
+  return [...BUILT.values()];
+}
+
+function listAnswersForPillar(pillar) {
+  return listAnswers().filter((answer) => answer.pillar === pillar);
+}
+
+module.exports = { ANSWERS, PUBLISHED, MODIFIED, PILLAR, getAnswer, listAnswers, listAnswersForPillar };

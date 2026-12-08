@@ -3,6 +3,14 @@ const { listSitemapCandidates } = require("./candidate-store/durable-candidates"
 const { toAbsolutePublicUrl } = require("./public-url");
 const { listGuideSlugs, getGuide, MODIFIED: GUIDES_MODIFIED } = require("./guides/guide-content");
 const { listPublishedPosts, renderPost, blogPostPath } = require("./blog/posts");
+const { listAnswers } = require("./answers/answers-content");
+
+// /answers and every answer page, with the page's last update as lastmod.
+function listAnswerSitemapEntries(answers = listAnswers()) {
+  if (!answers.length) return [];
+  const newest = answers.map((answer) => answer.modified).sort().at(-1);
+  return [{ pathname: "/answers", lastmod: newest }, ...answers.map((answer) => ({ pathname: `/answers/${answer.slug}`, lastmod: answer.modified }))];
+}
 
 // Approved blog posts only; /blog itself is listed once at least one is approved.
 function listBlogSitemapEntries(posts = listPublishedPosts()) {
@@ -74,6 +82,7 @@ function getCoreSitemapPaths() {
     "/guides",
     ...listGuideSlugs().map((slug) => `/guides/${slug}`),
     ...listBlogSitemapEntries().map((entry) => entry.pathname),
+    ...listAnswerSitemapEntries().map((entry) => entry.pathname),
     // Auction hubs: /auctions always, sub-hubs only while they list enough
     // running auctions to be worth indexing.
     ...listIndexableHubEntries().map((entry) => entry.pathname),
@@ -158,7 +167,7 @@ function guideLastmod(pathname) {
 function buildCoreSitemapEntries(options = {}) {
   // Hub lastmod is when the auction data was fetched.
   const hubLastmod = new Map(listIndexableHubEntries().map((entry) => [entry.pathname, formatLastmod(entry.lastmod)]));
-  const blogLastmod = new Map(listBlogSitemapEntries().map((entry) => [entry.pathname, entry.lastmod]));
+  const blogLastmod = new Map([...listBlogSitemapEntries(), ...listAnswerSitemapEntries()].map((entry) => [entry.pathname, entry.lastmod]));
   return getCoreSitemapPaths().map((pathname) => ({
     pathname: toAbsolutePublicUrl(pathname, options),
     lastmod: hubLastmod.has(pathname)
@@ -245,6 +254,7 @@ function resolveSitemapResponse(pathname, options = {}) {
 }
 
 module.exports = {
+  listAnswerSitemapEntries,
   SITEMAP_INDEX_CHILDREN,
   getCoreSitemapPaths,
   getIntentSitemapPaths,

@@ -15,6 +15,11 @@ function getFact(id) {
   return fact;
 }
 
+/** Fact ids in a group: the same measure across providers (e.g. every .com restore price read). */
+function groupFacts(group) {
+  return EVIDENCE.facts.filter((fact) => fact.group === group).map((fact) => fact.id);
+}
+
 /** $90, $100.92, $0.20: whole dollars without cents, otherwise two decimals. */
 function usd(value) {
   const number = Number(value);
@@ -63,4 +68,4 @@ function createContext() {
   return ctx;
 }
 
-module.exports = { EVIDENCE, SOURCES, FACTS, NOT_VERIFIED, getFact, usd, range, numbersIn, createContext };
+module.exports = { EVIDENCE, SOURCES, FACTS, NOT_VERIFIED, getFact, groupFacts, usd, range, numbersIn, createContext };

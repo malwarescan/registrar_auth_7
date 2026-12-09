@@ -11,8 +11,15 @@ function mdSource(source, linkOwner) {
   return !linkOwner && isOwnerUrl(source.url) ? source.label : `[${source.label}](${source.url})`;
 }
 
+// Inline text: a string, or an array of strings and { text, href } links.
+function mdInline(value) {
+  if (Array.isArray(value)) return value.map(mdInline).join("");
+  if (value && typeof value === "object" && value.href) return `[${value.text}](${value.href})`;
+  return String(value ?? "");
+}
+
 function cell(value) {
-  return String(value ?? "").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+  return mdInline(value).replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
 }
 
 function mdTable(headers, rows) {
@@ -60,10 +67,10 @@ function mdCard(card, index, linkOwner) {
 
 function mdSection(section, linkOwner) {
   const out = [`## ${section.heading}`];
-  (section.lead || []).forEach((text) => out.push(text));
+  (section.lead || []).forEach((text) => out.push(mdInline(text)));
   const paragraphs = section.paragraphs || [];
   if (section.ordered) {
-    paragraphs.forEach((text) => out.push(text));
+    paragraphs.forEach((text) => out.push(mdInline(text)));
     out.push(mdList(section.ordered, true));
   }
   if (section.list) out.push(mdList(section.list));
@@ -71,7 +78,7 @@ function mdSection(section, linkOwner) {
   if (section.micro) out.push(mdMicroTable(section.micro));
   if (section.picks) out.push(mdList(section.picks.map((pick) => `**${pick.name}:** ${pick.text}`)));
   if (section.cards) section.cards.forEach((card, index) => out.push(mdCard(card, index, linkOwner)));
-  if (!section.ordered) paragraphs.forEach((text) => out.push(text));
+  if (!section.ordered) paragraphs.forEach((text) => out.push(mdInline(text)));
   const sources = mdSources(section, linkOwner);
   if (sources) out.push(sources);
   return out.join("\n\n");

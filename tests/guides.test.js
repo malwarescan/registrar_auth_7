@@ -186,7 +186,7 @@ test("backorder guide: harness layout, sourced platform facts and monitored answ
     }
   }
   assert.match(opening, /href="#cost"/);
-  assert.equal(guide.answer[2], "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and where each platform fits best.");
+  assert.equal(guide.answer[2], "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and who each platform is for.");
   assert.match(html, /URL Snatcher is run by NameSilo/);
   // "The short version" is the first section and holds a table.
   assert.equal(guide.sections[0].heading, "The short version");
@@ -374,4 +374,64 @@ test("guides: the site footer names NameSilo without a link and carries no hub l
   assert.match(footer, /is run by NameSilo\. <a href="\/about\/">/);
   assert.doesNotMatch(footer, /href="https?:\/\//);
   assert.doesNotMatch(footer, /namemog|tldeezy|snatch\.auction|tld\.reviews|namesilo\.com/i);
+});
+
+// GSC queries (Nov 12-Dec 9): "backorder domain", "backorder a domain name",
+// "best domain backorder service", "dropcatch backorder". Answer them first.
+test("backorder guide: definition lead, services compared table and search-matched FAQ", () => {
+  const { SERVICES_COMPARED, PLATFORMS, NOT_VERIFIED } = require("../server/guides/backorder-platforms");
+  const { SOURCES } = require("../server/guides/guide-content");
+  const { renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+  const guide = GUIDES.find((item) => item.slug === "what-is-a-domain-backorder");
+  const html = renderGuidePage(guide.slug, BASE);
+  const md = renderGuideMarkdown(guide.slug, BASE);
+
+  // Lead: a direct definition and the verified prices within the first ~60 words.
+  assert.match(guide.answer[0], /^A domain backorder is /);
+  const first60 = guide.answer[0].split(/\s+/).slice(0, 66).join(" ");
+  for (const price of ["$99", "20% commission"]) assert.ok(first60.includes(price), price);
+  assert.match(guide.answer[0], /DropCatch and Dynadot prices are not verified/);
+
+  // Table: every service the repo has data for, each with a source and a checked date.
+  const section = guide.sections.find((item) => item.id === "services-compared");
+  assert.equal(section.heading, "Backorder services compared");
+  assert.equal(guide.sections[1], section);
+  const names = section.table.rows.map((row) => row[0]);
+  for (const platform of PLATFORMS) assert.ok(names.includes(platform.name), platform.name);
+  for (const name of ["GoDaddy", "Name.com", "NameJet", "SnapNames"]) assert.ok(names.includes(name), name);
+  for (const row of SERVICES_COMPARED) {
+    assert.ok(SOURCES[row.source.key], row.name);
+    assert.match(row.checked, /^\d{1,2} [A-Z][a-z]{2} 2026$/);
+    // A verified price must match the platform's sourced "when you win" fact.
+    const platform = PLATFORMS.find((item) => item.key === row.platform);
+    if (platform && !row.price.startsWith(NOT_VERIFIED)) {
+      for (const figure of row.price.match(/\$\d+|\d+%/g) || []) assert.ok(platform.facts.win.value.includes(figure), `${row.name} ${figure}`);
+    }
+    if (platform && row.successOnly.startsWith("Yes")) assert.match(platform.facts.upfront.value, /^None/, row.name);
+  }
+  // Ordered by the stated rule (group, then alphabetical) with ties named.
+  const sorted = [...SERVICES_COMPARED].sort((a, b) => a.group - b.group || a.name.localeCompare(b.name));
+  assert.deepEqual(SERVICES_COMPARED.map((row) => row.name), sorted.map((row) => row.name));
+  assert.match(section.lead.join(" "), /Ranking rule:/);
+  assert.match(section.lead.join(" "), /Ties: catch\.club and Park\.io/);
+  assert.ok(html.includes('class="guide-table guide-services"'));
+  assert.match(md, /\| Service \| Price if the catch succeeds \| Charged only on success\? \| Source \| Checked \|/);
+
+  // Sister-site link, in the HTML and the Markdown copy.
+  assert.ok(html.includes('<a href="https://backorderguide.com/backorder-services-compared">full comparison of backorder services</a>'));
+  assert.ok(md.includes("[full comparison of backorder services](https://backorderguide.com/backorder-services-compared)"));
+
+  // FAQ mirrors the searches; 25-65 words each; JSON-LD matches the visible text.
+  const questions = guide.faqs.map((faq) => faq.q);
+  for (const q of ["How do I backorder a domain?", "How much does a domain backorder cost?", "Which domain backorder service should I use?", "What is a DropCatch backorder?"]) {
+    assert.ok(questions.includes(q), q);
+  }
+  for (const faq of guide.faqs) {
+    const words = faq.a.split(/\s+/).length;
+    assert.ok(words >= 25 && words <= 65, `${faq.q}: ${words} words`);
+    assert.ok(html.includes(`<p>${faq.a.replace(/&/g, "&amp;").replace(/'/g, "&#39;")}</p>`), faq.q);
+  }
+  const faqNode = jsonLdBlocks(html).find((block) => block["@type"] === "FAQPage");
+  assert.deepEqual(faqNode.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]), guide.faqs.map((faq) => [faq.q, faq.a]));
+  assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>/g, ""), /\bbest\b/i);
 });

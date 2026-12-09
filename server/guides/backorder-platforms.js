@@ -171,6 +171,100 @@ const SUMMARY_ONLY = [
   { name: "GoDaddy", cells: ["Stopped selling backorders on 8 August 2024", "Not applicable", "Not applicable"] },
 ];
 
+// "Backorder services compared": every backorder service this repo has data
+// for, one row each. Ranking rule (stated on the page): services that charge
+// only on a successful catch AND have a verified price come first, then
+// pay-on-catch services whose price is not verified, then services whose
+// terms are not verified, then services that no longer sell backorders.
+// Rows in the same group are ties and are listed alphabetically. A percentage
+// commission and a flat fee cannot be put in one order, so catch.club and
+// Park.io tie. Each row names the SOURCES key and the date it was checked.
+const SERVICES_COMPARED = [
+  {
+    group: 1,
+    name: "catch.club (NameSilo)",
+    platform: "catchclub",
+    price: "20% commission plus the domain's registration cost",
+    successOnly: "Yes (account must be prefunded)",
+    source: { key: "catchclubResolved", text: "NameSilo blog" },
+    checked: "30 Nov 2026",
+  },
+  {
+    group: 1,
+    name: "Park.io",
+    platform: "parkio",
+    price: "$99 per domain, registration included (no .com)",
+    successOnly: "Yes",
+    source: { key: "parkioPricing", text: "park.io/pricing" },
+    checked: "30 Nov 2026",
+  },
+  {
+    group: 2,
+    name: "DropCatch",
+    platform: "dropcatch",
+    price: `${NOT_VERIFIED} (varies by TLD; first-year registration included)`,
+    successOnly: "Yes",
+    source: { key: "dropcatchBackorders", text: "DropCatch backorders" },
+    checked: "30 Nov 2026",
+  },
+  {
+    group: 2,
+    name: "Dynadot",
+    platform: "dynadot",
+    price: `${NOT_VERIFIED} (price list returned a bot challenge)`,
+    successOnly: "Yes",
+    source: { key: "dynadotGuide", text: "Dynadot backorder guide" },
+    checked: "30 Nov 2026",
+  },
+  {
+    group: 3,
+    name: "Name.com",
+    price: NOT_VERIFIED,
+    successOnly: NOT_VERIFIED,
+    source: { key: "namecomBackorder", text: "Name.com help" },
+    checked: "30 Nov 2026",
+  },
+  {
+    group: 3,
+    name: "NameJet",
+    price: `${NOT_VERIFIED} (bot challenge)`,
+    successOnly: NOT_VERIFIED,
+    source: { key: "namejet", text: "namejet.com" },
+    checked: "10 Nov 2026",
+  },
+  {
+    group: 3,
+    name: "SnapNames",
+    price: `${NOT_VERIFIED} (bot challenge)`,
+    successOnly: NOT_VERIFIED,
+    source: { key: "snapnames", text: "snapnames.com" },
+    checked: "30 Nov 2026",
+  },
+  {
+    group: 4,
+    name: "GoDaddy",
+    price: "No longer sold (new backorders stopped 8 August 2024)",
+    successOnly: "Not applicable",
+    source: { key: "godaddyBackorderEnd", text: "GoDaddy announcement" },
+    checked: "9 Nov 2026",
+  },
+];
+
+// sources: the SOURCES map from guide-content (passed in to avoid a require cycle).
+function servicesComparedTable(sources) {
+  return {
+    className: "guide-services",
+    headers: ["Service", "Price if the catch succeeds", "Charged only on success?", "Source", "Checked"],
+    rows: SERVICES_COMPARED.map((row) => [
+      row.name,
+      row.price,
+      row.successOnly,
+      { text: row.source.text, href: sources[row.source.key].url, source: true },
+      row.checked,
+    ]),
+  };
+}
+
 function factValue(platform, key) {
   return platform.facts[key]?.value ?? NOT_VERIFIED;
 }
@@ -213,4 +307,4 @@ function platformCards() {
   }));
 }
 
-module.exports = { NOT_VERIFIED, FACT_ROWS, PLATFORMS, SUMMARY_ONLY, shortVersionTable, platformCards };
+module.exports = { NOT_VERIFIED, FACT_ROWS, PLATFORMS, SUMMARY_ONLY, SERVICES_COMPARED, shortVersionTable, servicesComparedTable, platformCards };

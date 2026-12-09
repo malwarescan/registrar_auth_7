@@ -83,12 +83,24 @@ function renderSnapshotSection(meta, kind = "bid-count") {
   return kind === "opening-bids" ? renderOpeningBidSection(meta, label) : renderBidCountSection(meta, label);
 }
 
+// Inline text: a plain string, or an array of strings and { text, href }
+// links (a source link when source: true). Everything is escaped.
+function renderInline(value) {
+  if (Array.isArray(value)) return value.map(renderInline).join("");
+  if (value && typeof value === "object" && value.href) {
+    const rel = value.source ? ' rel="nofollow noopener"' : "";
+    return `<a href="${escapeHtml(value.href)}"${rel}>${escapeHtml(value.text)}</a>`;
+  }
+  return escapeHtml(value);
+}
+
 function renderTable(table) {
   const head = table.headers.map((cell) => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
   const rows = table.rows
-    .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+    .map((row) => `<tr>${row.map((cell) => `<td>${renderInline(cell)}</td>`).join("")}</tr>`)
     .join("");
-  return `<div class="guide-table"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const cls = table.className ? `guide-table ${table.className}` : "guide-table";
+  return `<div class="${escapeHtml(cls)}"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderList(items, ordered = false) {
@@ -152,11 +164,11 @@ function renderSection(section, linkOwner) {
   const id = section.id ? ` id="${escapeHtml(section.id)}"` : "";
   const parts = [`<h2${id}>${escapeHtml(section.heading)}</h2>`];
   // Lead paragraphs answer the heading first, before any list or table.
-  (section.lead || []).forEach((text) => parts.push(`<p>${escapeHtml(text)}</p>`));
+  (section.lead || []).forEach((text) => parts.push(`<p>${renderInline(text)}</p>`));
   const paragraphs = section.paragraphs || [];
   // Lead-in paragraphs precede ordered steps; otherwise notes follow the table.
   if (section.ordered) {
-    paragraphs.forEach((text) => parts.push(`<p>${escapeHtml(text)}</p>`));
+    paragraphs.forEach((text) => parts.push(`<p>${renderInline(text)}</p>`));
     parts.push(renderList(section.ordered, true));
   }
   if (section.list) parts.push(renderList(section.list));
@@ -170,7 +182,7 @@ function renderSection(section, linkOwner) {
     );
   }
   if (section.cards) parts.push(section.cards.map((card, index) => renderCard(card, index, linkOwner)).join("\n"));
-  if (!section.ordered) paragraphs.forEach((text) => parts.push(`<p>${escapeHtml(text)}</p>`));
+  if (!section.ordered) paragraphs.forEach((text) => parts.push(`<p>${renderInline(text)}</p>`));
   parts.push(renderSectionSources(section, linkOwner));
   return `<section class="guide-section">${parts.join("\n")}</section>`;
 }
@@ -260,7 +272,14 @@ const PAGE_STYLES = `
       .guide-card h4 { font-size: 1rem; margin: 14px 0 4px; }
       .guide-chips { list-style: none; padding: 0; font-size: 14px; }
       .guide-chips li { margin: 0 0 6px; }
-      .guide-micro th[scope="row"] { background: #fafafa; font-weight: normal; width: 40%; }`;
+      .guide-micro th[scope="row"] { background: #fafafa; font-weight: normal; width: 40%; }
+      .guide-services table { table-layout: fixed; }
+      .guide-services td { overflow-wrap: anywhere; }
+      .guide-services th:nth-child(1) { width: 17%; }
+      .guide-services th:nth-child(2) { width: 33%; }
+      .guide-services th:nth-child(3) { width: 18%; }
+      .guide-services th:nth-child(4) { width: 18%; }
+      .guide-services th:nth-child(5) { width: 14%; }`;
 
 // "Copy page" copies the Markdown version (/guides/<slug>.md). The page itself
 // is complete without JavaScript; the button only adds a clipboard shortcut.

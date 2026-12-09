@@ -1,7 +1,7 @@
 // Decision guides served at /guides/<slug>. Facts are general and sourced;
 // platform-specific rules are attributed to the platform that publishes them.
 
-const { shortVersionTable, platformCards } = require("./backorder-platforms");
+const { shortVersionTable, servicesComparedTable, platformCards } = require("./backorder-platforms");
 const { CUSTODY_SOURCES, custodyMicroTable, custodySourceNotes, custodySourceKeys, registrarCards } = require("./registrar-custody");
 
 const PUBLISHED = "2026-11-04";
@@ -75,6 +75,10 @@ const SOURCES = {
   snapnames: {
     label: "SnapNames (returned a bot challenge, HTTP 403, on 30 November 2026; not verified)",
     url: "https://www.snapnames.com/",
+  },
+  namejet: {
+    label: "NameJet (returned a bot challenge, HTTP 403, on 10 November 2026; not verified)",
+    url: "https://www.namejet.com/",
   },
   parkioPricing: {
     label: "Park.io: Pricing ($99 per backordered domain; card charged only if you get the domain)",
@@ -154,14 +158,14 @@ const GUIDES = [
     question: "How does a domain backorder work?",
     title: "How Does a Domain Backorder Work? Costs, Auctions and Where the Domain Lands",
     description:
-      "A domain backorder asks a drop-catcher to register a name the moment the registry deletes it. See the 30-day redemption and 5-day pending delete, what DropCatch, catch.club, Dynadot and Park.io charge when you win, and where the domain lands.",
+      "A domain backorder is a request to a drop-catcher to register a name the moment the registry deletes it. Backorder services compared: what catch.club, DropCatch, Dynadot and Park.io charge, auctions, and where the domain lands.",
     answer: [
-      "A domain backorder asks a drop-catching service to register a domain as soon as the registry releases it after deletion. At DropCatch, catch.club, Dynadot and Park.io, a failed catch costs nothing. If several people backorder the same domain at the service that catches it, an auction can determine who gets it.",
+      "A domain backorder is a request to a drop-catching service to register a domain the moment the registry deletes it. Placing one is free at catch.club, DropCatch, Dynadot and Park.io, and each charges only if the catch succeeds: catch.club (NameSilo) a 20% commission plus registration, Park.io $99 with registration included (no .com). DropCatch and Dynadot prices are not verified. Contested names go to auction.",
       "A deleted .com domain normally spends 30 days in redemption and 5 days in pending delete before the registry releases it. Count those 35 days from deletion, because the owner may still renew or the registrar may auction the expired domain before it reaches deletion.",
-      "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and where each platform fits best.",
+      "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and who each platform is for.",
     ],
     answerEvidence: [
-      { sources: ["dropcatchBackorders", "catchclubResolved", "dynadotPlaceBackorder", "parkioSupport"], checked: "30 November 2026" },
+      { sources: ["catchclubResolved", "dropcatchBackorders", "dynadotPlaceBackorder", "dynadotGuide", "parkioPricing", "parkioSupport"], checked: "30 November 2026" },
       { sources: ["icannExpiryFaq", "icannErrp"], checked: "9 November 2026" },
     ],
     disclosure:
@@ -182,6 +186,18 @@ const GUIDES = [
         ],
         sources: ["catchclubResolved", "catchclubHiw", "dropcatchBackorders", "dropcatchAuctions", "dropcatchFaq", "dynadotPlaceBackorder", "dynadotBackorderAuction", "parkioPricing", "parkioSupport", "parkioHome", "snapnames", "godaddyBackorderEnd"],
         checked: "30 November 2026",
+      },
+      {
+        id: "services-compared",
+        heading: "Backorder services compared",
+        lead: [
+          "Every backorder service we have checked, with the price you pay when the catch succeeds. Ranking rule: services that charge only on a successful catch and publish a price we verified come first, then pay-on-success services whose price we could not verify, then services whose terms we could not verify, then services that no longer sell backorders. Rows in the same group are ties, listed alphabetically.",
+          "Ties: catch.club and Park.io (a percentage commission and a flat $99 cannot be put in one order, and Park.io does not list .com); DropCatch and Dynadot; Name.com, NameJet and SnapNames.",
+        ],
+        table: servicesComparedTable(SOURCES),
+        paragraphs: [
+          ["For refund terms and the extensions each service lists, see this ", { text: "full comparison of backorder services", href: "https://backorderguide.com/backorder-services-compared" }, " on backorderguide.com."],
+        ],
       },
       {
         id: "cost",
@@ -304,27 +320,27 @@ const GUIDES = [
       "Look up the domain's registrar and status in ICANN Lookup. If the name is listed in that registrar's expired-domain auction, bid there; if it is in redemption or pending delete, place a backorder with a service that charges only on success and write down your maximum bid before any follow-up auction starts.",
     faqs: [
       {
-        q: "How much does it cost to backorder a domain?",
-        a: "At DropCatch, Park.io, Dynadot and catch.club you pay only if the service catches the name. DropCatch says its price varies by TLD (current figure not verified); Park.io charges $99 with the registration included for the extensions it lists; NameSilo's catch.club charges a 20% commission plus the registration cost. If several people backorder the same name, it goes to an auction and you pay your winning bid.",
+        q: "How do I backorder a domain?",
+        a: "Look up the domain's registrar and status in ICANN Lookup. If it is in redemption or pending delete, open an account at a drop-catching service and place a backorder on the exact name. catch.club asks you to prefund your account; Dynadot needs $5 in account balance or a $5+ order in the last 365 days. Decide your maximum bid in case others backorder it too.",
+      },
+      {
+        q: "How much does a domain backorder cost?",
+        a: "Placing one is free at catch.club, DropCatch, Dynadot and Park.io, and each charges only if it catches the name. Park.io charges $99 with registration included (its extensions exclude .com); catch.club charges a 20% commission plus the registration cost. DropCatch and Dynadot prices are not verified. If several people backorder the same name, you pay your winning auction bid instead.",
+      },
+      {
+        q: "Which domain backorder service should I use?",
+        a: "Choose by rule: a service that charges only on a successful catch and covers your extension. Park.io lists no .com, so it is out for .com names. Then compare the verified price and where a won name lands: NameBright for DropCatch, your Dynadot account, or catch.club custody for 60 days. For a valuable name, backorder at several pay-on-success services.",
+      },
+      {
+        q: "What is a DropCatch backorder?",
+        a: "A DropCatch backorder asks DropCatch to register a name when it drops, using its own network of registrars. Placing it is free and you are charged only if DropCatch secures the domain; the price depends on the TLD (not verified here) and includes the first-year registration. If others backordered it, a public 3-to-5-day auction decides. Won names are managed at NameBright.com.",
       },
       {
         q: "Is a domain backorder a guarantee that I get the domain?",
         a: "No. A domain backorder only gives a service permission to try to register the name when it drops. The owner can renew, the registrar can sell the name first, or another drop-catcher can win the race.",
       },
-      {
-        q: "Can I backorder the same domain at more than one service?",
-        a: "Yes. Each drop-catching service races separately with its own registrar connections, so backorders at several services raise your chance of a catch. Use only services that charge on success, or you may pay more than once.",
-      },
-      {
-        q: "Where does the domain go after a backorder succeeds?",
-        a: "It depends on the service. DropCatch domains are managed at NameBright.com, Dynadot places a won name in your Dynadot account, Park.io keeps it in your Park.io account, and catch.club manages a caught name for the first 60 days before delivering it to your account at its registrar partner.",
-      },
-      {
-        q: "Does a domain caught by a backorder keep its original age?",
-        a: "No. A domain caught after it drops is a new registration with a new creation date. A domain bought in a registrar expired-domain auction before deletion keeps its creation date.",
-      },
     ],
-    sources: ["icannExpiryFaq", "icannErrp", "catchclubResolved", "catchclubHiw", "dropcatchBackorders", "dropcatchDiscountClub", "dropcatchAuctions", "dropcatchFaq", "dropcatchAbout", "dynadotPlaceBackorder", "dynadotBackorderAuction", "dynadotGuide", "dynadotAccountLock", "parkioPricing", "parkioSupport", "parkioHome", "snapnames", "godaddyBackorderEnd", "namecomBackorder", "namesiloFaq", "godaddyTimeline", "icannLookup"],
+    sources: ["icannExpiryFaq", "icannErrp", "catchclubResolved", "catchclubHiw", "dropcatchBackorders", "dropcatchDiscountClub", "dropcatchAuctions", "dropcatchFaq", "dropcatchAbout", "dynadotPlaceBackorder", "dynadotBackorderAuction", "dynadotGuide", "dynadotAccountLock", "parkioPricing", "parkioSupport", "parkioHome", "snapnames", "namejet", "godaddyBackorderEnd", "namecomBackorder", "namesiloFaq", "godaddyTimeline", "icannLookup"],
     related: ["how-do-expired-domain-auctions-work", "how-to-check-an-expired-domain-before-bidding", "what-is-a-reserve-price-in-a-domain-auction"],
   },
   {

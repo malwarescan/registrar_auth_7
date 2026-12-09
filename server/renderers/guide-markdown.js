@@ -84,7 +84,11 @@ function renderGuideMarkdown(slug, baseUrl) {
   const linkOwner = guide.linkOwner === true;
   const byline = guide.byline ? `By ${guide.byline} · Last updated` : `${SITE_NAME} · Updated`;
   const out = [`# ${guide.question}`, `_${byline} ${guide.modified || MODIFIED} · ${url}_`];
-  guide.answer.forEach((text) => out.push(text));
+  guide.answer.forEach((text, index) => {
+    out.push(text);
+    const evidence = guide.answerEvidence?.[index];
+    if (evidence) out.push(mdSources(evidence, linkOwner));
+  });
   if (guide.disclosure) out.push(`> ${guide.disclosure}`);
   // Hubs: "The short version" first, then key facts, then the other sections.
   const [first, ...rest] = guide.sections;

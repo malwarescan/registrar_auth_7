@@ -176,6 +176,16 @@ test("backorder guide: harness layout, sourced platform facts and monitored answ
   const html = renderGuidePage(guide.slug, BASE);
   // Three-paragraph opening, contract sentence last, disclosure visible.
   assert.equal(guide.answer.length, 3);
+  const opening = html.slice(html.indexOf('<p class="guide-answer">'), html.indexOf('id="short-version"'));
+  const markdown = require("../server/renderers/guides-renderer").renderGuideMarkdown(guide.slug, BASE);
+  for (const block of guide.answerEvidence) {
+    assert.ok(opening.includes(block.checked), block.checked);
+    for (const key of block.sources) {
+      assert.ok(opening.includes(SOURCES[key].url), key);
+      assert.ok(markdown.slice(0, markdown.indexOf("## The short version")).includes(SOURCES[key].url), key);
+    }
+  }
+  assert.match(opening, /href="#cost"/);
   assert.equal(guide.answer[2], "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and where each platform fits best.");
   assert.match(html, /URL Snatcher is run by NameSilo/);
   // "The short version" is the first section and holds a table.

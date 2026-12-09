@@ -488,7 +488,12 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
       <article>
         <h1>${escapeHtml(guide.question)}</h1>
         ${renderPageActions(guide.slug)}
-        ${guide.answer.map((text, index) => `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>`).join("\n        ")}
+        ${guide.answer.map((text, index) => {
+          const evidence = guide.answerEvidence?.[index];
+          return `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>` +
+            (evidence ? renderSectionSources(evidence, linkOwner) : "");
+        }).join("\n        ")}
+        ${guide.answerEvidence ? `<nav aria-label="Backorder guide sections"><a href="#cost">Backorder fees</a> · <a href="#redemption-pending-delete">Expiration and deletion timeline</a></nav>` : ""}
         ${guide.disclosure ? `<p class="guide-disclosure">${escapeHtml(guide.disclosure)}</p>` : ""}
         <p class="guide-meta">Updated ${escapeHtml(guide.modified || MODIFIED)}.</p>
         ${guide.sections.map((section) => renderSection(section, linkOwner)).join("\n        ")}

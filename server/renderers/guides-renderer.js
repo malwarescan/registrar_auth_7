@@ -233,6 +233,10 @@ const PAGE_STYLES = `
       .guide-crumbs a, .guide-main a { color: #0044ff; }
       .guide-main h1 { margin: 0 0 16px; font-size: 2rem; line-height: 1.2; }
       .guide-answer { font-size: 1.08rem; color: #1f2937; }
+      .citation-guide h1 { max-width: 25ch; font-size: clamp(1.9rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -.04em; }
+      .citation-guide .guide-answer { padding: 18px 20px; background: #2c2532; color: #faf2f6; border-radius: 4px; }
+      .citation-guide .guide-answer a { color: #f8cce8; }
+      .citation-guide .guide-sources { padding-top: 12px; border-top: 1px solid #d7d1d5; }
       .guide-meta { font-size: 13px; color: #6b7280; }
       .guide-section { margin: 32px 0; }
       .guide-section h2 { margin: 0 0 12px; font-size: 1.35rem; }
@@ -298,7 +302,7 @@ function renderDocument({ title, description, canonical, schemas, body, currentS
     nodes: schemas,
     extraHead,
     styles: PAGE_STYLES,
-    body: `    <main class="guide-main">
+    body: `    <main class="guide-main${["expired-domains-backorder-guide", "what-is-a-domain-backorder"].includes(currentSlug) ? " citation-guide" : ""}">
 ${body}
     </main>
     ${renderGuidesNav(currentSlug)}`,

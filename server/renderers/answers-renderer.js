@@ -1,6 +1,7 @@
 // /answers: one server-rendered page per question (server/answers/answers-content.js),
 // its Markdown copy at /answers/<slug>.md, and the /answers index grouped by pillar guide.
 const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
+const { blankFiller } = require("../blank-cell");
 const { SITE_NAME, orgId, websiteId } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
 const { getGuide } = require("../guides/guide-content");
@@ -97,12 +98,12 @@ const COPY_PAGE_SCRIPT = `<script>document.addEventListener("click",function(e){
 function disclosureText(answer) {
   const namesSilo = /NameSilo|catch\.club/.test(JSON.stringify(answer.table.rows));
   return `Disclosure: ${SITE_NAME} is run by NameSilo, which also runs NameSilo's expired-domain auctions and the catch.club backorder service.${
-    namesSilo ? " NameSilo appears in this answer under the same rules as every other provider, including where its values are Not verified." : ""
+    namesSilo ? " NameSilo appears in this answer under the same rules as every other provider, including blank cells where no source states a value." : ""
   } Rows are alphabetical and nothing is ranked.`;
 }
 
 function howCheckedText(answer) {
-  return `Every value comes from the provider's, registry's or ICANN's own page, fetched with curl on ${checkedDate(answer)}. Pages that answered with a bot challenge or HTTP 403 were not bypassed, so their cells read Not verified, and a value a page does not state is Not verified rather than guessed.`;
+  return `Every value comes from the provider's, registry's or ICANN's own page, fetched with curl on ${checkedDate(answer)}. Pages that answered with a bot challenge or HTTP 403 were not bypassed, and a value no page states is left blank rather than guessed.`;
 }
 
 function renderTableHtml(answer, linkOwner) {
@@ -112,7 +113,7 @@ function renderTableHtml(answer, linkOwner) {
     .map((row) => {
       const [name, ...cells] = row.cells;
       const source = `${row.sources.map((key) => sourceHtml(key, linkOwner)).join("; ")} (checked ${escapeHtml(rowChecked(row))})`;
-      return `<tr><th scope="row">${escapeHtml(name)}</th>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}<td class="answer-source">${source}</td></tr>`;
+      return `<tr><th scope="row">${escapeHtml(name)}</th>${cells.map((cell) => `<td>${escapeHtml(blankFiller(cell))}</td>`).join("")}<td class="answer-source">${source}</td></tr>`;
     })
     .join("");
   return `<table><caption>${escapeHtml(table.caption)}</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -248,7 +249,7 @@ function renderAnswerMarkdown(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
   const pillarMd = `Full comparison: [${pillar.question}](${baseUrl}/guides/${pillar.slug})`;
   const { table } = answer;
   const columns = [...table.columns, "Source, checked"];
-  const rows = table.rows.map((row) => [...row.cells, `${row.sources.map((key) => sourceMd(key, linkOwner)).join("; ")} (checked ${rowChecked(row)})`]);
+  const rows = table.rows.map((row) => [...row.cells.map(blankFiller), `${row.sources.map((key) => sourceMd(key, linkOwner)).join("; ")} (checked ${rowChecked(row)})`]);
   const out = [
     `# ${answer.question}`,
     `_By ${SITE_NAME} · Checked ${checkedDate(answer)} · Last updated ${answer.modified} · ${answerUrl(baseUrl, slug)}_`,
@@ -293,7 +294,7 @@ function renderAnswersIndexPage(baseUrl = DEFAULT_PUBLIC_BASE_URL) {
     .join("\n      ");
   const body = `      <p class="guide-crumbs"><a href="/">Home</a> › Answers</p>
       <h1>Answers about expired domains, backorders and domain recovery</h1>
-      <p class="guide-answer">Each answer takes one question people ask about expired, deleted, hijacked or stuck domains and answers it from official pages: ICANN policies, registry pages and each registrar's or service's own price and help pages, with the date each was checked. Values a page does not state are marked Not verified.</p>
+      <p class="guide-answer">Each answer takes one question people ask about expired, deleted, hijacked or stuck domains and answers it from official pages: ICANN policies, registry pages and each registrar's or service's own price and help pages, with the date each was checked. A value no page states is left blank.</p>
       ${groups}`;
   const schemas = [
     {

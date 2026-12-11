@@ -2,6 +2,7 @@
 // opens with the H1 and the direct-answer lead, then the page actions, byline
 // and contents, the body, the Sources list, and the disclosure last.
 const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
+const { blankFiller } = require("../blank-cell");
 const { SITE_NAME, OPERATOR_NAME, orgId, websiteId } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
 const { BLOG_PATH, listPosts, getPost, blogPostPath, renderPost } = require("../blog/posts");
@@ -109,7 +110,7 @@ function blockHtml(block) {
         .map((row, index) => {
           // rowTags (computed tag slugs per row) become data-tags on the row.
           const tags = block.rowTags?.[index] || [];
-          return `<tr${tags.length ? ` data-tags="${escapeHtml(tags.join(" "))}"` : ""}>${row.map((cell) => `<td>${inlineHtml(cell)}</td>`).join("")}</tr>`;
+          return `<tr${tags.length ? ` data-tags="${escapeHtml(tags.join(" "))}"` : ""}>${row.map((cell) => `<td>${inlineHtml(blankFiller(cell))}</td>`).join("")}</tr>`;
         })
         .join("")}</tbody></table></div>`;
     case "code":
@@ -183,7 +184,7 @@ function blockMarkdown(block, baseUrl) {
         "",
         `| ${block.columns.map(mdCell).join(" | ")} |`,
         `|${block.columns.map(() => "---").join("|")}|`,
-        ...block.rows.map((row) => `| ${row.map((cell) => mdCell(inlineMarkdown(cell, baseUrl))).join(" | ")} |`),
+        ...block.rows.map((row) => `| ${row.map((cell) => mdCell(inlineMarkdown(blankFiller(cell), baseUrl))).join(" | ")} |`),
       ].join("\n");
     case "code":
       return `${block.caption}\n\n\`\`\`${block.language}\n${block.code}\n\`\`\``;

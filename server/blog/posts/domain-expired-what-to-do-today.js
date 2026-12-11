@@ -86,7 +86,7 @@ module.exports = {
               `.co in its ${val("co.rgpDays")}-day redemption period, or .io in redemption, at Dynadot`,
               `Restore at ${usd(co.restore)} for .co or ${usd(io.restore)} for .io`,
               `Dynadot's pricing page lists both restore prices ${cite("dynadotTlds")}; the .CO Registry publishes a ${val("co.rgpDays")}-day redemption and ${val("co.pendingDeleteDays")}-day pending delete ${cite("coRegistrarGuide")}`,
-              "For .io the registry's own lifecycle is Not verified, so ask the registrar how many redemption days remain",
+              "For .io, ask the registrar how many redemption days remain",
             ],
             [
               `.com, .net or .org in the ${pd}-day pending delete`,

@@ -1,4 +1,5 @@
 const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
+const { blankFiller } = require("../blank-cell");
 const { getAuctionDataMeta } = require("../candidate-store/auction-snapshot");
 const { describeAuctionData } = require("./auction-data-label");
 const { GUIDES, HUBS, SOURCES, PUBLISHED, MODIFIED, getGuide } = require("../guides/guide-content");
@@ -104,7 +105,7 @@ function renderTable(table) {
     .map((row, index) => {
       const tags = table.rowTags?.[index] || [];
       const attr = tags.length ? ` data-tags="${escapeHtml(tags.join(" "))}"` : "";
-      return `<tr${attr}>${row.map((cell) => `<td>${renderInline(cell)}</td>`).join("")}</tr>`;
+      return `<tr${attr}>${row.map((cell) => `<td>${renderInline(blankFiller(cell))}</td>`).join("")}</tr>`;
     })
     .join("");
   const cls = table.className ? `guide-table ${table.className}` : "guide-table";
@@ -136,14 +137,14 @@ function renderSectionSources(section, linkOwner) {
 }
 
 // 2-column micro-table: capability (with a one-line caption) | one column per
-// option. Cells hold only a sourced value, a check mark or "Not verified".
+// option. Cells hold only a sourced value, a check mark or a blank.
 function renderMicroTable(micro) {
   const head = ["Capability", ...micro.columns].map((cell) => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
   const rows = micro.rows
     .map(
       (row) =>
         `<tr><th scope="row"><strong>${escapeHtml(row.label)}</strong>${row.caption ? `<br /><span class="guide-meta">${escapeHtml(row.caption)}</span>` : ""}</th>${row.cells
-          .map((cell) => `<td>${escapeHtml(cell)}</td>`)
+          .map((cell) => `<td>${escapeHtml(blankFiller(cell))}</td>`)
           .join("")}</tr>`
     )
     .join("");

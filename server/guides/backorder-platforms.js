@@ -78,8 +78,8 @@ const PLATFORMS = [
     facts: {
       upfront: { value: "None; charged only if DropCatch secures the domain", sources: ["dropcatchBackorders"] },
       win: {
-        value: "Not verified (DropCatch says the price depends on the TLD and includes the first-year registration)",
-        short: "Not verified; varies by TLD, first-year registration included; free to place",
+        value: "Depends on the TLD and includes the first-year registration, per DropCatch",
+        short: "Varies by TLD, first-year registration included; free to place",
         sources: ["dropcatchBackorders", "dropcatchDiscountClub"],
       },
       auction: {
@@ -112,7 +112,7 @@ const PLATFORMS = [
       "Dynadot keeps a caught name inside an existing Dynadot portfolio; the trade-off is a longer public auction when others want the same name.",
     facts: {
       upfront: { value: "None; requires $5 in account balance or a $5+ order in the last 365 days", sources: ["dynadotPlaceBackorder"] },
-      win: { value: "The backorder price listed for the domain (amount not verified: the list returned a bot challenge)", short: "Listed per domain (amount not verified); pay only if caught", sources: ["dynadotPlaceBackorder", "dynadotGuide"] },
+      win: { value: "The backorder price listed for the domain", short: "Listed per domain; pay only if caught", sources: ["dynadotPlaceBackorder", "dynadotGuide"] },
       auction: {
         value: "Public auction, 7 to 10 days; starting bid is the backorder price, placed for the first backorder holder; a bid in the last 5 minutes extends it by 5 minutes; winner has 47 hours to pay; bids over $2,000 need a 10% deposit",
         short: "Public backorder auction, 7 to 10 days",
@@ -165,7 +165,7 @@ const SUMMARY_ONLY = [
   {
     name: "SnapNames",
     cells: [
-      "Not verified (its site returned a bot challenge on 30 November 2026)",
+      NOT_VERIFIED,
       NOT_VERIFIED,
       NOT_VERIFIED,
     ],

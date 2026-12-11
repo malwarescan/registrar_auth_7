@@ -2,6 +2,7 @@
 // "Copy page" button. It is built from the same guide data as the HTML page,
 // so the two always carry the same facts, tables and sources.
 const { SOURCES, MODIFIED, getGuide } = require("../guides/guide-content");
+const { blankFiller } = require("../blank-cell");
 const { SITE_NAME } = require("../site-identity");
 const { isOwnerUrl } = require("../blog/store");
 const { listAnswersForPillar } = require("../answers/answers-content");
@@ -21,7 +22,7 @@ function mdInline(value) {
 }
 
 function cell(value) {
-  return mdInline(value).replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+  return mdInline(blankFiller(value)).replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
 }
 
 function mdTable(headers, rows) {

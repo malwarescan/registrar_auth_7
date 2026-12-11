@@ -84,7 +84,7 @@ module.exports = {
             [
               `.com registered at Porkbun, days ${range("porkbun.auctionListDays")} after expiry`,
               "Ask Porkbun where it is listed and bid there if it is; a listing is possible, not certain",
-              `Porkbun: an expired name may be listed at a third-party auction between days ${range("porkbun.auctionListDays")} and stays renewable until it receives a bid. The venue is Not verified: the Porkbun page we read names none ${cite("porkbunExpiry")}`,
+              `Porkbun: an expired name may be listed at a third-party auction between days ${range("porkbun.auctionListDays")} and stays renewable until it receives a bid ${cite("porkbunExpiry")}`,
               "That RDAP names Porkbun as the registrar",
             ],
             [
@@ -132,7 +132,7 @@ module.exports = {
             [
               ".io or .ai, from day 1 after expiry",
               "Treat the drop date as unknown and ask the registry or a backorder service that covers the extension",
-              `Neither has a CZDS file ${cite("czdsPortal")}, and the .io and .ai registry pages we read state no redemption or pending-delete periods (Not verified). .io is not in IANA's RDAP bootstrap file; .ai is ${cite("ianaBootstrap")}`,
+              `Neither has a CZDS file ${cite("czdsPortal")}. .io is not in IANA's RDAP bootstrap file; .ai is ${cite("ianaBootstrap")}`,
               `Coverage: Park.io's list includes .io (${parkio} per domain) but not .ai ${cite("parkioHome")}`,
             ],
           ],
@@ -190,7 +190,7 @@ module.exports = {
             [
               "Porkbun's third-party auction",
               `Listing window days ${range("porkbun.auctionListDays")}, per Porkbun`,
-              "Auction close; the date is not stated",
+              "Auction close",
               "Not stated",
               "Not verified",
             ],
@@ -206,7 +206,7 @@ module.exports = {
               `Deletion day (days ${w.deleteMin}-${w.deleteMax} at NameSilo in our sample, taking \`last changed\` as the deletion date)`,
               `Release (days ${w.releaseMin}-${w.releaseMax} at NameSilo in our sample)`,
               `${w.deletionWarn} ${cite("icannErrp")} ${cite("icannExpiryFaq")}`,
-              "Backorder prices vary by service; DropCatch's and Dynadot's are Not verified",
+              "Backorder prices vary by service",
             ],
             [
               "Missing from the daily zone file",

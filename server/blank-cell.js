@@ -1,0 +1,15 @@
+// Comparison tables never print a missing fact as text ("Not verified",
+// "Not stated", ...). The truth layers keep their "Not verified" marker so
+// gates still block unsourced numbers; this turns that marker into a blank
+// cell at render time. /methodology states once what a blank cell means.
+const FILLER_PHRASES = ["not verified", "unverified", "not listed", "not stated", "not published", "not disclosed", "no record"];
+const FILLER_PATTERN = new RegExp(`\\b(?:${FILLER_PHRASES.join("|")})\\b`, "i");
+const FILLER_ONLY = new RegExp(`^\\s*(?:${FILLER_PHRASES.join("|")})\\.?\\s*$`, "i");
+const BLANK_CELL_NOTE = "A blank cell means no source we could read states it.";
+
+/** The cell, or "" when it holds only filler text. */
+function blankFiller(cell) {
+  return typeof cell === "string" && FILLER_ONLY.test(cell) ? "" : cell;
+}
+
+module.exports = { FILLER_PHRASES, FILLER_PATTERN, BLANK_CELL_NOTE, blankFiller };

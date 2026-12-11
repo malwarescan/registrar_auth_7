@@ -155,6 +155,30 @@ Object.assign(SOURCES, CUSTODY_SOURCES);
 // Row tags on the backorder services table, computed from data/blog/facts.json.
 const SERVICES_TAGS = servicesTags();
 
+// Source keys behind the badged tags; any the guide's SOURCES map lacks are
+// copied from the fact store so the lead can cite them inline.
+const SERVICES_TAG_SOURCE_KEYS = [...new Set(SERVICES_TAGS.tags.filter((tag) => tag.mode === "badge").flatMap((tag) => tag.sources))];
+for (const key of SERVICES_TAG_SOURCE_KEYS) {
+  if (!SOURCES[key]) SOURCES[key] = { label: FACT_SOURCES[key].label, url: FACT_SOURCES[key].url };
+}
+
+// One computed sentence for the lead: how the services differ, built from the
+// badged tags (rule, services, measured value). It moves when the facts move.
+function leadDifferences(result) {
+  const listNames = (names) => (names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+  const parts = result.tags
+    .filter((tag) => tag.mode === "badge")
+    .map((tag) => `${tag.label} at ${listNames(tag.services.map((service) => {
+      // Keep only a short measured value (a number), e.g. "3-5 days" or "$99 with registration".
+      const detail = (service.detail || "").split(";")[0];
+      return /\d/.test(detail) && detail.length <= 45 ? `${service.name} (${detail})` : service.name;
+    }))}`);
+  return parts.length ? `How they differ, by the tag rules in the table below: ${parts.join("; ")}.` : "";
+}
+const SERVICES_TAG_CHECKED = [...new Set(SERVICES_TAGS.tags.filter((tag) => tag.mode === "badge").flatMap((tag) => tag.checked))]
+  .sort()
+  .map((iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }));
+
 // "Sources for the tag data, checked ...: label; label" with links to the
 // pages the tag facts were read from.
 function tagSourcesParagraph(result) {
@@ -177,16 +201,19 @@ const GUIDES = [
     // Newest checked date among the records the page renders (row-tag facts: 2026-12-03).
     modified: "2026-12-03",
     question: "How does a domain backorder work?",
-    title: "How Does a Domain Backorder Work? Costs, Auctions and Where the Domain Lands",
+    title: "Domain Backorder Services Compared: How Backorders Work, Fees and Auctions",
     description:
-      "A domain backorder is a request to a drop-catcher to register a name the moment the registry deletes it. Backorder services compared: what catch.club, DropCatch, Dynadot and Park.io charge, auctions, and where the domain lands.",
+      "Domain backorder services compared: catch.club charges a 20% commission plus registration, Park.io $99 with registration, and all four (with DropCatch and Dynadot) charge only on a successful catch. Auction rules, deposits and where the domain lands.",
     answer: [
-      "A domain backorder is a request to a drop-catching service to register a domain the moment the registry deletes it. Placing one is free at catch.club, DropCatch, Dynadot and Park.io, and each charges only if the catch succeeds: catch.club (NameSilo) a 20% commission plus registration, Park.io $99 with registration included (no .com). DropCatch and Dynadot prices are not verified. Contested names go to auction.",
+      `A domain backorder is a request to a drop-catching service to register a domain the moment the registry deletes it. Placing one is free at catch.club, DropCatch, Dynadot and Park.io, and each charges only if the catch succeeds: catch.club (NameSilo) a 20% commission plus registration, Park.io $99 with registration included. Contested names go to auction. ${leadDifferences(SERVICES_TAGS)}`.trim(),
       "A deleted .com domain normally spends 30 days in redemption and 5 days in pending delete before the registry releases it. Count those 35 days from deletion, because the owner may still renew or the registrar may auction the expired domain before it reaches deletion.",
       "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and who each platform is for.",
     ],
     answerEvidence: [
-      { sources: ["catchclubResolved", "dropcatchBackorders", "dynadotPlaceBackorder", "dynadotGuide", "parkioPricing", "parkioSupport"], checked: "30 November 2026" },
+      {
+        sources: [...new Set(["catchclubResolved", "dropcatchBackorders", "dynadotPlaceBackorder", "dynadotGuide", "parkioPricing", "parkioSupport", ...SERVICES_TAG_SOURCE_KEYS])],
+        checked: ["30 November", ...SERVICES_TAG_CHECKED].join(" and "),
+      },
       { sources: ["icannExpiryFaq", "icannErrp"], checked: "9 November 2026" },
     ],
     disclosure:

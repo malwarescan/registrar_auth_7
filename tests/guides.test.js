@@ -390,7 +390,14 @@ test("backorder guide: definition lead, services compared table and search-match
   assert.match(guide.answer[0], /^A domain backorder is /);
   const first60 = guide.answer[0].split(/\s+/).slice(0, 66).join(" ");
   for (const price of ["$99", "20% commission"]) assert.ok(first60.includes(price), price);
-  assert.match(guide.answer[0], /DropCatch and Dynadot prices are not verified/);
+  // "Best backorder service" intent: the lead names how the services differ, from
+  // the computed tags (TAGS-SPEC rule 1), with no lack disclaimers (rule 4).
+  const { servicesTags } = require("../server/guides/backorder-platforms");
+  for (const tag of servicesTags().tags.filter((item) => item.mode === "badge")) {
+    assert.ok(guide.answer[0].includes(`${tag.label} at `), tag.slug);
+    for (const service of tag.services) assert.ok(guide.answer[0].includes(service.name), `${tag.slug} ${service.name}`);
+  }
+  assert.doesNotMatch(guide.answer[0], /not verified|doesn't offer|lacks|not available|\bno \.com\b|\bbest\b/i);
 
   // Table: every service the repo has data for, each with a source and a checked date.
   const section = guide.sections.find((item) => item.id === "services-compared");

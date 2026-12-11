@@ -89,7 +89,7 @@ module.exports = {
             ],
             [
               `.com showing \`pending delete\` (${pd} days)`,
-              "Backorder now if the service still accepts it; each service's cutoff before the drop is Not verified",
+              "Backorder now if the service still accepts it",
               `ICANN's expiry FAQ: after ${pd} days in pendingDelete the name is released first come, first served ${cite("icannExpiryFaq")}. A name in final pendingDelete cannot use the ordinary transfer or restore process ${cite("nsqPendingDeleteTransfer")}`,
               "That the service you pick backorders .com",
             ],
@@ -108,8 +108,8 @@ module.exports = {
             [
               ".io or .ai, from day 1 after expiry",
               "Check status through the registrar or the registry's lookup and treat the drop date as unknown",
-              `The .io and .ai registry pages we read state no expiry, redemption or pending-delete periods (Not verified) ${cite("nicIoTerms")} ${cite("nicAiFaq")}; .io is not in the IANA RDAP bootstrap file, .ai is ${cite("ianaBootstrap")}`,
-              `Which services backorder it: Park.io lists ${val("parkio.extensions")} among its extensions ${cite("parkioHome")} (${usd(val("parkio.price"))} per domain, registration included ${cite("parkioPricing")}); .ai support is Not verified`,
+              `.io is not in the IANA RDAP bootstrap file, .ai is ${cite("ianaBootstrap")}; the registry pages we read give no day counts ${cite("nicIoTerms")} ${cite("nicAiFaq")}`,
+              `Which services backorder it: Park.io lists ${val("parkio.extensions")} among its extensions ${cite("parkioHome")} (${usd(val("parkio.price"))} per domain, registration included ${cite("parkioPricing")})`,
             ],
           ],
         },
@@ -159,7 +159,7 @@ module.exports = {
             ["Registrar window (NameSilo)", `Days ${nsFrom}-${nsTo} after expiry`, "Bid in NameSilo's expired-domain auction", `Your ${val("namesilo.auctionWinnerPays")} ${cite("namesiloFaq")}`],
             ["Redemption", `${rgp} days from deletion`, "Place a backorder", "Nothing to place at DropCatch or Dynadot; catch.club needs a prefunded balance covering the fee and registration, which stays yours if the catch fails"],
             ["Pending delete", `${pd} days ${cite("icannExpiryFaq")}`, "Place or keep a backorder", "Same as redemption"],
-            ["Drop, you are the only backorder", "Drop day", "The service registers it for you", `catch.club: ${val("catchclub.commission")}% commission plus registration ${cite("catchclubResolved")}. DropCatch: Not verified ${cite("dropcatchBackorders")}. Dynadot: Not verified`],
+            ["Drop, you are the only backorder", "Drop day", "The service registers it for you", `catch.club: ${val("catchclub.commission")}% commission plus registration ${cite("catchclubResolved")}. DropCatch: depends on the TLD, first-year registration included ${cite("dropcatchBackorders")}`],
             ["Drop, several backorders", "Auction after the drop", "Bid against other backorder holders", "Your winning bid; at catch.club plus registration and the commission"],
             ["Drop, nobody catches it", "After the drop", "Register it yourself", `The registration price, for example ${usd(dynadotPrice("com").register)} for .com at Dynadot ${cite("dynadotTlds")}`],
           ],

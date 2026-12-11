@@ -158,7 +158,7 @@ module.exports = {
     const rates = (row) => `Caught within the first hour: ${pct(row.weighted_caught_pct)} weighted to the list's mix (95% range ${row.weighted_ci95_low}-${row.weighted_ci95_high}%); in the sample ${row.caught_at_drop} of ${row.n}`;
     const big3 = `${dc.network} ${dc.caught_at_drop}, ${gname.network} ${gname.caught_at_drop} and ${gmo.network} ${gmo.caught_at_drop}`;
     const groupsNamed = named.length;
-    const placement = `catch.club, DropCatch and Dynadot are the three .com services whose terms this site could read. catch.club charges only on a catch but asks you to prefund the fee and registration (amount ${NOT_VERIFIED}) ${cite("catchclubResolved")}; placing a DropCatch backorder is free ${cite("dropcatchBackorders")}; Dynadot needs a ${usd(val("dynadot.backorderEligibility"))} balance or a ${usd(val("dynadot.backorderEligibility"))}+ order in the last ${val("dynadot.eligibilityDays")} days and bills only on a catch ${cite("dynadotPlaceBackorder")}`;
+    const placement = `catch.club, DropCatch and Dynadot are the three .com services whose terms this site could read. catch.club charges only on a catch but asks you to prefund the fee and registration ${cite("catchclubResolved")}; placing a DropCatch backorder is free ${cite("dropcatchBackorders")}; Dynadot needs a ${usd(val("dynadot.backorderEligibility"))} balance or a ${usd(val("dynadot.backorderEligibility"))}+ order in the last ${val("dynadot.eligibilityDays")} days and bills only on a catch ${cite("dynadotPlaceBackorder")}`;
 
     return {
       lead: [
@@ -205,7 +205,7 @@ module.exports = {
               `.com you must have, any type, in pending delete (deleted within ${pd} days)`,
               "Backorder at one or more .com services whose catch charge you would accept; extra services can only help if they catch through different systems",
               `${placement}. catch.club is run by NameSilo and catches through platforms it does not name ${cite("catchclubHowItWorks")}; whether a catch.club order and a direct order elsewhere can compete with each other is not known`,
-              `All three services' .com catch charges are ${NOT_VERIFIED} (catch.club: ${cc}% of an unstated base plus registration), and SnapNames' pages returned HTTP 403 ${cite("snapnamesFaq")}`,
+              `Each service's .com catch charge (catch.club: ${cc}% commission plus registration); SnapNames' pages returned HTTP 403 ${cite("snapnamesFaq")}`,
             ],
           ],
         },

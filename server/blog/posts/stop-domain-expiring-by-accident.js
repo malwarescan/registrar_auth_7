@@ -89,7 +89,7 @@ module.exports = {
             ],
             [
               ".de, .cx or .am at Porkbun, before day 0 (the expiry date)",
-              "Renew before the expiry date; how many days early these extensions can enter redemption or deletion is Not verified",
+              "Renew before the expiry date",
               `Porkbun says some ccTLDs, such as .de, .cx and .am, may have no grace period and may enter redemption or deletion before expiry ${cite("porkbunExpiry")}`,
               "The registrar's rules for that extension",
             ],

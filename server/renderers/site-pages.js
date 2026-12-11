@@ -2,12 +2,13 @@
 const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
 const { SITE_NAME, OPERATOR_NAME, orgId, websiteId, namesiloId, escapeHtml } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
+const { BLANK_CELL_NOTE } = require("../blank-cell");
 const { MIN_OVERALL_SCORE } = require("../candidate-store/seo-tier");
 const { DEFAULT_SITEMAP_FRESHNESS_HOURS } = require("../candidate-store/sitemap-freshness");
 const { MAX_INDEXED_AUCTIONS, STRONG_SCORE, MIN_PRONOUNCEABILITY } = require("../candidate-store/indexing-policy");
 
 const METHODOLOGY_PUBLISHED = "2026-11-05";
-const METHODOLOGY_MODIFIED = "2026-11-05";
+const METHODOLOGY_MODIFIED = "2026-12-12";
 
 const PAGE_STYLES = `
       .info-main { max-width: 820px; margin: 0 auto; padding: 8px 20px 48px; font: 16px/1.65 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -131,6 +132,9 @@ function renderMethodologyPage(metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL) {
           <li>it is among the best ${MAX_INDEXED_AUCTIONS} such names in the current data (auctions with bids first).</li>
         </ul>
         <p>Every other domain page is marked noindex,follow. Ended auctions show "Auction ended" with the end date, carry no offer in their structured data, are noindex and leave the sitemap. The lasting pages are the <a href="/auctions">auction lists</a>, which keep their addresses while the auctions in them change.</p>
+
+        <h2>Comparison tables</h2>
+        <p>Tables in the guides, answers and blog compare registrars and backorder services using values stated on their own pages or on registry and ICANN pages, each with its source and the date it was checked. ${escapeHtml(BLANK_CELL_NOTE)}</p>
 
         <h2>Known limitations</h2>
         <ul>

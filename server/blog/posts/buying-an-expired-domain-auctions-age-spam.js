@@ -183,7 +183,7 @@ module.exports = {
             [
               "NameSilo expired-domain auction",
               `${opening} on ${n(a.commonOpeningCount)} of ${n(a.total)} listings ${cite("auctionSnapshot")}`,
-              `Your bid plus a 1-year renewal (NameSilo's renewal price: Not verified, its pricing page returned HTTP 403); every auction has a maximum bid ${cite("namesiloFaq")}`,
+              `Your bid plus a 1-year renewal; every auction has a maximum bid ${cite("namesiloFaq")}`,
               `Deducted from ${val("namesilo.auctionPayOrder")} ${cite("namesiloFaq")}; the name moves to your account, creation date unchanged ${cite("nsqExpiredAuction")}`,
             ],
             [

@@ -107,7 +107,7 @@ const ANSWERS = [
           },
           {
             q: "Do registrars have to publish their restore fee?",
-            a: `Yes, for generic domains such as .com. ICANN's Expired Registration Recovery Policy requires registrars to make renewal, post-expiration renewal and redemption/restore fees available at the time of registration, clearly displayed on their website. Several registrars here state no amount anyway, so their cells read Not verified.`,
+            a: `Yes, for generic domains such as .com. ICANN's Expired Registration Recovery Policy requires registrars to make renewal, post-expiration renewal and redemption/restore fees available at the time of registration, clearly displayed on their website. Where no page checked states an amount, the cell is blank.`,
           },
           {
             q: "Is NameSilo's restore fee lower than these?",
@@ -180,11 +180,11 @@ const ANSWERS = [
       const rows = [
         { name: "Cloudflare", works: `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page until day ${ctx.v("cloudflare.graceDays")}`, auction: ctx.cell("cloudflare.auction"), restore: ctx.cell("cloudflare.restoreFee", usd), sources: ["cloudflareFaq"] },
         { name: "Dynadot", works: NOT_VERIFIED, auction: "Expired auction once the grace period has passed", restore: `${ctx.usd("dynadot.restoreCom")}, ${ctx.v("dynadot.restoreIncludesRenewal")}`, sources: ["dynadotExpiredAuction", "dynadotPrices", "dynadotRestore"] },
-        { name: "Namecheap", works: NOT_VERIFIED, auction: "May be auctioned off after the grace period", restore: `${ctx.cell("namecheap.redemptionPrice", usd)}, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
+        { name: "Namecheap", works: NOT_VERIFIED, auction: "May be auctioned off after the grace period", restoreUnstated: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED, restore: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED ? `Plus a ${ctx.usd("namecheap.icannFee")} ICANN fee` : `${ctx.cell("namecheap.redemptionPrice", usd)}, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
         { name: "NameSilo", works: NOT_VERIFIED, auction: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}; renewing before day ${ctx.v("namesilo.renewBeforeDay")} cancels it`, restore: ctx.cell("namesilo.restoreFee", usd), sources: ["namesiloAuctionFaq", "namesiloPricing"] },
         { name: "Porkbun", works: `First ${ctx.v("porkbun.workingDays")} days`, auction: `Third-party auction: queued about day ${ctx.v("porkbun.auctionQueueDay")}, listed days ${ctx.range("porkbun.auctionDays")}`, restore: ctx.cell("porkbun.redemptionFee", usd), sources: ["porkbunExpiry"] },
       ];
-      const statesRestore = rows.filter((row) => row.restore !== NOT_VERIFIED && !row.restore.startsWith(NOT_VERIFIED));
+      const statesRestore = rows.filter((row) => row.restore !== NOT_VERIFIED && !row.restoreUnstated);
       if (statesRestore.length !== 1 || statesRestore[0].name !== "Dynadot") throw new Error("how-registrars-handle-expired-domains: update the answer template");
       // "Only Dynadot" holds for these rows, not for every registrar in the data, so the
       // claim is scoped and the lowest price across all of them is computed and linked.
@@ -231,10 +231,10 @@ const ANSWERS = [
       const rows = [
         { name: "catch.club (NameSilo)", when: `Private auction among catch.club backorder holders after a catch, typically ${ctx.range("catchclub.auctionDays")} days`, pays: `Starts at the ${ctx.v("catchclub.auctionStart")}`, delivery: catchclubDelivery(ctx), sources: ["catchclubResolved", "catchclubHiw"] },
         { name: "DropCatch", when: `Public auction when more than one backorder was placed on a name it caught, open ${ctx.range("dropcatch.auctionDays")} days`, pays: `The ${ctx.v("dropcatch.proxy")}; ${ctx.v("dropcatch.payDays")} days to pay`, delivery: NOT_VERIFIED, sources: ["dropcatchAuctions"] },
-        { name: "Dynadot", when: `Expired auctions after the grace period: ${ctx.v("dynadot.expiredAuctionDays")} days (Dynadot), ${ctx.range("dynadot.partnerAuctionDays")} days (partner)`, pays: `The ${ctx.v("dynadot.expiredWinnerPays")} within ${ctx.v("dynadot.expiredPayHours")} hours; ${ctx.usd("dynadot.expiredMinSpend")} account spending first`, delivery: `Not verified for auction wins; names that get no bids and go to closeout carry a ${ctx.v("dynadot.closeoutLockDays")}-day lock`, sources: ["dynadotExpiredAuction", "dynadotCloseout"] },
+        { name: "Dynadot", when: `Expired auctions after the grace period: ${ctx.v("dynadot.expiredAuctionDays")} days (Dynadot), ${ctx.range("dynadot.partnerAuctionDays")} days (partner)`, pays: `The ${ctx.v("dynadot.expiredWinnerPays")} within ${ctx.v("dynadot.expiredPayHours")} hours; ${ctx.usd("dynadot.expiredMinSpend")} account spending first`, delivery: `Names that get no bids and go to closeout carry a ${ctx.v("dynadot.closeoutLockDays")}-day lock`, sources: ["dynadotExpiredAuction", "dynadotCloseout"] },
         { name: "GoDaddy Auctions", fact: "godaddy.auctionTerms", when: ctx.cell("godaddy.auctionTerms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["godaddyAuctionsHelp"] },
         { name: "NameJet", fact: "namejet.terms", when: ctx.cell("namejet.terms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["namejetHome"] },
-        { name: "NameSilo", when: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry; ${ctx.v("namesilo.renewCancelsAuction")} (before day ${ctx.v("namesilo.renewBeforeDay")})`, pays: `The ${ctx.v("namesilo.winnerPays")}`, delivery: `Moved to your account, ${ctx.v("namesilo.creationDateKept")}; any lock Not verified`, sources: ["namesiloAuctionFaq"] },
+        { name: "NameSilo", when: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry; ${ctx.v("namesilo.renewCancelsAuction")} (before day ${ctx.v("namesilo.renewBeforeDay")})`, pays: `The ${ctx.v("namesilo.winnerPays")}`, delivery: `Moved to your account, ${ctx.v("namesilo.creationDateKept")}`, sources: ["namesiloAuctionFaq"] },
         { name: "Porkbun", when: `Sent to a third-party auction service, days ${ctx.range("porkbun.auctionDays")} after expiry (service not named)`, pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["porkbunExpiry"] },
         { name: "SnapNames", fact: "snapnames.terms", when: ctx.cell("snapnames.terms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["snapnamesFaq"] },
       ];

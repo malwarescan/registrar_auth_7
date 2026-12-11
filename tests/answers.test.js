@@ -8,6 +8,7 @@ const fs = require("fs");
 const path = require("path");
 
 const { EVIDENCE, SOURCES, FACTS, NOT_VERIFIED, numbersIn } = require("../server/answers/evidence");
+const { FILLER_PATTERN } = require("../server/blank-cell");
 const { ANSWERS, PILLAR, listAnswers, getAnswer } = require("../server/answers/answers-content");
 const { renderAnswerPage, renderAnswerMarkdown, renderAnswersIndexPage, resolveAnswerRoute, pageSourceKeys, checkedDate } = require("../server/renderers/answers-renderer");
 const { renderGuidePage, renderGuideMarkdown } = require("../server/renderers/guides-renderer");
@@ -140,7 +141,7 @@ test("gate: 'only' and 'lowest/highest' claims are computed over every provider 
   // Every restore price and renewal-inclusion fact in the evidence has a row on the restore-fee answer.
   const restore = getAnswer("cheapest-domain-restore-fee");
   for (const id of [...groupFacts("comRestorePrice"), ...groupFacts("comRestoreRenewal")]) assert.ok(restore.usedFacts.includes(id), `restore-fee answer does not read ${id}`);
-  // Where a page does not say whether a renewal year is included, the table says Not verified.
+  // Where a page does not say whether a renewal year is included, the fact stays Not verified (rendered blank).
   const column = restore.table.columns.indexOf("Includes a renewal year?");
   assert.ok(column > 0);
   for (const name of ["Epik", "Gandi", "IONOS", "NearlyFreeSpeech.NET"]) {
@@ -197,25 +198,27 @@ test("gate: price freshness, every fact a page reads was checked within 30 days 
   }
 });
 
-test("gate: unknown values stay Not verified and are never printed as a mark or number", () => {
+test("gate: unknown values stay Not verified in the data, render as blank cells and are never printed as a mark or number", () => {
   for (const answer of listAnswers()) {
-    const nvFacts = answer.usedFacts.filter((id) => FACTS.get(id).value === NOT_VERIFIED);
-    const text = visibleText(renderAnswerPage(answer.slug, BASE));
-    if (nvFacts.length) assert.match(text, /Not verified/, `${answer.slug}: shows Not verified`);
+    const html = renderAnswerPage(answer.slug, BASE);
+    const unknownCells = answer.table.rows.flatMap((row) => row.cells.slice(1)).filter((cell) => cell === NOT_VERIFIED);
+    if (unknownCells.length) assert.match(html, /<td><\/td>/, `${answer.slug}: unknown values render as blank cells`);
     for (const row of answer.table.rows) {
       for (const cell of row.cells.slice(1)) {
-        if (!/^Not verified/.test(cell)) continue;
-        assert.doesNotMatch(cell, /[✓✗]/, `${answer.slug}: ${row.cells[0]}`);
-        // A sourced add-on (e.g. Namecheap's ICANN fee) may follow, never a price for the unknown value itself.
-        if (/\$\d/.test(cell)) assert.match(cell, /^Not verified, plus /, `${answer.slug}: ${row.cells[0]}`);
+        if (cell === NOT_VERIFIED) continue;
+        // Any other cell carries only sourced text: no filler, and no price for an unknown value.
+        assert.doesNotMatch(cell, FILLER_PATTERN, `${answer.slug}: ${row.cells[0]}`);
       }
     }
   }
-  // NameSilo's own unknowns stay visible (counter-interest).
+  // NameSilo's own unknowns are blank exactly like everyone else's (counter-interest).
   const restoreRow = getAnswer("cheapest-domain-restore-fee").table.rows.find((row) => row.cells[0] === "NameSilo");
   assert.equal(restoreRow.cells[1], NOT_VERIFIED);
   const handlingRow = getAnswer("how-registrars-handle-expired-domains").table.rows.find((row) => row.cells[0] === "NameSilo");
   assert.equal(handlingRow.cells[3], NOT_VERIFIED);
+  // Namecheap's restore price is unknown, so its cell holds only the sourced ICANN fee.
+  const namecheap = getAnswer("how-registrars-handle-expired-domains").table.rows.find((row) => row.cells[0] === "Namecheap");
+  assert.match(namecheap.cells[3], /^Plus a \$\d+\.\d{2} ICANN fee$/);
 });
 
 test("gate: counter-interest, no page is an ad for NameSilo", () => {

@@ -76,11 +76,11 @@ const SOURCES = {
     url: "https://park.io/",
   },
   snapnames: {
-    label: "SnapNames (returned a bot challenge, HTTP 403, on 30 November 2026; not verified)",
+    label: "SnapNames (returned a bot challenge, HTTP 403, on 30 November 2026)",
     url: "https://www.snapnames.com/",
   },
   namejet: {
-    label: "NameJet (returned a bot challenge, HTTP 403, on 10 November 2026; not verified)",
+    label: "NameJet (returned a bot challenge, HTTP 403, on 10 November 2026)",
     url: "https://www.namejet.com/",
   },
   parkioPricing: {
@@ -272,7 +272,7 @@ const GUIDES = [
         id: "platforms",
         heading: "Backorder platforms compared: fees, auctions and custody",
         lead: [
-          "Listed alphabetically. Each micro-table shows only values published on the platform's own pages. \"Not verified\" means we could not confirm the value on an official page; it does not mean the platform lacks it.",
+          "Listed alphabetically. Each micro-table shows only values published on the platform's own pages.",
         ],
         cards: platformCards(),
         paragraphs: [
@@ -515,7 +515,7 @@ const GUIDES = [
             ["Backlinks", "Any backlink tool; read the top linking pages yourself", "Editorial links from relevant sites", "Anchors in foreign languages or for casino/pharma terms, comment or forum spam, sudden link spikes"],
             ["Search index", "Search site:example.com", "Pages indexed or nothing indexed", "Indexed spam pages from a recent owner"],
             ["Trademark", "USPTO and relevant national trademark searches", "No live mark in a related class", "A live mark that matches or nearly matches"],
-            ["Blocklists and email", "Safe Browsing status and common spam blocklists", "Not listed", "Listed: email and browser warnings may follow you"],
+            ["Blocklists and email", "Safe Browsing status and common spam blocklists", "On no blocklist", "Listed: email and browser warnings may follow you"],
             ["Registration data", "ICANN Lookup (RDAP): status, registrar, dates", "Status matches the auction stage", "Status that contradicts the listing"],
             ["Total cost", "Auction rules page", "Bid plus renewal under your maximum", "Fees you had not counted"],
           ],
@@ -943,9 +943,9 @@ const HUBS = [
             ],
             [
               "Closeout (fixed price)",
-              "After expiry, at registrars that run one, such as Dynadot's Expired Closeout; exact timing not verified",
+              "After expiry, at registrars that run one, such as Dynadot's Expired Closeout",
               "You want a recently expired name at a fixed price instead of a bidding contest",
-              "Timing, price rules and renewal terms vary by registrar and could not be verified on a page that loads without scripts",
+              "Timing, price rules and renewal terms vary by registrar",
             ],
             [
               "Pending-delete drop-catch (backorder)",

@@ -5,7 +5,7 @@
 //
 // Rows are alphabetical. Unknown values stay "Not verified", NameSilo's included.
 
-const { NOT_VERIFIED, SOURCES, usd, createContext, groupFacts } = require("./evidence");
+const { NOT_VERIFIED, usd, createContext, groupFacts } = require("./evidence");
 
 const PUBLISHED = "2026-12-09";
 const MODIFIED = "2026-12-09";
@@ -19,11 +19,6 @@ function listNames(names) {
 
 function checkedOf(ctx, id) {
   return ctx.fact(id).checked;
-}
-
-/** Rows whose value fact is "Not verified" (by registrar name). */
-function notVerifiedNames(ctx, rows) {
-  return rows.filter((row) => ctx.v(row.fact) === NOT_VERIFIED).map((row) => row.name);
 }
 
 // .com restore prices, shared by the restore-fee, redemption and expired-handling
@@ -60,7 +55,7 @@ function restoreSummary(ctx) {
   const rows = restoreRows(ctx);
   const stated = rows.filter((row) => !row.partial && typeof ctx.v(row.fact) === "number");
   const sorted = [...stated].sort((a, b) => ctx.v(a.fact) - ctx.v(b.fact));
-  return { rows, stated, min: sorted[0], max: sorted.at(-1), unverified: notVerifiedNames(ctx, rows) };
+  return { rows, stated, min: sorted[0], max: sorted.at(-1) };
 }
 
 function restoreTable(ctx) {
@@ -85,16 +80,16 @@ const ANSWERS = [
     slug: "cheapest-domain-restore-fee",
     question: "Who has the cheapest domain restore fee?",
     title: "Who Has the Cheapest Domain Restore Fee?",
-    description: ".com restore (redemption) prices from 10 registrars' own price pages, with the lowest and highest stated amounts and which registrars publish none.",
+    description: ".com restore (redemption) prices from 10 registrars' own price pages, with the lowest and highest stated amounts.",
     related: ["domain-in-redemption-period", "how-registrars-handle-expired-domains", "get-expired-domain-back"],
     build(ctx) {
-      const { rows, stated, min, max, unverified } = restoreSummary(ctx);
+      const { rows, stated, min, max } = restoreSummary(ctx);
       const date = checkedOf(ctx, min.fact);
       const unstated = renewalUnstated(ctx, [min, max]);
       const renewalCaveat = unstated.length === 2 ? ", though neither page says whether a renewal year is included" : unstated.length === 1 ? `, though ${unstated[0]}'s page does not say whether a renewal year is included` : "";
       const minCaveat = unstated.includes(min.name) ? ", without saying whether a renewal year is included" : "";
       return {
-        answer: `As of ${date}, ${stated.length} of the ${rows.length} registrars checked publish a single .com restore price: ${min.name} is lowest at ${ctx.usd(min.fact)} and ${max.name} highest at ${ctx.usd(max.fact)}${renewalCaveat}. WordPress.com adds ${ctx.usd("wordpress.redemptionFee")} to its standard renewal price. ${listNames(unverified)} publish no amount, so they are Not verified.`,
+        answer: `As of ${date}, ${stated.length} of the ${rows.length} registrars checked publish a single .com restore price: ${min.name} is lowest at ${ctx.usd(min.fact)} and ${max.name} highest at ${ctx.usd(max.fact)}${renewalCaveat}. WordPress.com adds ${ctx.usd("wordpress.redemptionFee")} to its standard renewal price. The table shows only restore prices that an official page read for this answer states.`,
         table: restoreTable(ctx),
         faqs: [
           {
@@ -111,7 +106,7 @@ const ANSWERS = [
           },
           {
             q: "Is NameSilo's restore fee lower than these?",
-            a: `Not verified. NameSilo's expired-domain auction FAQ gives no restore amount, and its pricing page returned HTTP ${SOURCES.namesiloPricing.status} to a request on ${date}, so this page shows no NameSilo figure. Check the price in your NameSilo account before you let a domain lapse.`,
+            a: `Not on this page. The table lists only restore prices that an official page read on ${date} states, and NameSilo's expired-domain auction FAQ gives none, so compare the price in your NameSilo account before you let a domain lapse.`,
           },
         ],
         derived: [stated.length, rows.length],
@@ -211,8 +206,8 @@ const ANSWERS = [
             a: `After deletion, ${ctx.v("icann.rgpDays")} days of redemption and ${ctx.v("icann.pendingDeleteDays")} days of pending delete, so the day depends on when the registrar deletes it. Namecheap says generic domains are normally released ${ctx.range("namecheap.releaseDays")} days after expiry; Cloudflare's pending delete runs days ${ctx.range("cloudflare.pendingDeleteDays")}.`,
           },
           {
-            q: "Does NameSilo publish its restore fee?",
-            a: `Not on any NameSilo page readable on ${date}. NameSilo's expired-domain auction FAQ describes the auction days but states no restore price, and its pricing page refused the request, so NameSilo's restore price is Not verified here, like Cloudflare's, Namecheap's and Porkbun's.`,
+            q: "Can I renew an expired NameSilo domain after its auction starts?",
+            a: `Not always. NameSilo auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}, and for most domains the owner can renew only up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}; renewing before then cancels the auction. Check the renewal price in your NameSilo account first.`,
           },
         ],
         derived: [rows.length],
@@ -238,11 +233,10 @@ const ANSWERS = [
         { name: "Porkbun", when: `Sent to a third-party auction service, days ${ctx.range("porkbun.auctionDays")} after expiry (service not named)`, pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["porkbunExpiry"] },
         { name: "SnapNames", fact: "snapnames.terms", when: ctx.cell("snapnames.terms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["snapnamesFaq"] },
       ];
-      const unverified = rows.filter((row) => row.fact && ctx.v(row.fact) === NOT_VERIFIED).map((row) => row.name.replace(" Auctions", ""));
       const date = checkedOf(ctx, "namesilo.auctionDays");
       // Services are named in the table's alphabetical order, NameSilo's own included.
       return {
-        answer: `Checked ${date}: registrars auction expired names before deletion and drop-catch services auction names they caught. catch.club holds private auctions, typically for ${ctx.range("catchclub.auctionDays")} days, DropCatch public ones for ${ctx.range("dropcatch.auctionDays")}, Dynadot its own for ${ctx.v("dynadot.expiredAuctionDays")}, and NameSilo from day ${ctx.v("namesilo.auctionDays")[0]} to ${ctx.v("namesilo.auctionDays")[1]}, cancelled if the owner renews before day ${ctx.v("namesilo.renewBeforeDay")}. ${listNames(unverified)} terms are Not verified.`,
+        answer: `Checked ${date}: registrars auction expired names before deletion and drop-catch services auction names they caught. catch.club holds private auctions, typically for ${ctx.range("catchclub.auctionDays")} days, DropCatch public ones for ${ctx.range("dropcatch.auctionDays")}, Dynadot its own for ${ctx.v("dynadot.expiredAuctionDays")}, and NameSilo from day ${ctx.v("namesilo.auctionDays")[0]} to ${ctx.v("namesilo.auctionDays")[1]}, cancelled if the owner renews before day ${ctx.v("namesilo.renewBeforeDay")}.`,
         table: {
           caption: "Expired-domain auctions: when each runs, what the winner pays and when the name is fully theirs, from each service's own pages",
           columns: ["Where", "When it runs", "What the winner pays", "Delivery or lock after the win"],
@@ -293,7 +287,7 @@ const ANSWERS = [
       const payOnCatch = rows.filter((row) => row.onCatch === "✓").map((row) => row.name.replace(" (NameSilo)", ""));
       const date = checkedOf(ctx, "parkio.price");
       return {
-        answer: `A pendingDelete domain cannot be bought or restored: it is released ${ctx.v("icann.pendingDeleteDays")} days after redemption ends, and backorder services try to register it at that moment. Checked ${date}: Park.io lists ${ctx.usd("parkio.price")} per caught domain, catch.club a ${ctx.v("catchclub.commission")}% commission plus registration, and DropCatch charges only on a catch at a price that is Not verified.`,
+        answer: `A pendingDelete domain cannot be bought or restored: it is released ${ctx.v("icann.pendingDeleteDays")} days after redemption ends, and backorder services try to register it at that moment. Checked ${date}: Park.io lists ${ctx.usd("parkio.price")} per caught domain, catch.club a ${ctx.v("catchclub.commission")}% commission plus registration, and DropCatch charges only on a catch.`,
         table: {
           caption: "Backorder services for pending-delete domains, from each service's own pages",
           columns: ["Service", "Price", "Charged only on a catch", "If several people backorder it", "Delivery or lock after catch"],
@@ -302,7 +296,7 @@ const ANSWERS = [
         faqs: [
           {
             q: "What domain backorder services are there?",
-            a: `Of the ${rows.length} services checked on ${date}, ${listNames(payOnCatch)} state that you pay only if they catch the domain. Dynadot's help pages do not say, GoDaddy stopped taking new backorders on ${ctx.v("godaddy.backordersEnded")}, and SnapNames and NameJet are Not verified because their sites returned a bot challenge.`,
+            a: `Of the ${rows.length} services checked on ${date}, ${listNames(payOnCatch)} state that you pay only if they catch the domain. GoDaddy stopped taking new backorders on ${ctx.v("godaddy.backordersEnded")}.`,
           },
           {
             q: "Can I buy a pendingDelete domain from its owner or registrar?",
@@ -310,7 +304,7 @@ const ANSWERS = [
           },
           {
             q: "Does Park.io catch .com domains?",
-            a: `Not on the evidence checked. Park.io's home page lists ${ctx.v("parkio.extensions")} as available extensions; .com is not among them. For a .com, of the pages read for this answer only catch.club's states .com support; DropCatch's and Dynadot's .com coverage is Not verified here.`,
+            a: `Not on the evidence checked. Park.io's home page lists ${ctx.v("parkio.extensions")} as available extensions; .com is not among them. For a .com, catch.club's page states .com support.`,
           },
           {
             q: "Is catch.club, NameSilo's backorder service, sure to catch the domain?",
@@ -326,13 +320,13 @@ const ANSWERS = [
     slug: "closeout-domains",
     question: "What is a closeout domain and where do I find them?",
     title: "What Is a Closeout Domain and Where Do I Find Them?",
-    description: "A closeout is an expired domain that got no auction bids, sold at a fixed price. Dynadot's closeout prices and rules, from its own pages; GoDaddy's not verified.",
+    description: "A closeout is an expired domain that got no auction bids, sold at a fixed price. Dynadot's closeout prices and rules, from its own pages.",
     related: ["expired-domain-auctions", "pending-delete-domains", "how-registrars-handle-expired-domains"],
     build(ctx) {
       const [day1, day2, day3] = ctx.v("dynadot.closeoutPrices");
       const date = checkedOf(ctx, "dynadot.closeoutPrices");
       return {
-        answer: `A closeout is an expired domain that got no bids in the registrar's expired auction and is then sold at a fixed price. Dynadot, checked ${date}, lists closeouts for ${ctx.v("dynadot.closeoutHours")} hours at ${usd(day1)}, ${usd(day2)} and then ${usd(day3)} plus the renewal fee, first come first served, with a ${ctx.v("dynadot.closeoutLockDays")}-day lock. GoDaddy's closeout terms are Not verified.`,
+        answer: `A closeout is an expired domain that got no bids in the registrar's expired auction and is then sold at a fixed price. Dynadot, checked ${date}, lists closeouts for ${ctx.v("dynadot.closeoutHours")} hours at ${usd(day1)}, ${usd(day2)} and then ${usd(day3)} plus the renewal fee, first come first served, with a ${ctx.v("dynadot.closeoutLockDays")}-day lock.`,
         table: {
           caption: "Closeout programs on each registrar's own pages",
           columns: ["Where", "Price", "How long it is listed", "Rules"],
@@ -344,7 +338,7 @@ const ANSWERS = [
         faqs: [
           {
             q: "Where do I find closeout domains?",
-            a: `On the registrar that ran the expired auction. Dynadot lists them on its Expired Closeout page after its expired auctions end without bids; each listing lasts ${ctx.v("dynadot.closeoutHours")} hours. GoDaddy's help pages on its auction timeline refused the request, so its closeout terms are Not verified.`,
+            a: `On the registrar that ran the expired auction. Dynadot lists them on its Expired Closeout page after its expired auctions end without bids; each listing lasts ${ctx.v("dynadot.closeoutHours")} hours.`,
           },
           {
             q: "Is a closeout cheaper than the expired auction?",
@@ -356,7 +350,7 @@ const ANSWERS = [
           },
           {
             q: "Does NameSilo sell closeout domains?",
-            a: `This page shows none. NameSilo's expired-domain auction FAQ, read on ${date}, describes auctions from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry but no fixed-price closeout. If NameSilo offers one, it is Not verified here.`,
+            a: `Not on the pages read for this answer. NameSilo's expired-domain auction FAQ, read on ${date}, describes auctions from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry and no fixed-price closeout sale after them.`,
           },
         ],
         derived: [],
@@ -439,11 +433,11 @@ const ANSWERS = [
           },
           {
             q: "How much does it cost to get a domain out of redemption?",
-            a: `It is the registrar's restore price. For .com on ${date}, ${min.name} lists ${ctx.usd(min.fact)} and ${max.name} ${ctx.usd(max.fact)}, the lowest and highest single amounts among the registrars checked; Cloudflare, Namecheap, NameSilo and Porkbun publish no amount. The full table is on the restore-fee answer.`,
+            a: `It is the registrar's restore price. For .com on ${date}, ${min.name} lists ${ctx.usd(min.fact)} and ${max.name} ${ctx.usd(max.fact)}, the lowest and highest single amounts among the registrars checked. The full table is on the restore-fee answer.`,
           },
           {
             q: "Is the restore fee lower at NameSilo?",
-            a: `Not verified. NameSilo's auction FAQ states no restore price and its pricing page refused a request on ${date}. In any case, a domain in redemption can only be restored at the registrar that deleted it, so another registrar's price does not apply to it.`,
+            a: `Not on this page: NameSilo's auction FAQ gives no restore price, and the restore-fee table lists only prices an official page states. In any case, a domain in redemption can only be restored at the registrar that deleted it, so another registrar's price does not apply to it.`,
           },
         ],
         derived: [],
@@ -488,7 +482,7 @@ const ANSWERS = [
           },
           {
             q: "Should I move the domain to NameSilo before it expires?",
-            a: `Not necessarily. Renewing at the current registrar is the simplest way to keep the name; a move is worth it only if that registrar's renewal or restore terms are worse for you. NameSilo's restore fee is Not verified on this site, so compare it in your account first.`,
+            a: `Not necessarily. Renewing at the current registrar is the simplest way to keep the name; a move is worth it only if that registrar's renewal or restore terms are worse for you. Compare the restore fee in your account first.`,
           },
         ],
         derived: [],

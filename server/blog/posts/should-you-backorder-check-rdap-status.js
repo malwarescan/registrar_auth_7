@@ -135,7 +135,7 @@ module.exports = {
             "**Day 0, query the name.** Request `domain/{name}` from that server and read `status` and `events`; the excerpt below is one real response.",
             `**Days 1-${rgp} after deletion, redemption.** Place the backorder. For a .com, the drop comes no more than ${total} days after deletion ${cite("icannErrp")} ${cite("icannExpiryFaq")}, unless the name is restored first.`,
             "**Every few days, recheck.** `pending restore` means the registrar has asked to restore it; it returns to `redemption period` if the restore is not completed. An expiration a year ahead with no redemption status means the name was renewed or sold before deletion, so this expiry will not lead to a drop.",
-            `**Days ${rgp + 1}-${total} after deletion, pending delete.** ${pd} days remain ${cite("icannExpiryFaq")}; place the backorder now if the service still accepts it (each service's cutoff is Not verified).`,
+            `**Days ${rgp + 1}-${total} after deletion, pending delete.** ${pd} days remain ${cite("icannExpiryFaq")}; place the backorder now if the service still accepts it (check each service's cutoff).`,
             `**The drop.** If more than one person backordered at the service that catches it, it goes to auction: DropCatch ${range("dropcatch.auctionDays")} days ${cite("dropcatchAuctions")}, catch.club typically ${range("catchclub.auctionDays")} days ${cite("catchclubResolved")}, Dynadot ${range("dynadot.backorderAuctionDays")} days ${cite("dynadotBackorderAuction")}.`,
           ],
         },
@@ -164,7 +164,7 @@ module.exports = {
             ["Drop, nobody catches it", "After the drop", "Register it yourself", `The registration price, for example ${usd(dynadotPrice("com").register)} for .com at Dynadot ${cite("dynadotTlds")}`],
           ],
         },
-        { type: "p", text: "DropCatch says its price depends on the TLD and includes the first-year registration; we have not verified a current figure on an official DropCatch page." },
+        { type: "p", text: "DropCatch says its price depends on the TLD and includes the first-year registration." },
         { type: "p", text: `Park.io is left out of this table because its extension list does not include .com ${cite("parkioHome")}. For the extensions it lists, such as .io and .co, it charges ${usd(val("parkio.price"))} per domain with registration included, and only if you get the domain ${cite("parkioPricing")}.` },
 
         { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },

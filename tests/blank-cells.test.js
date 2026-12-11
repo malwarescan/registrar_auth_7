@@ -4,17 +4,20 @@
 // Covers every guide, answer and blog post, as HTML and as the .md copy (the
 // PDF reports are printed from the same HTML). Verbatim quotes in
 // <blockquote> or <q> are left out of the check. The site has one locale (en).
+// Body prose, FAQs and meta are checked for the same lack phrases further down.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { FILLER_PATTERN, BLANK_CELL_NOTE, blankFiller } = require("../server/blank-cell");
+const fs = require("node:fs");
+const path = require("node:path");
+const { FILLER_PATTERN, BLANK_CELL_NOTE, LACK_PATTERN, blankFiller } = require("../server/blank-cell");
 const { listGuideSlugs } = require("../server/guides/guide-content");
-const { renderGuidePage, renderGuideMarkdown } = require("../server/renderers/guides-renderer");
+const { renderGuidePage, renderGuideMarkdown, renderGuidesIndexPage } = require("../server/renderers/guides-renderer");
 const { listAnswers } = require("../server/answers/answers-content");
-const { renderAnswerPage, renderAnswerMarkdown } = require("../server/renderers/answers-renderer");
+const { renderAnswerPage, renderAnswerMarkdown, renderAnswersIndexPage } = require("../server/renderers/answers-renderer");
 const { listPosts } = require("../server/blog/posts");
-const { renderBlogPostPage, renderBlogMarkdown } = require("../server/renderers/blog-renderer");
-const { renderMethodologyPage } = require("../server/renderers/site-pages");
+const { renderBlogPostPage, renderBlogMarkdown, renderBlogIndexPage } = require("../server/renderers/blog-renderer");
+const { renderMethodologyPage, renderAboutPage } = require("../server/renderers/site-pages");
 
 const BASE = "https://urlsnatcher.com";
 
@@ -74,4 +77,39 @@ test("methodology states once what a blank cell means", () => {
   const html = renderMethodologyPage(BASE);
   assert.equal(BLANK_CELL_NOTE, "A blank cell means no source we could read states it.");
   assert.equal(html.split(BLANK_CELL_NOTE).length - 1, 1);
+});
+
+// Lack phrases in body prose, FAQs, titles, meta and JSON-LD. The whole page is
+// checked (head included), minus verbatim source quotes in <blockquote>/<q>
+// and the one methodology line that says what a blank cell means.
+const PROSE_ALLOW = [BLANK_CELL_NOTE];
+
+function lackHits(text) {
+  let rest = decode(text.replace(/<blockquote[\s\S]*?<\/blockquote>|<q\b[\s\S]*?<\/q>/gi, " "));
+  for (const allowed of PROSE_ALLOW) rest = rest.split(allowed).join(" ");
+  return [...rest.matchAll(LACK_PATTERN)].map((match) => rest.slice(Math.max(0, match.index - 80), match.index + 40).replace(/\s+/g, " "));
+}
+
+test("the lack-phrase check catches prose, FAQ and meta uses and skips quotes and the methodology line", () => {
+  assert.equal(lackHits("<p>Its restore fee is Not verified.</p>").length, 1);
+  assert.equal(lackHits('<meta name="description" content="Terms not stated." />').length, 1);
+  assert.equal(lackHits('{"@type":"Answer","text":"No record on its pages."}').length, 1);
+  assert.equal(lackHits("<p>Each service's cutoff is not checked.</p>").length, 1);
+  assert.equal(lackHits("<blockquote>Price not published by the registry.</blockquote><q>not verified</q>").length, 0);
+  assert.equal(lackHits(`<p>${BLANK_CELL_NOTE}</p>`).length, 0);
+});
+
+test("no guide, answer, blog post, index, site page or llms.txt describes a company by what it does not state", () => {
+  const all = [
+    ...pages().flatMap((page) => [{ path: page.path, text: page.html }, { path: `${page.path}.md`, text: page.md }]),
+    { path: "/guides", text: renderGuidesIndexPage(BASE) },
+    { path: "/answers", text: renderAnswersIndexPage(BASE) },
+    { path: "/blog", text: renderBlogIndexPage(BASE) },
+    { path: "/methodology", text: renderMethodologyPage(BASE) },
+    { path: "/about", text: renderAboutPage(BASE) },
+    { path: "/llms.txt", text: fs.readFileSync(path.join(__dirname, "..", "llms.txt"), "utf8") },
+  ];
+  assert.ok(all.length >= 45, `only ${all.length} documents checked`);
+  const hits = all.flatMap((doc) => lackHits(doc.text).map((hit) => `${doc.path}: ...${hit}...`));
+  assert.deepEqual(hits, []);
 });

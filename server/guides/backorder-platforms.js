@@ -71,7 +71,7 @@ const PLATFORMS = [
       "Its advantage is reach: more registrar connections hitting the registry during the drop means more chances to catch a name. DropCatch says its software has captured more than 1,000,000 domains from the drop, and that bulk partners also use its technology and network of registrars, with DropCatch backorder holders getting priority.",
     ],
     fees: [
-      "Backordering costs nothing, and DropCatch charges only if it secures the domain. DropCatch says the price depends on the TLD and includes the first-year registration; we have not verified the current price on an official DropCatch page, so we do not quote a figure. If more than one person backordered the name, it goes to a public auction and the winner pays the second-highest bid plus one bid increment. Your account must be verified to bid, which DropCatch says can take up to 72 hours.",
+      "Backordering costs nothing, and DropCatch charges only if it secures the domain. DropCatch says the price depends on the TLD and includes the first-year registration. If more than one person backordered the name, it goes to a public auction and the winner pays the second-highest bid plus one bid increment. Your account must be verified to bid, which DropCatch says can take up to 72 hours.",
     ],
     bottomLine:
       "DropCatch gives a known price per TLD and a large registrar network; plan on public competition for popular names and on managing the name at NameBright.",

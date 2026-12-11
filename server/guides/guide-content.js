@@ -261,7 +261,7 @@ const GUIDES = [
         id: "cost",
         heading: "How much does a domain backorder cost?",
         lead: [
-          "At DropCatch, catch.club, Dynadot and Park.io you pay only when the service catches the name. DropCatch says the price depends on the TLD, and we have not verified a current figure on an official DropCatch page; the price includes the first-year registration, and DropCatch charges it only if it secures the domain. Park.io charges $99 per backordered domain with the registration included and charges your card only if you get the domain, but its list of extensions does not include .com. NameSilo's catch.club charges a 20% commission plus the domain's registration cost when it catches a name for a single backorder holder. Dynadot charges only if it catches the domain and lists the price per domain; we could not load that list, so we do not quote it.",
+          "At DropCatch, catch.club, Dynadot and Park.io you pay only when the service catches the name. DropCatch says the price depends on the TLD; the price includes the first-year registration, and DropCatch charges it only if it secures the domain. Park.io charges $99 per backordered domain with the registration included and charges your card only if you get the domain, but its list of extensions does not include .com. NameSilo's catch.club charges a 20% commission plus the domain's registration cost when it catches a name for a single backorder holder. Dynadot charges only if it catches the domain and lists the price per domain; we could not load that list, so we do not quote it.",
           "The backorder price is the floor, not the final price. When other people backordered the same domain at the same service, the backorder becomes an auction and you pay your winning bid.",
           "Name.com allows only one backorder per domain name, and only for a domain that already has a set drop date (Name.com help page updated 30 July 2025). GoDaddy no longer sells backorders, so lists that still show a GoDaddy backorder price are out of date. SnapNames and NameJet are not priced here because their sites returned a bot challenge to our requests; we do not repeat third-party figures for them.",
         ],
@@ -276,7 +276,7 @@ const GUIDES = [
         ],
         cards: platformCards(),
         paragraphs: [
-          "SnapNames is not given a card: its site returned a bot challenge (HTTP 403) to our plain request on 30 November 2026, and NameJet did the same on 10 November 2026. We did not work around either challenge, so their fees and rules are not verified here.",
+          "SnapNames is not given a card: its site returned a bot challenge (HTTP 403) to our plain request on 30 November 2026, and NameJet did the same on 10 November 2026. We did not work around either challenge.",
         ],
         sources: ["snapnames"],
         checked: "30 November 2026",
@@ -383,7 +383,7 @@ const GUIDES = [
       },
       {
         q: "How much does a domain backorder cost?",
-        a: "Placing one is free at catch.club, DropCatch, Dynadot and Park.io, and each charges only if it catches the name. Park.io charges $99 with registration included (its extensions exclude .com); catch.club charges a 20% commission plus the registration cost. DropCatch and Dynadot prices are not verified. If several people backorder the same name, you pay your winning auction bid instead.",
+        a: "Placing one is free at catch.club, DropCatch, Dynadot and Park.io, and each charges only if it catches the name. Park.io charges $99 with registration included (its extensions exclude .com); catch.club charges a 20% commission plus the registration cost. If several people backorder the same name, you pay your winning auction bid instead.",
       },
       {
         q: "Which domain backorder service should I use?",
@@ -391,7 +391,7 @@ const GUIDES = [
       },
       {
         q: "What is a DropCatch backorder?",
-        a: "A DropCatch backorder asks DropCatch to register a name when it drops, using its own network of registrars. Placing it is free and you are charged only if DropCatch secures the domain; the price depends on the TLD (not verified here) and includes the first-year registration. If others backordered it, a public 3-to-5-day auction decides. Won names are managed at NameBright.com.",
+        a: "A DropCatch backorder asks DropCatch to register a name when it drops, using its own network of registrars. Placing it is free and you are charged only if DropCatch secures the domain; the price depends on the TLD and includes the first-year registration. If others backordered it, a public 3-to-5-day auction decides. Won names are managed at NameBright.com.",
       },
       {
         q: "Is a domain backorder a guarantee that I get the domain?",
@@ -1121,7 +1121,7 @@ const HUBS = [
         id: "custody-check",
         heading: "Post-win portfolio custody check",
         lead: [
-          "Once you win a name, the account it sits in is what protects it: whether a stolen password is enough to unlock and move it, whether you can point it at your own nameservers or a parking page, and whether you can manage it in bulk or through an agent. Registrars are listed alphabetically. Each cell shows only a value published on the registrar's own pages; \"Not verified\" means we could not confirm it there, not that the registrar lacks it.",
+          "Once you win a name, the account it sits in is what protects it: whether a stolen password is enough to unlock and move it, whether you can point it at your own nameservers or a parking page, and whether you can manage it in bulk or through an agent. Registrars are listed alphabetically. Each cell shows only a value published on the registrar's own pages; a blank cell means no source we could read states it.",
         ],
         micro: custodyMicroTable(),
         paragraphs: custodySourceNotes(),

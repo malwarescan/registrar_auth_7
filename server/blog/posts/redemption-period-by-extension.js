@@ -1,15 +1,15 @@
 // Decision post: how long an expired name can still be recovered, and when it
 // becomes registrable, by extension. Every day count and price is read from
 // data/blog/facts.json; the registry pages behind .uk, .de and .eu were read
-// on 2026-12-04, and .ca, .io and .ai stay Not verified.
+// on 2026-12-04; .ca, .io and .ai cells stay blank (no registry page we could read states them).
 const { val, usd, range, dynadotPrice, NOT_VERIFIED, cite } = require("../store");
 
 /** @type {import("../types").BlogPost} */
 module.exports = {
   slug: "redemption-period-by-extension",
-  title: "How long is the redemption period? 30 days for .com, the registry rules for .uk, .de, .eu and .co, and what is not verified for .ca, .io and .ai",
+  title: "How long is the redemption period? 30 days for .com, and the registry rules for .uk, .de, .eu and .co",
   description:
-    "ICANN's 30-day redemption and 5-day pending delete cover .com, .net and .org only. A .uk is renewable for 90 days after expiry and drops on day 95; a .de gets a free 30-day grace period after deletion; a .eu renews automatically unless deleted. .ca, .io and .ai not verified.",
+    "ICANN's 30-day redemption and 5-day pending delete cover .com, .net and .org only. A .uk is renewable for 90 days after expiry and drops on day 95; a .de gets a free 30-day grace period after deletion; a .eu renews automatically unless deleted.",
   archetype: "explainer_guide",
   primaryChannel: "seo_aeo",
   datePublished: "2026-12-04",
@@ -18,7 +18,7 @@ module.exports = {
   approval: { by: "site owner (in chat: \"approve all deploy everything\")", date: "2026-12-04" },
   evidence: {
     trigger:
-      "Searchers ask how long the redemption period is and get one answer, 30 days, which is ICANN's rule for gTLDs. Country-code registries set their own timelines, and the site's existing posts cover the gTLD steps but leave .uk, .de and .eu out and .io and .ai as Not verified.",
+      "Searchers ask how long the redemption period is and get one answer, 30 days, which is ICANN's rule for gTLDs. Country-code registries set their own timelines, and the site's existing posts cover the gTLD steps but leave .uk, .de and .eu out and .io and .ai blank.",
     numbers: [
       { label: ".uk renewable until / drop day, days after expiry", value: "90 / 95", source: "https://registrars.nominet.uk/uk-namespace/new-domain-expiry-process-and-introduction-of-drop-lists-for-uk/", date: "2026-12-04" },
       { label: ".de Redemption Grace Period after deletion", value: "30 days", source: "https://www.denic.de/en/products/de-domains/deletion/redemption-grace-period/", date: "2026-12-04" },
@@ -27,9 +27,9 @@ module.exports = {
       { label: "Computed: .co drop day if the registrar deletes on day 45, the last day of the registry auto-renew grace (45 + 30 + 5)", value: "80", source: "https://registry.co/registrar-guide (45-day auto-renew grace, 30-day redemption, 5-day pending delete)", date: "2026-12-03" },
     ],
     rejectedAlternatives: [
-      { option: "Quote .eu's 40-day quarantine from search snippets", why: "EURid's help-centre page returned HTTP 403; the value stays Not verified rather than coming from a snippet." },
+      { option: "Quote .eu's 40-day quarantine from search snippets", why: "EURid's help-centre page returned HTTP 403; the cell stays blank rather than coming from a snippet." },
       { option: "Quote .ca's redemption period from registrar or reseller pages", why: "Only the registry's own page counts for a registry timeline, and CIRA's pages returned HTTP 403." },
-      { option: "Apply Identity Digital's generic 30 + 5 day registry grace periods to .ai", why: "That help article does not name .ai, and nic.ai's FAQ states no periods, so .ai stays Not verified." },
+      { option: "Apply Identity Digital's generic 30 + 5 day registry grace periods to .ai", why: "That help article does not name .ai, so it is not applied to .ai." },
     ],
     artifacts: ["data/blog/facts.json", "data/blog/sources.json"],
   },
@@ -55,7 +55,7 @@ module.exports = {
 
     return {
       lead: [
-        `A .com, .net or .org gets ${rgp} days of redemption after the registrar deletes it, then ${pd} days of pending delete, so it can be registered again ${gtldDrop} days after deletion; that is ICANN's rule and it covers gTLDs only. A .uk can be renewed for ${ukRedemption[1]} days after expiry and drops on day ${ukDrop} at a time Nominet publishes, a .de gets a ${deRgp}-day redemption grace period that starts at deletion (DENIC charges nothing for it, though the provider may), and a .eu renews automatically at expiry unless the registrar deletes it first. For .ca, .io and .ai the registry timelines are ${NOT_VERIFIED}: CIRA's pages returned HTTP 403, NIC.IO's renewal policy did not load, and nic.ai's FAQ states no periods.`,
+        `A .com, .net or .org gets ${rgp} days of redemption after the registrar deletes it, then ${pd} days of pending delete, so it can be registered again ${gtldDrop} days after deletion; that is ICANN's rule and it covers gTLDs only. A .uk can be renewed for ${ukRedemption[1]} days after expiry and drops on day ${ukDrop} at a time Nominet publishes, a .de gets a ${deRgp}-day redemption grace period that starts at deletion (DENIC charges nothing for it, though the provider may), and a .eu renews automatically at expiry unless the registrar deletes it first. The table shows only registry timelines a registry page we could read states.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -144,7 +144,7 @@ module.exports = {
           type: "list",
           ordered: true,
           items: [
-            "**Day 0, find the rulebook.** Note the extension. For .com, .net or .org the ICANN rules apply; for a country code, use the registry's rules in the table above, or treat the timeline as unknown if it is Not verified.",
+            "**Day 0, find the rulebook.** Note the extension. For .com, .net or .org the ICANN rules apply; for a country code, use the registry's rules in the table above, or ask the registrar if the row is blank.",
             `**Day 0, find the clock.** For .uk, count days from the expiry date. For .com, .net, .org and .de, find the deletion date: in RDAP or ICANN Lookup for gTLDs, in DENIC's domain query for .de. Until the name is deleted, the registrar's own renewal rules apply; the [guide to setting auto-renew](/blog/stop-domain-expiring-by-accident) covers preventing this before day 0.`,
             `**Day 1 onward, renew or restore.** A .uk renews at any point up to day ${ukRedemption[1]} ${cite("nominetExpiry")}. A deleted gTLD is restored through the deleting registrar within ${rgp} days ${cite("icannErrp")}. A deleted .co is restored through its registrar within ${coRgp} days ${cite("coRegistrarGuide")}. A deleted .de is re-registered for the last holder within ${deRgp} days, through the old provider or a new one using the AuthInfo DENIC mails ${cite("denicRgp")}.`,
             `**Last ${pd} days, nothing to restore.** A gTLD in its ${pd}-day pending delete ${cite("icannExpiryFaq")} and a .uk on days ${ukPd[0]}-${ukPd[1]} ${cite("nominetExpiry")} cannot be renewed by anyone.`,
@@ -205,7 +205,7 @@ module.exports = {
             `**A .de with no provider.** If no provider administers a .de any more, DENIC moves it to its TRANSIT procedure instead of deleting it at once; the holder must pay, transfer or delete it within the period set in DENIC's letter ${cite("denicTransit")}.`,
             "**A waived or disputed .de.** The last holder can waive the RGP in writing to DENIC, which ends it early, and a .de with a DISPUTE entry skips the RGP and goes to the DISPUTE holder.",
             `**Renewing a .uk directly with Nominet.** Nominet lets registrants renew in its online account from day ${val("uk.suspensionWarningDay")} after expiry ${cite("nominetReminder")}, which helps if the registrar is unresponsive.`,
-            "**A registry publishing its periods.** If CIRA's pages load, or NIC.IO or nic.ai publish their lifecycles, the Not verified rows here get day counts.",
+            "**A registry page we can read.** When a registry page we can read states the .ca, .io or .ai lifecycle, the blank rows here get day counts.",
           ],
         },
 
@@ -215,7 +215,7 @@ module.exports = {
           items: [
             {
               question: "Is the redemption period 30 days for every extension?",
-              answer: `No. ICANN requires ${rgp} days for gTLDs such as .com, .net and .org (sponsored gTLDs excepted). Nominet's .uk redemption runs from day ${ukRedemption[0]} to day ${ukRedemption[1]} after expiry, and DENIC's .de period is ${deRgp} days after deletion. EURid's quarantine length, CIRA's .ca period and the .io and .ai periods are Not verified here.`,
+              answer: `No. ICANN requires ${rgp} days for gTLDs such as .com, .net and .org (sponsored gTLDs excepted). Nominet's .uk redemption runs from day ${ukRedemption[0]} to day ${ukRedemption[1]} after expiry, and DENIC's .de period is ${deRgp} days after deletion.`,
             },
             {
               question: "Is a .uk redemption period the same as a .com's?",
@@ -231,7 +231,7 @@ module.exports = {
             },
             {
               question: "What happens to a .eu at its expiry date?",
-              answer: `EURid renews a .eu for ${euYears} year unless the registrar sends a deletion request before the term ends ${cite("euridTerms", "EURid's terms")}, so the owner loses it only if the registrar deletes it. What happens after a deletion, including the quarantine length, is Not verified here because EURid's help page returned HTTP 403.`,
+              answer: `EURid renews a .eu for ${euYears} year unless the registrar sends a deletion request before the term ends ${cite("euridTerms", "EURid's terms")}, so the owner loses it only if the registrar deletes it.`,
             },
           ],
         },

@@ -14,6 +14,7 @@ const { listPosts, listPublishedPosts, renderPost } = require("../server/blog/po
 const { renderBlogPostPage, plainText, disclosureFor, resolveBlogRoute } = require("../server/renderers/blog-renderer");
 const { readManifest, reportFor, REPORTS_DIR } = require("../server/reports/manifest");
 const { reportPath } = require("../server/reports/report-config");
+const { LACK_PATTERN, BLANK_CELL_NOTE } = require("../server/blank-cell");
 
 const BASE = "https://urlsnatcher.com";
 const ROOT = path.join(__dirname, "..");
@@ -92,6 +93,8 @@ test("each PDF's text has the post title, every number in the lead, and the disc
     const lead = plainText(post.lead.join(" "));
     for (const number of lead.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) || []) assert.ok(text.includes(number), `${post.slug}: lead number ${number} not in PDF text`);
     assert.ok(text.includes(normalize(disclosureFor(post))), `${post.slug}: disclosure not in PDF text`);
+    // No lack phrases in the PDF either: table cells are blank and prose says only what sources state.
+    assert.doesNotMatch(text.split(BLANK_CELL_NOTE).join(" "), new RegExp(LACK_PATTERN.source, "i"), `${post.slug}: PDF text has a lack phrase`);
     assert.doesNotMatch(text, /\bLLMs?\b|\bAI engines?\b|ChatGPT|Perplexity|\bcitations?\b|\bbest\b|#1\b|\bwinner\b/i, `${post.slug}: PDF text has hub-meta or ranking words`);
   }
 });

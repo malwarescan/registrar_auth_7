@@ -5,15 +5,17 @@ const { SOURCES, MODIFIED, getGuide } = require("../guides/guide-content");
 const { SITE_NAME } = require("../site-identity");
 const { isOwnerUrl } = require("../blog/store");
 const { listAnswersForPillar } = require("../answers/answers-content");
+const { badgeMarkdown } = require("../tags/backorder-service-tags");
 
 /** A source as a Markdown link, or its plain label for an owner page on a guide not flagged linkOwner. */
 function mdSource(source, linkOwner) {
   return !linkOwner && isOwnerUrl(source.url) ? source.label : `[${source.label}](${source.url})`;
 }
 
-// Inline text: a string, or an array of strings and { text, href } links.
+// Inline text: a string, or an array of strings, { text, href } links and { tag } badges.
 function mdInline(value) {
   if (Array.isArray(value)) return value.map(mdInline).join("");
+  if (value && typeof value === "object" && value.tag) return badgeMarkdown(value.tag);
   if (value && typeof value === "object" && value.href) return `[${value.text}](${value.href})`;
   return String(value ?? "");
 }
@@ -38,7 +40,7 @@ function mdMicroTable(micro) {
 }
 
 function mdList(items, ordered = false) {
-  return items.map((item, index) => `${ordered ? `${index + 1}.` : "-"} ${item}`).join("\n");
+  return items.map((item, index) => `${ordered ? `${index + 1}.` : "-"} ${mdInline(item)}`).join("\n");
 }
 
 function mdSources(block, linkOwner) {
@@ -75,6 +77,7 @@ function mdSection(section, linkOwner) {
   }
   if (section.list) out.push(mdList(section.list));
   if (section.table) out.push(mdTable(section.table.headers, section.table.rows));
+  if (section.tagSummary) out.push(mdList(section.tagSummary));
   if (section.micro) out.push(mdMicroTable(section.micro));
   if (section.picks) out.push(mdList(section.picks.map((pick) => `**${pick.name}:** ${pick.text}`)));
   if (section.cards) section.cards.forEach((card, index) => out.push(mdCard(card, index, linkOwner)));

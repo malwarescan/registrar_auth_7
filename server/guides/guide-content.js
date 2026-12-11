@@ -1,7 +1,10 @@
 // Decision guides served at /guides/<slug>. Facts are general and sourced;
 // platform-specific rules are attributed to the platform that publishes them.
 
-const { shortVersionTable, servicesComparedTable, platformCards } = require("./backorder-platforms");
+const { shortVersionTable, servicesComparedTable, servicesTags, platformCards } = require("./backorder-platforms");
+const backorderTags = require("../tags/backorder-service-tags");
+const timelineTags = require("../tags/auction-timeline-tags");
+const { SOURCES: FACT_SOURCES } = require("../blog/store");
 const { CUSTODY_SOURCES, custodyMicroTable, custodySourceNotes, custodySourceKeys, registrarCards } = require("./registrar-custody");
 
 const PUBLISHED = "2026-11-04";
@@ -149,12 +152,30 @@ const SOURCES = {
 // Hub-only sources (registrar custody facts) live with their data.
 Object.assign(SOURCES, CUSTODY_SOURCES);
 
+// Row tags on the backorder services table, computed from data/blog/facts.json.
+const SERVICES_TAGS = servicesTags();
+
+// "Sources for the tag data, checked ...: label; label" with links to the
+// pages the tag facts were read from.
+function tagSourcesParagraph(result) {
+  const keys = [...new Set(result.tags.filter((tag) => tag.mode !== "none").flatMap((tag) => tag.sources))];
+  const dates = [...new Set(keys.map((key) => FACT_SOURCES[key].checked))].sort();
+  const parts = ["Pages the tag data was read from (checked ", dates.join(" and "), "): "];
+  keys.forEach((key, index) => {
+    if (index) parts.push("; ");
+    parts.push({ text: FACT_SOURCES[key].label, href: FACT_SOURCES[key].url, source: true });
+  });
+  parts.push(".");
+  return parts;
+}
+
 const GUIDES = [
   {
     slug: "what-is-a-domain-backorder",
     // Live NameSilo/catch.club source links (the 25-35% owner-link share; see tests/guides.test.js).
     linkOwner: true,
-    modified: "2026-11-30",
+    // Newest checked date among the records the page renders (row-tag facts: 2026-12-03).
+    modified: "2026-12-03",
     question: "How does a domain backorder work?",
     title: "How Does a Domain Backorder Work? Costs, Auctions and Where the Domain Lands",
     description:
@@ -195,9 +216,19 @@ const GUIDES = [
           "Ties: catch.club and Park.io (a percentage commission and a flat $99 cannot be put in one order, and Park.io does not list .com); DropCatch and Dynadot; Name.com, NameJet and SnapNames.",
         ],
         table: servicesComparedTable(SOURCES),
+        // One computed sentence per tag that fires: service, number, check date.
+        tagSummary: backorderTags.summarySentences(SERVICES_TAGS),
         paragraphs: [
+          ["Tags in the table are computed by the rules under ", { text: "How tags are assigned", href: "#how-tags-are-assigned" }, ". A blank cell means no official page we could read stated that term on the check date."],
           ["For refund terms and the extensions each service lists, see this ", { text: "full comparison of backorder services", href: "https://backorderguide.com/backorder-services-compared" }, " on backorderguide.com."],
         ],
+      },
+      {
+        id: "how-tags-are-assigned",
+        heading: "How tags are assigned",
+        lead: [backorderTags.METHOD_INTRO],
+        list: backorderTags.methodLines(SERVICES_TAGS),
+        paragraphs: [tagSourcesParagraph(SERVICES_TAGS)],
       },
       {
         id: "cost",
@@ -369,9 +400,21 @@ const GUIDES = [
             ["Bid limits", "Each auction has a maximum bid; you need account funds to cover bid plus renewal", "See platform bidding rules"],
           ],
         },
+        // Computed tags; with two registrars each fires on 1 of 2 (above 45%), so they are sentences, not badges.
+        tagSummary: timelineTags.summarySentences(),
         paragraphs: [
           "If nobody wins, the registrar generally deletes the name. It then goes through the 30-day redemption period and, for .com, a pending-delete period of about 5 days before it drops and drop-catch backorders come into play.",
         ],
+        sources: ["namesiloFaq", "godaddyTimeline"],
+        checked: "30 November 2026 (NameSilo) and 9 November 2026 (GoDaddy)",
+      },
+      {
+        id: "how-tags-are-assigned",
+        heading: "How tags are assigned",
+        lead: [
+          "The tag sentences under the timeline table are computed, never written by hand: each is a rule run over the day counts each registrar publishes, with the date we checked them. If a registrar changes its timeline, the sentence changes at the next check. With two registrars any tag fires on half the rows, so the tags are stated as sentences rather than badges in the table.",
+        ],
+        list: timelineTags.methodLines(),
       },
       {
         heading: "How bidding usually works",

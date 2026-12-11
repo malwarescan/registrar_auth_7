@@ -9,6 +9,7 @@ const { renderRelatedArticleItems } = require("../blog/related-articles");
 const { isOwnerUrl } = require("../blog/store");
 const { citationNodes, mentionNodes } = require("../schema-mentions");
 const { listAnswersForPillar } = require("../answers/answers-content");
+const { badgeHtml, TAG_STYLES } = require("../tags/backorder-service-tags");
 const GUIDES_INDEX_TITLE = "Expired Domain Auction Guides: Backorders, Bidding and Due Diligence";
 const GUIDES_INDEX_DESCRIPTION =
   "Decision guides for buying expired domains: how auctions and backorders work, what to check before bidding, how to set a fair maximum bid, and when a new domain is the better choice.";
@@ -83,10 +84,12 @@ function renderSnapshotSection(meta, kind = "bid-count") {
   return kind === "opening-bids" ? renderOpeningBidSection(meta, label) : renderBidCountSection(meta, label);
 }
 
-// Inline text: a plain string, or an array of strings and { text, href }
-// links (a source link when source: true). Everything is escaped.
+// Inline text: a plain string, or an array of strings, { text, href } links
+// (a source link when source: true) and { tag } computed row-tag badges.
+// Everything is escaped.
 function renderInline(value) {
   if (Array.isArray(value)) return value.map(renderInline).join("");
+  if (value && typeof value === "object" && value.tag) return badgeHtml(value.tag);
   if (value && typeof value === "object" && value.href) {
     const rel = value.source ? ' rel="nofollow noopener"' : "";
     return `<a href="${escapeHtml(value.href)}"${rel}>${escapeHtml(value.text)}</a>`;
@@ -96,16 +99,22 @@ function renderInline(value) {
 
 function renderTable(table) {
   const head = table.headers.map((cell) => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
+  // rowTags (computed tag slugs per row) become data-tags on the row.
   const rows = table.rows
-    .map((row) => `<tr>${row.map((cell) => `<td>${renderInline(cell)}</td>`).join("")}</tr>`)
+    .map((row, index) => {
+      const tags = table.rowTags?.[index] || [];
+      const attr = tags.length ? ` data-tags="${escapeHtml(tags.join(" "))}"` : "";
+      return `<tr${attr}>${row.map((cell) => `<td>${renderInline(cell)}</td>`).join("")}</tr>`;
+    })
     .join("");
   const cls = table.className ? `guide-table ${table.className}` : "guide-table";
   return `<div class="${escapeHtml(cls)}"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-function renderList(items, ordered = false) {
+function renderList(items, ordered = false, className = "") {
   const tag = ordered ? "ol" : "ul";
-  return `<${tag}>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</${tag}>`;
+  const cls = className ? ` class="${escapeHtml(className)}"` : "";
+  return `<${tag}${cls}>${items.map((item) => `<li>${renderInline(item)}</li>`).join("")}</${tag}>`;
 }
 
 // A source as a link, or as its plain label when it is a NameSilo, saw.com or
@@ -173,6 +182,8 @@ function renderSection(section, linkOwner) {
   }
   if (section.list) parts.push(renderList(section.list));
   if (section.table) parts.push(renderTable(section.table));
+  // Computed tag summary sentences sit right under the table they describe.
+  if (section.tagSummary) parts.push(renderList(section.tagSummary, false, "tag-summary"));
   if (section.micro) parts.push(renderMicroTable(section.micro));
   if (section.picks) {
     parts.push(
@@ -275,11 +286,12 @@ const PAGE_STYLES = `
       .guide-micro th[scope="row"] { background: #fafafa; font-weight: normal; width: 40%; }
       .guide-services table { table-layout: fixed; }
       .guide-services td { overflow-wrap: anywhere; }
-      .guide-services th:nth-child(1) { width: 17%; }
-      .guide-services th:nth-child(2) { width: 33%; }
+      .guide-services th:nth-child(1) { width: 15%; }
+      .guide-services th:nth-child(2) { width: 22%; }
       .guide-services th:nth-child(3) { width: 18%; }
-      .guide-services th:nth-child(4) { width: 18%; }
-      .guide-services th:nth-child(5) { width: 14%; }`;
+      .guide-services th:nth-child(4) { width: 22%; }
+      .guide-services th:nth-child(5) { width: 13%; }
+      .guide-services th:nth-child(6) { width: 10%; }${TAG_STYLES}`;
 
 // "Copy page" copies the Markdown version (/guides/<slug>.md). The page itself
 // is complete without JavaScript; the button only adds a clipboard shortcut.

@@ -202,7 +202,7 @@ const REPORT_CONFIG = {
       "Park.io's $99.00 includes registration",
       "DropCatch's and Dynadot's auctions are public",
       "Payment windows: Dynadot 47 hours",
-      "DropCatch points to a per-TLD price list that did not load for us",
+      "DropCatch points to a per-TLD price list",
     ],
     method: ["The placement column stays at $0.00"],
   },

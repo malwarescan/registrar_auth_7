@@ -5,6 +5,7 @@ const { parseInline } = require("../renderers/blog-renderer");
 const { BYLINE } = require("../renderers/blog-renderer");
 const { renderSiteLogoSvg } = require("../snatch-wordmark-html");
 const { renderBarChart, BRAND } = require("./charts");
+const { blankFiller } = require("../blank-cell");
 
 function esc(value) {
   return String(value ?? "")
@@ -34,7 +35,7 @@ function tableHtml(table, number, baseUrl) {
   return `<table>
   <caption><span class="num">Table ${number}.</span> ${inline(table.caption, baseUrl)}</caption>
   <thead><tr>${table.columns.map((column) => `<th scope="col">${esc(column)}</th>`).join("")}</tr></thead>
-  <tbody>${table.rows.map((row) => `<tr>${row.map((cell) => `<td>${inline(cell, baseUrl)}</td>`).join("")}</tr>`).join("\n")}</tbody>
+  <tbody>${table.rows.map((row) => `<tr>${row.map((cell) => `<td>${inline(blankFiller(cell), baseUrl)}</td>`).join("")}</tr>`).join("\n")}</tbody>
 </table>`;
 }
 

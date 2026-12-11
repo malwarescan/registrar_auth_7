@@ -19,7 +19,7 @@ Live site: https://urlsnatcher.com
   - `/guides/expired-domain-vs-new-domain`
   - `/guides/how-to-estimate-a-fair-bid-for-an-expired-domain`
   - every guide also has a Markdown version at `/guides/{slug}.md` with the same text, tables and sources
-- `/answers` — short answers to single questions about expired, deleted, hijacked or stuck domains, grouped under the expired-domains guide; every number comes from ICANN, registry or provider pages with the date checked, and unknown values read Not verified. Each answer also has a Markdown version at `/answers/{slug}.md`:
+- `/answers` — short answers to single questions about expired, deleted, hijacked or stuck domains, grouped under the expired-domains guide; every number comes from ICANN, registry or provider pages with the date checked; a blank cell means no source we could read states it. Each answer also has a Markdown version at `/answers/{slug}.md`:
   - `/answers/cheapest-domain-restore-fee` — Who has the cheapest domain restore fee?
   - `/answers/longest-domain-grace-period` — Which registrar has the longest grace period after expiry?
   - `/answers/how-registrars-handle-expired-domains` — How do registrars differ on expired domain handling?

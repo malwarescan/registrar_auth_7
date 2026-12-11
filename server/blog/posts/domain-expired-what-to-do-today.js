@@ -25,7 +25,7 @@ module.exports = {
     rejectedAlternatives: [
       { option: "Quote restore fees from reseller blogs and forums", why: "Not official pages; the brief allows registry, registrar and ICANN pages only." },
       { option: "Publish one typical restore fee for all registrars", why: "No official page publishes one; only Dynadot lists restore prices on a page we could read." },
-      { option: "Quote a NameSilo restore fee from community posts", why: "NameSilo's FAQ states none and its support and pricing pages returned HTTP 403, so the value stays Not verified." },
+      { option: "Quote a NameSilo restore fee from community posts", why: "Not official pages; the table shows only fees a source we could read states." },
     ],
     artifacts: ["data/blog/facts.json", "data/blog/sources.json", "https://www.dynadot.com/domain/tlds"],
   },
@@ -102,7 +102,7 @@ module.exports = {
         {
           type: "list",
           items: [
-            `**Extension.** .com, .net and .org fall under ICANN's Expired Registration Recovery Policy, which is written for gTLDs ${cite("icannErrp")}. The .CO Registry sets .co's rules: a ${val("co.autoRenewGraceDays")}-day auto-renew grace period between registry and registrar (your registrar's own renewal window can be shorter), ${val("co.rgpDays")} days of redemption and ${val("co.pendingDeleteDays")} days of pending delete ${cite("coRegistrarGuide")}. Porkbun notes a .co may stop resolving right after expiry ${cite("porkbunExpiry")}. For .io and .ai, the registry pages we read state no periods, so they are Not verified ${cite("nicIoTerms")} ${cite("nicAiFaq")}.`,
+            `**Extension.** .com, .net and .org fall under ICANN's Expired Registration Recovery Policy, which is written for gTLDs ${cite("icannErrp")}. The .CO Registry sets .co's rules: a ${val("co.autoRenewGraceDays")}-day auto-renew grace period between registry and registrar (your registrar's own renewal window can be shorter), ${val("co.rgpDays")} days of redemption and ${val("co.pendingDeleteDays")} days of pending delete ${cite("coRegistrarGuide")}. Porkbun notes a .co may stop resolving right after expiry ${cite("porkbunExpiry")}. For .io and .ai, renew before the expiry date and ask the registrar for its timeline ${cite("nicIoTerms")} ${cite("nicAiFaq")}.`,
             "**Registrar.** Each registrar sets its own grace window before it deletes the name; the registration record names the registrar.",
             "**Days since expiry.** Count from the expiry date in your registrar account.",
             "**Current status.** `redemption period` means you can still restore; `pending delete` means you cannot.",
@@ -133,9 +133,8 @@ module.exports = {
         },
         {
           type: "p",
-          text: `The multiple is lowest on .io (${restoreMultiple("io")}x) because its renewal is already ${usd(io.renew)}. The other registrars publish no restore amount on the pages we read: Cloudflare says the fee varies by TLD and is shown before you confirm ${cite("cloudflareFaq")}, Namecheap adds a ${usd(val("namecheap.icannFee"))} ICANN fee for gTLDs to its redemption price ${cite("namecheapGrace")}, and Porkbun charges the renewal fee plus a registry-set redemption fee ${cite("porkbunExpiry")}.`,
+          text: `The multiple is lowest on .io (${restoreMultiple("io")}x) because its renewal is already ${usd(io.renew)}. On the pages we read, the other registrars describe the fee rather than list one amount: Cloudflare says the fee varies by TLD and is shown before you confirm ${cite("cloudflareFaq")}, Namecheap adds a ${usd(val("namecheap.icannFee"))} ICANN fee for gTLDs to its redemption price ${cite("namecheapGrace")}, and Porkbun charges the renewal fee plus a registry-set redemption fee ${cite("porkbunExpiry")}.`,
         },
-        { type: "p", text: `NameSilo's restore fee is Not verified: its expired-domain FAQ does not state one ${cite("namesiloFaq")}.` },
 
         { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },
         {
@@ -167,11 +166,11 @@ module.exports = {
             },
             {
               question: "What happens to an expired .io or .ai name?",
-              answer: "The registry pages we read for .io (nic.io) and .ai (nic.ai) state no expiry, redemption or pending-delete periods, so those are Not verified here. Namecheap says both follow its general domain life cycle. Renew before the expiry date rather than counting on a grace period.",
+              answer: "Namecheap says both follow its general domain life cycle. Ask your registrar for its expiry, redemption and pending-delete days, and renew before the expiry date rather than counting on a grace period.",
             },
             {
               question: "Can I transfer a .com to another registrar while it is in redemption?",
-              answer: `No. Under ICANN's ERRP, during the ${rgp}-day redemption of a .com, .net or .org the registry must block transfers and disable the domain's DNS ${cite("icannErrp", "ICANN's ERRP")}. Restore it through the registrar that deleted it first ${cite("nsqTransferRedemption", "NameSilo's redemption transfer question page")}. For .io and .ai this rule is Not verified; ask your registrar.`,
+              answer: `No. Under ICANN's ERRP, during the ${rgp}-day redemption of a .com, .net or .org the registry must block transfers and disable the domain's DNS ${cite("icannErrp", "ICANN's ERRP")}. Restore it through the registrar that deleted it first ${cite("nsqTransferRedemption", "NameSilo's redemption transfer question page")}. For .io and .ai, ask your registrar.`,
             },
           ],
         },

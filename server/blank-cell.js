@@ -6,10 +6,15 @@ const FILLER_PHRASES = ["not verified", "unverified", "not listed", "not stated"
 const FILLER_PATTERN = new RegExp(`\\b(?:${FILLER_PHRASES.join("|")})\\b`, "i");
 const FILLER_ONLY = new RegExp(`^\\s*(?:${FILLER_PHRASES.join("|")})\\.?\\s*$`, "i");
 const BLANK_CELL_NOTE = "A blank cell means no source we could read states it.";
+// Body prose, FAQs and meta never describe a company by what it does not state
+// ("X's fee is Not verified"); pages say only what sources state, and the
+// methodology line above explains blanks. Verbatim quotes are exempt.
+const LACK_PHRASES = ["not verified", "unverified", "not stated", "not published", "no record", "not checked"];
+const LACK_PATTERN = new RegExp(`\\b(?:${LACK_PHRASES.join("|")})\\b`, "gi");
 
 /** The cell, or "" when it holds only filler text. */
 function blankFiller(cell) {
   return typeof cell === "string" && FILLER_ONLY.test(cell) ? "" : cell;
 }
 
-module.exports = { FILLER_PHRASES, FILLER_PATTERN, BLANK_CELL_NOTE, blankFiller };
+module.exports = { FILLER_PHRASES, FILLER_PATTERN, BLANK_CELL_NOTE, LACK_PHRASES, LACK_PATTERN, blankFiller };

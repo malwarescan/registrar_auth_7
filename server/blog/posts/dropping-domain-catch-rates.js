@@ -2,7 +2,7 @@
 // where, or wait and register it by hand? Every rate is read from
 // data/blog/dropping-domain-catch-rates.json (this site's RDAP measurements, aggregates only),
 // which is also served at /blog/data/dropping-domain-catch-rates.json and .csv.
-const { val, usd, range, dynadotPrice, catchRates, cite, NOT_VERIFIED } = require("../store");
+const { val, usd, range, dynadotPrice, catchRates, cite } = require("../store");
 
 const SLUG = "dropping-domain-catch-rates";
 const LONG_DATE = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -95,7 +95,7 @@ module.exports = {
       { label: "Cohorts in the list (join-by dates December 5-8) and cohorts measured", value: "4 / 1", source: "SnapNames deleting list; data/blog/dropping-domain-catch-rates.json", date: "2026-12-05" },
     ],
     rejectedAlternatives: [
-      { option: "Publish the sampled names or the deleting list", why: "The SnapNames terms page returned HTTP 403, so the list's terms are unverified; it is used only as a sample frame and the post publishes aggregates." },
+      { option: "Publish the sampled names or the deleting list", why: "The SnapNames terms page returned HTTP 403, so it is used only as a sample frame and the post publishes aggregates." },
       { option: "Rank backorder services by catch rate", why: "A registrar group's share of catches shows who registered the names, not the odds a given customer's order wins; services that catch through other platforms do not say which ones." },
       { option: "Use bidder counts from the list as a predictor", why: "The Bidders column was empty for every .com row in the downloaded list, so it carries no signal for .com." },
       { option: "Report seconds from deletion to catch", why: "RDAP shows when a name was registered again but not the second it was deleted, and the day's deletions ran over about 50 minutes, so per-name catch speed cannot be measured this way." },
@@ -302,7 +302,7 @@ module.exports = {
         },
         {
           type: "p",
-          text: `What each path costs: registering an uncaught name by hand costs ${comRegister} for a .com at Dynadot's regular rate ${cite("dynadotTlds")}. DropCatch and Dynadot charge nothing on a miss, and catch.club charges no fee on a miss but holds your prefund (whether it can be withdrawn is ${NOT_VERIFIED}); on a catch, catch.club charges a ${cc}% commission (the page does not say what the ${cc}% is taken from; ${NOT_VERIFIED}) plus registration, and in its auction the winning bid as well ${cite("catchclubResolved")}. DropCatch's and Dynadot's .com charges are ${NOT_VERIFIED}, and Park.io's ${usd(val("parkio.price"))} ${cite("parkioPricing")} does not apply because it lists no .com ${cite("parkioHome")}. Delivery differs too: DropCatch gives a sole backorder holder immediate ownership ${cite("dropcatchBackorders")}, Dynadot places the name in your account once the order is paid ${cite("dynadotBackorderService")}, and catch.club manages a caught name as trustee for its first ${val("catchclub.trusteeDays")} days before delivery, with restrictions lifted ${val("catchclub.whoisDays")} days after delivery ${cite("catchclubHowItWorks")}.`,
+          text: `What each path costs: registering an uncaught name by hand costs ${comRegister} for a .com at Dynadot's regular rate ${cite("dynadotTlds")}. DropCatch and Dynadot charge nothing on a miss, and catch.club charges no fee on a miss but holds your prefund; on a catch, catch.club charges a ${cc}% commission plus registration, and in its auction the winning bid as well ${cite("catchclubResolved")}. Park.io's ${usd(val("parkio.price"))} ${cite("parkioPricing")} does not apply because it lists no .com ${cite("parkioHome")}. Delivery differs too: DropCatch gives a sole backorder holder immediate ownership ${cite("dropcatchBackorders")}, Dynadot places the name in your account once the order is paid ${cite("dynadotBackorderService")}, and catch.club manages a caught name as trustee for its first ${val("catchclub.trusteeDays")} days before delivery, with restrictions lifted ${val("catchclub.whoisDays")} days after delivery ${cite("catchclubHowItWorks")}.`,
         },
 
         { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },

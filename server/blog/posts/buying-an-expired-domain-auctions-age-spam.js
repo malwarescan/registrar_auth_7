@@ -233,7 +233,7 @@ module.exports = {
             },
             {
               question: "Are domain auctions safe, and who holds the money?",
-              answer: `You pay through your account at the registrar: NameSilo charges funds, then card, then PayPal, and moves the name to your account; Dynadot gives ${dyPay} hours to pay, delivers in about ${dyDeliver} days and credits the full amount if the name is not added. NameSilo's FAQ states no delivery timeline and mentions no escrow; Porkbun's venue terms are not stated.`,
+              answer: `You pay through your account at the registrar: NameSilo charges funds, then card, then PayPal, and moves the name to your account; Dynadot gives ${dyPay} hours to pay, delivers in about ${dyDeliver} days and credits the full amount if the name is not added.`,
             },
             {
               question: "If a domain expires, can I buy it right away or only after it drops?",

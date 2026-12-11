@@ -177,7 +177,7 @@ const REGISTRARS = [
       volume: NV,
     },
     whoFor: "Investors who win Dynadot backorders (the name is placed in the winner's Dynadot account) and want it in an account with Account Lock, security-key sign-in and an official MCP server.",
-    whoNot: "Nothing in our verified data rules it out; its custom-nameserver limit, parking revenue share and volume terms are not verified, so check them before moving a portfolio.",
+    whoNot: "Nothing in our sourced data rules it out; check its custom-nameserver limit, parking revenue share and volume terms in the account before moving a portfolio.",
     extraSources: ["dynadotBackorderAuction"],
   },
   {
@@ -196,7 +196,7 @@ const REGISTRARS = [
       volume: NV,
     },
     whoFor: "Owners who want to sign in with an authenticator app or a passkey and manage domains through a public API.",
-    whoNot: "Not verified: GoDaddy blocks automated checks, so we could not confirm its post-login change protection, nameserver limit, parking terms or volume pricing.",
+    whoNot: "Nothing in our sourced data rules it out; check its post-login change protection, nameserver limit, parking terms and volume pricing in the account before moving a portfolio.",
   },
   {
     key: "namesilo",
@@ -236,7 +236,7 @@ const REGISTRARS = [
       volume: NV,
     },
     whoFor: "Investors who want security-key sign-in, a REST/JSON API that manages nameservers and glue records, and an official MCP server.",
-    whoNot: "Nothing in our verified data rules it out; a post-login change check, its nameserver limit, parking revenue share and volume terms are not verified.",
+    whoNot: "Nothing in our sourced data rules it out; check its post-login change options, nameserver limit, parking revenue share and volume terms in the account before moving a portfolio.",
   },
 ];
 

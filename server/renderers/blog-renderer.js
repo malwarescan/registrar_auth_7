@@ -7,6 +7,7 @@ const { renderPageDocument } = require("./site-layout");
 const { BLOG_PATH, listPosts, getPost, blogPostPath, renderPost } = require("../blog/posts");
 const { citationNodes, mentionNodes } = require("../schema-mentions");
 const { reportFor, reportFile } = require("../reports/manifest");
+const { badgeHtml, badgeMarkdown, tagDef, TAG_STYLES } = require("../tags/backorder-service-tags");
 
 const BLOG_INDEX_TITLE = "Expiring domain research";
 const BLOG_INDEX_DESCRIPTION =
@@ -53,15 +54,16 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-/** Splits [label](href), **bold** and `code` out of block text. */
+/** Splits [label](href), **bold**, `code` and {{tag:slug}} row-tag badges out of block text. */
 function parseInline(text) {
   const parts = [];
-  const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
+  const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\{\{tag:([a-z0-9-]+)\}\}/g;
   let last = 0;
   for (const match of String(text).matchAll(pattern)) {
     if (match.index > last) parts.push({ kind: "text", text: text.slice(last, match.index) });
     if (match[1]) parts.push({ kind: "link", text: match[1], href: match[2] });
     else if (match[3]) parts.push({ kind: "bold", text: match[3] });
+    else if (match[5]) parts.push({ kind: "tag", text: tagDef(match[5]).label, slug: match[5] });
     else parts.push({ kind: "code", text: match[4] });
     last = match.index + match[0].length;
   }
@@ -82,6 +84,7 @@ function inlineHtml(text) {
       if (part.kind === "link") return `<a href="${escapeHtml(part.href)}"${/^https?:\/\//.test(part.href) ? ' rel="noopener"' : ""}>${escapeHtml(part.text)}</a>`;
       if (part.kind === "bold") return `<strong>${escapeHtml(part.text)}</strong>`;
       if (part.kind === "code") return `<code>${escapeHtml(part.text)}</code>`;
+      if (part.kind === "tag") return badgeHtml(part.slug);
       return escapeHtml(part.text);
     })
     .join("");
@@ -103,7 +106,11 @@ function blockHtml(block) {
       return `<div class="blog-table"><table><caption>${inlineHtml(block.caption)}</caption><thead><tr>${block.columns
         .map((column) => `<th scope="col">${escapeHtml(column)}</th>`)
         .join("")}</tr></thead><tbody>${block.rows
-        .map((row) => `<tr>${row.map((cell) => `<td>${inlineHtml(cell)}</td>`).join("")}</tr>`)
+        .map((row, index) => {
+          // rowTags (computed tag slugs per row) become data-tags on the row.
+          const tags = block.rowTags?.[index] || [];
+          return `<tr${tags.length ? ` data-tags="${escapeHtml(tags.join(" "))}"` : ""}>${row.map((cell) => `<td>${inlineHtml(cell)}</td>`).join("")}</tr>`;
+        })
         .join("")}</tbody></table></div>`;
     case "code":
       return `<figure class="blog-code"><figcaption>${escapeHtml(block.caption)}</figcaption><pre><code class="language-${escapeHtml(block.language)}">${escapeHtml(block.code)}</code></pre></figure>`;
@@ -151,7 +158,9 @@ function postLinks(post) {
 // ---------- Markdown ----------
 
 function inlineMarkdown(text, baseUrl) {
-  return String(text).replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${baseUrl}${href})`);
+  return String(text)
+    .replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${baseUrl}${href})`)
+    .replace(/\{\{tag:([a-z0-9-]+)\}\}/g, (_, slug) => badgeMarkdown(slug));
 }
 
 function mdCell(value) {
@@ -312,7 +321,7 @@ const PAGE_STYLES = `
       .blog-sources { font-size: 14px; }
       .blog-disclosure { font-size: 14px; color: #374151; border-left: 3px solid #d1d5db; margin: 32px 0 0; padding-left: 12px; }
       .blog-list { list-style: none; padding: 0; }
-      .blog-list li { margin: 0 0 20px; }`;
+      .blog-list li { margin: 0 0 20px; }${TAG_STYLES}`;
 
 const COPY_PAGE_SCRIPT = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy-md]");if(!b)return;var u=b.getAttribute("data-copy-md");fetch(u).then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent="Copied"},function(){window.location.href=u})});</script>`;
 

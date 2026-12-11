@@ -3,6 +3,11 @@
 // auction example applies DropCatch's published increment table to two
 // illustrative max bids listed in the evidence pack.
 const { val, usd, range, NOT_VERIFIED, cite } = require("../store");
+const { computeTags, summarySentences, methodLines, METHOD_INTRO } = require("../../tags/backorder-service-tags");
+
+/** Rows and tag columns of the per-service terms table (TAGS-SPEC row tags). */
+const TERMS_ROWS = ["catchclub", "dropcatch", "dynadot", "godaddy", "namejet", "parkio", "snapnames"];
+const TERMS_COLUMNS = ["price", "charge", "extensions", "auction", "custody", "refund"];
 
 /** Illustrative inputs for the cost computation (reader inputs, not market data). */
 const YOUR_MAX = 500;
@@ -88,6 +93,14 @@ module.exports = {
     const comServices = ["catch.club", "Dynadot", "DropCatch"];
     const dcLength = `${dcDays} days per its auctions page (its backorders page says 3 days)`;
     const overlap = "whether a catch.club order and your direct order at a platform catch.club uses could both claim the same catch";
+    // Computed row tags: at most one badge per cell; a tag on more than 45% of rows is a sentence only.
+    const tags = computeTags(TERMS_ROWS, TERMS_COLUMNS);
+    const tagged = (key, column, text) => {
+      const slug = tags.cells[key][column];
+      if (!slug) return text;
+      return text ? `${text} {{tag:${slug}}}` : `{{tag:${slug}}}`;
+    };
+    const blankRow = (name) => [name, "", "", "", "", "", ""];
 
     return {
       lead: [
@@ -151,45 +164,51 @@ module.exports = {
           rows: [
             [
               "catch.club (NameSilo's backorder platform)",
-              `${cc}% commission plus registration; base of the ${cc}% ${NOT_VERIFIED}`,
-              `Only on a catch; you prefund the fee and registration first (amount ${NOT_VERIFIED})`,
-              `${val("catchclub.extensions")} and more`,
-              `Private auction, typically ${ccDays} days, catch.club backorder holders only; highest bid plus registration and the ${cc}% commission`,
-              `catch.club manages it for the first ${val("catchclub.trusteeDays")} days, then delivers it; Whois is updated ${val("catchclub.whoisDays")} days after delivery`,
-              `Prefund stays in your account if the catch fails; losing bidders' fees are refunded or credited. Withdrawal ${NOT_VERIFIED}`,
+              tagged("catchclub", "price", `${cc}% commission plus registration`),
+              tagged("catchclub", "charge", "Only on a catch; you prefund the fee and registration first"),
+              tagged("catchclub", "extensions", `${val("catchclub.extensions")} and more`),
+              tagged("catchclub", "auction", `Private auction, typically ${ccDays} days, catch.club backorder holders only; highest bid plus registration and the ${cc}% commission`),
+              tagged("catchclub", "custody", `catch.club manages it for the first ${val("catchclub.trusteeDays")} days, then delivers it; Whois is updated ${val("catchclub.whoisDays")} days after delivery`),
+              tagged("catchclub", "refund", "Prefund stays in your account if the catch fails; losing bidders' fees are refunded or credited"),
             ],
             [
               "DropCatch",
-              `${NOT_VERIFIED}; depends on the TLD and includes the first-year registration`,
-              "Only if it secures the name; binding after the drop-day cutoff",
-              `${val("dropcatch.extensions")} and Identity Digital TLDs; full list ${NOT_VERIFIED}`,
-              `Public auction, ${dcLength}, open to any verified DropCatch user; proxy bids`,
-              "Delivered to your NameBright account as soon as payment is taken; DropCatch takes payment for fulfilled backorders just after 2:00 AM MST",
-              NOT_VERIFIED,
+              tagged("dropcatch", "price", "Depends on the TLD; includes the first-year registration"),
+              tagged("dropcatch", "charge", "Only if it secures the name; binding after the drop-day cutoff"),
+              tagged("dropcatch", "extensions", `${val("dropcatch.extensions")} and Identity Digital TLDs`),
+              tagged("dropcatch", "auction", `Public auction, ${dcLength}, open to any verified DropCatch user; proxy bids`),
+              tagged("dropcatch", "custody", "Delivered to your NameBright account as soon as payment is taken; DropCatch takes payment for fulfilled backorders just after 2:00 AM MST"),
+              tagged("dropcatch", "refund", ""),
             ],
             [
               "Dynadot",
-              NOT_VERIFIED,
-              "Only if it catches the name; you agree to pay when you place",
-              `${val("dynadot.backorderExtensions")} and more`,
-              `Public auction, ${dyDays} days; the first backorder holder starts with a bid at the backorder price`,
-              "In your account once the order is paid",
-              NOT_VERIFIED,
+              tagged("dynadot", "price", ""),
+              tagged("dynadot", "charge", "Only if it catches the name; you agree to pay when you place"),
+              tagged("dynadot", "extensions", `${val("dynadot.backorderExtensions")} and more`),
+              tagged("dynadot", "auction", `Public auction, ${dyDays} days; the first backorder holder starts with a bid at the backorder price`),
+              tagged("dynadot", "custody", "In your account once the order is paid"),
+              tagged("dynadot", "refund", ""),
             ],
-            ["GoDaddy", NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED],
-            ["NameJet", NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED],
+            blankRow("GoDaddy"),
+            blankRow("NameJet"),
             [
               "Park.io",
-              `${parkPrice}, registration included; registry-premium names at a maximum price you set`,
-              "Only if you get the name",
-              `${val("parkio.extensionList")}; not .com`,
-              `Auction when two or more backorder at the same price; the first backorder holder has the first bid. Length ${NOT_VERIFIED}`,
-              "Full, sole owner once charged",
-              `Account credit refunds carry a ${val("parkio.creditRefundFeePct")}% fee`,
+              tagged("parkio", "price", `${parkPrice}; registry-premium names at a maximum price you set`),
+              tagged("parkio", "charge", "Only if you get the name"),
+              tagged("parkio", "extensions", val("parkio.extensionList")),
+              tagged("parkio", "auction", "Auction when two or more backorder at the same price; the first backorder holder has the first bid"),
+              tagged("parkio", "custody", "Full, sole owner once charged"),
+              tagged("parkio", "refund", `Account credit refunds carry a ${val("parkio.creditRefundFeePct")}% fee`),
             ],
-            ["SnapNames", NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED, NOT_VERIFIED],
+            blankRow("SnapNames"),
           ],
+          rowTags: TERMS_ROWS.map((key) => tags.rowTags[key]),
         },
+        { type: "p", text: "Tags in the terms table, computed from each service's own pages (a blank cell means no official page we could read stated that term on the check date):" },
+        { type: "list", items: summarySentences(tags, { dateStyle: "iso" }) },
+        { type: "h3", id: "how-tags-are-assigned", text: "How tags are assigned" },
+        { type: "p", text: METHOD_INTRO },
+        { type: "list", items: methodLines(tags) },
 
         { type: "h2", id: "what-you-need-to-decide", text: "What you need to decide" },
         {
@@ -283,8 +302,8 @@ module.exports = {
               answer: `Nothing is charged at catch.club, DropCatch, Dynadot or Park.io when the catch fails. catch.club's prefund stays in your account and losing bidders pay nothing. Park.io refunds account credit with a ${val("parkio.creditRefundFeePct")}% fee. DropCatch's and Dynadot's refund terms are ${NOT_VERIFIED}.`,
             },
             {
-              question: "Why are SnapNames, NameJet and GoDaddy marked Not verified rather than filled in?",
-              answer: "Their own sites returned HTTP 403 to our requests on December 3, 2026, and we did not bypass the block. Figures for them in third-party comparison tables are not official pages, so this post leaves their price, charge timing, auction rules and refunds unfilled.",
+              question: "Why are the SnapNames, NameJet and GoDaddy rows blank rather than filled in?",
+              answer: "Their own sites returned HTTP 403 to our requests on December 3, 2026, and we did not bypass the block. Figures for them in third-party comparison tables are not official pages, so this post leaves their price, charge timing, auction rules and refunds blank.",
             },
           ],
         },

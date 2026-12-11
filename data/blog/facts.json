@@ -1335,6 +1335,69 @@
    "source": "rfc8056",
    "checked": "2026-12-05",
    "note": "RFC 8056 section 2 (fetched 2026-12-05 from rfc-editor.org/rfc/rfc8056.txt), \"The resulting mapping after registering the new RDAP statuses is:\" ... \"autoRenewPeriod = auto renew period\", \"clientHold = client hold\", \"pendingDelete = pending delete\", \"pendingRestore = pending restore\", \"redemptionPeriod = redemption period\"."
+  },
+  {
+   "id": "catchclub.chargeOnSuccess",
+   "value": true,
+   "source": "catchclubResolved",
+   "checked": "2026-12-03",
+   "note": "\"If catch.club doesn't successfully capture the domain, because a competitor caught it first or it was renewed by its owner, users are not charged. You only pay if catch.club successfully catches the domain.\""
+  },
+  {
+   "id": "catchclub.prefundReturned",
+   "value": true,
+   "source": "catchclubResolved",
+   "checked": "2026-12-03",
+   "note": "\"This prefunded amount remains in your account and returns to available balance if the catch attempt fails.\""
+  },
+  {
+   "id": "catchclub.auctionAccess",
+   "value": "backorder holders only",
+   "source": "catchclubResolved",
+   "checked": "2026-12-03",
+   "note": "\"the auction includes only catch.club users who placed backorders, it's not a public auction open to anyone.\""
+  },
+  {
+   "id": "dropcatch.registrationIncluded",
+   "value": "first-year registration",
+   "source": "dropcatchBackorders",
+   "checked": "2026-12-03",
+   "note": "\"As with Regular Backorders the price you pay includes the first-year registration of the domain name.\""
+  },
+  {
+   "id": "dropcatch.auctionAccess",
+   "value": "public",
+   "source": "dropcatchAuctions",
+   "checked": "2026-12-03",
+   "note": "When more than one backorder has been placed on a captured domain, it enters a public auction open to any verified DropCatch user."
+  },
+  {
+   "id": "dynadot.auctionAccess",
+   "value": "public",
+   "source": "dynadotBackorderAuction",
+   "checked": "2026-12-03",
+   "note": "Several backorder requests on a caught domain trigger a backorder auction open to the public."
+  },
+  {
+   "id": "parkio.chargeOnSuccess",
+   "value": true,
+   "source": "parkioPricing",
+   "checked": "2026-12-03",
+   "note": "\"Park.io Guarantee: Your card is only charged if you get the domain.\""
+  },
+  {
+   "id": "parkio.registrationIncluded",
+   "value": true,
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "\"No, you do not need to pay registration fees on top of the Park.io fee - it is included.\""
+  },
+  {
+   "id": "parkio.deleteBeforeDrop",
+   "value": true,
+   "source": "parkioFaq",
+   "checked": "2026-12-03",
+   "note": "\"You can delete an order on your Orders page as long as it is before the drop date of the domain. Bids cannot be canceled.\""
   }
  ]
 }

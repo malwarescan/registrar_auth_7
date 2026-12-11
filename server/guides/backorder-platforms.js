@@ -7,6 +7,8 @@
 // Evidence: citations/tld_hubs/analysis/posthog-urlsnatcher-2026-11-30/ (raw
 // pages + sha256) and analysis/backorder-research-2026-11-11/.
 
+const { computeTags } = require("../tags/backorder-service-tags");
+
 const NOT_VERIFIED = "Not verified";
 
 // Rows of each platform's micro-table, in display order.
@@ -179,13 +181,17 @@ const SUMMARY_ONLY = [
 // Rows in the same group are ties and are listed alphabetically. A percentage
 // commission and a flat fee cannot be put in one order, so catch.club and
 // Park.io tie. Each row names the SOURCES key and the date it was checked.
+// A cell with no verified value is left blank (TAGS-SPEC rule 4); row tags are
+// computed by server/tags/backorder-service-tags.js from data/blog/facts.json.
 const SERVICES_COMPARED = [
   {
     group: 1,
     name: "catch.club (NameSilo)",
     platform: "catchclub",
+    tagKey: "catchclub",
     price: "20% commission plus the domain's registration cost",
-    successOnly: "Yes (account must be prefunded)",
+    successOnly: "Yes; prefund your account first",
+    auction: "Closed auction among catch.club backorder holders, typically 3 to 7 days",
     source: { key: "catchclubResolved", text: "NameSilo blog" },
     checked: "30 Nov 2026",
   },
@@ -193,8 +199,10 @@ const SERVICES_COMPARED = [
     group: 1,
     name: "Park.io",
     platform: "parkio",
-    price: "$99 per domain, registration included (no .com)",
+    tagKey: "parkio",
+    price: "$99 per domain; extensions it lists include .io, .co and .me",
     successOnly: "Yes",
+    auction: "Auction when two or more people backorder at the same price",
     source: { key: "parkioPricing", text: "park.io/pricing" },
     checked: "30 Nov 2026",
   },
@@ -202,8 +210,10 @@ const SERVICES_COMPARED = [
     group: 2,
     name: "DropCatch",
     platform: "dropcatch",
-    price: `${NOT_VERIFIED} (varies by TLD; first-year registration included)`,
+    tagKey: "dropcatch",
+    price: "Varies by extension",
     successOnly: "Yes",
+    auction: "Public auction for verified DropCatch users, 3 to 5 days",
     source: { key: "dropcatchBackorders", text: "DropCatch backorders" },
     checked: "30 Nov 2026",
   },
@@ -211,57 +221,86 @@ const SERVICES_COMPARED = [
     group: 2,
     name: "Dynadot",
     platform: "dynadot",
-    price: `${NOT_VERIFIED} (price list returned a bot challenge)`,
+    tagKey: "dynadot",
+    price: "",
     successOnly: "Yes",
+    auction: "Public auction, 7 to 10 days",
     source: { key: "dynadotGuide", text: "Dynadot backorder guide" },
     checked: "30 Nov 2026",
   },
   {
     group: 3,
     name: "Name.com",
-    price: NOT_VERIFIED,
-    successOnly: NOT_VERIFIED,
+    tagKey: "namecom",
+    price: "",
+    successOnly: "",
+    auction: "One backorder per domain name",
     source: { key: "namecomBackorder", text: "Name.com help" },
     checked: "30 Nov 2026",
   },
   {
     group: 3,
     name: "NameJet",
-    price: `${NOT_VERIFIED} (bot challenge)`,
-    successOnly: NOT_VERIFIED,
+    tagKey: "namejet",
+    price: "",
+    successOnly: "",
+    auction: "",
     source: { key: "namejet", text: "namejet.com" },
     checked: "10 Nov 2026",
   },
   {
     group: 3,
     name: "SnapNames",
-    price: `${NOT_VERIFIED} (bot challenge)`,
-    successOnly: NOT_VERIFIED,
+    tagKey: "snapnames",
+    price: "",
+    successOnly: "",
+    auction: "",
     source: { key: "snapnames", text: "snapnames.com" },
     checked: "30 Nov 2026",
   },
   {
     group: 4,
     name: "GoDaddy",
+    tagKey: "godaddy",
     price: "No longer sold (new backorders stopped 8 August 2024)",
     successOnly: "Not applicable",
+    auction: "Not applicable",
     source: { key: "godaddyBackorderEnd", text: "GoDaddy announcement" },
     checked: "9 Nov 2026",
   },
 ];
 
+// Logical tag columns in this table, in cell order after the service name.
+const SERVICES_TAG_COLUMNS = ["price", "charge", "auction"];
+
+function servicesTags() {
+  return computeTags(SERVICES_COMPARED.map((row) => row.tagKey), SERVICES_TAG_COLUMNS);
+}
+
+// A cell value followed by its computed badge, if any: [text, " ", { tag }].
+function tagged(text, slug) {
+  if (!slug) return text;
+  return text ? [text, " ", { tag: slug }] : [{ tag: slug }];
+}
+
 // sources: the SOURCES map from guide-content (passed in to avoid a require cycle).
 function servicesComparedTable(sources) {
+  const result = servicesTags();
   return {
     className: "guide-services",
-    headers: ["Service", "Price if the catch succeeds", "Charged only on success?", "Source", "Checked"],
-    rows: SERVICES_COMPARED.map((row) => [
-      row.name,
-      row.price,
-      row.successOnly,
-      { text: row.source.text, href: sources[row.source.key].url, source: true },
-      row.checked,
-    ]),
+    headers: ["Service", "Price if the catch succeeds", "Charged only on success?", "If several people backorder", "Source", "Checked"],
+    rows: SERVICES_COMPARED.map((row) => {
+      const cells = result.cells[row.tagKey];
+      return [
+        row.name,
+        tagged(row.price, cells.price),
+        tagged(row.successOnly, cells.charge),
+        tagged(row.auction, cells.auction),
+        { text: row.source.text, href: sources[row.source.key].url, source: true },
+        row.checked,
+      ];
+    }),
+    rowTags: SERVICES_COMPARED.map((row) => result.rowTags[row.tagKey]),
   };
 }
 
@@ -307,4 +346,4 @@ function platformCards() {
   }));
 }
 
-module.exports = { NOT_VERIFIED, FACT_ROWS, PLATFORMS, SUMMARY_ONLY, SERVICES_COMPARED, shortVersionTable, servicesComparedTable, platformCards };
+module.exports = { NOT_VERIFIED, FACT_ROWS, PLATFORMS, SUMMARY_ONLY, SERVICES_COMPARED, SERVICES_TAG_COLUMNS, servicesTags, shortVersionTable, servicesComparedTable, platformCards };

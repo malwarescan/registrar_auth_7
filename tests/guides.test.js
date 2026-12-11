@@ -161,7 +161,7 @@ test("every guide has a Markdown version and a Copy page action", () => {
     // Every HTML table row also appears in the Markdown version (live auction
     // statistics are HTML-only, so pages with a data section are skipped).
     if (!guide.dataSection) {
-      const htmlRows = (html.match(/<tr>/g) || []).length;
+      const htmlRows = (html.match(/<tr[ >]/g) || []).length;
       const mdRows = (md.match(/^\| (?!---)/gm) || []).length;
       assert.equal(mdRows, htmlRows, `${slug}: Markdown and HTML table rows`);
     }
@@ -282,7 +282,7 @@ test("every guide has a Markdown version and a Copy page action", () => {
     // Every HTML table row also appears in the Markdown version (live auction
     // statistics are HTML-only, so pages with a data section are skipped).
     if (!guide.dataSection) {
-      const htmlRows = (html.match(/<tr>/g) || []).length;
+      const htmlRows = (html.match(/<tr[ >]/g) || []).length;
       const mdRows = (md.match(/^\| (?!---)/gm) || []).length;
       assert.equal(mdRows, htmlRows, `${slug}: Markdown and HTML table rows`);
     }
@@ -415,7 +415,7 @@ test("backorder guide: definition lead, services compared table and search-match
   assert.match(section.lead.join(" "), /Ranking rule:/);
   assert.match(section.lead.join(" "), /Ties: catch\.club and Park\.io/);
   assert.ok(html.includes('class="guide-table guide-services"'));
-  assert.match(md, /\| Service \| Price if the catch succeeds \| Charged only on success\? \| Source \| Checked \|/);
+  assert.match(md, /\| Service \| Price if the catch succeeds \| Charged only on success\? \| If several people backorder \| Source \| Checked \|/);
 
   // Sister-site link, in the HTML and the Markdown copy.
   assert.ok(html.includes('<a href="https://backorderguide.com/backorder-services-compared">full comparison of backorder services</a>'));

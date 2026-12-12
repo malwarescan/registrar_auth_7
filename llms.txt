@@ -214,3 +214,11 @@ Never expose or log:
 - account identifiers
 - auth tokens
 - private seller/account fields
+
+## Other languages
+
+Spanish, Brazilian Portuguese and German versions of the homepage, two guides and one blog post. Prices stay in US dollars; each page lists its language versions with hreflang.
+
+- Español: https://urlsnatcher.com/es/ (also /es/guides/what-is-a-domain-backorder, /es/guides/how-do-expired-domain-auctions-work, /es/blog/which-backorder-service-to-use)
+- Português (Brasil): https://urlsnatcher.com/pt-br/ (also /pt-br/guides/what-is-a-domain-backorder, /pt-br/guides/how-do-expired-domain-auctions-work, /pt-br/blog/which-backorder-service-to-use)
+- Deutsch: https://urlsnatcher.com/de/ (also /de/guides/what-is-a-domain-backorder, /de/guides/how-do-expired-domain-auctions-work, /de/blog/which-backorder-service-to-use)

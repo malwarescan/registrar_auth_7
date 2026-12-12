@@ -71,9 +71,13 @@ test("production sitemap index references core and intents sitemaps only, never 
   assert.match(xml, /<sitemapindex/);
   // The domain sitemap was retired from the index on 2026-12-05: domain pages
   // stay live and index,follow, but the sitemap no longer asks for them.
+  // Language sitemaps (localized pages only) were added with i18n Wave B on 2026-12-12.
   assert.deepEqual(SITEMAP_INDEX_CHILDREN, [
     "/sitemap-core.xml",
     "/sitemap-intents.xml",
+    "/sitemap-es.xml",
+    "/sitemap-pt-br.xml",
+    "/sitemap-de.xml",
   ]);
   assert.doesNotMatch(xml, /sitemap-domains-indexed/);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);

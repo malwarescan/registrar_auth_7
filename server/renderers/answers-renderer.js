@@ -9,6 +9,7 @@ const { SOURCES } = require("../answers/evidence");
 const { getAnswer, listAnswers } = require("../answers/answers-content");
 const { isOwnerUrl } = require("../blog/store");
 const { citationNodes, mentionNodes } = require("../schema-mentions");
+const { TAG_STYLES } = require("../tags/backorder-service-tags");
 
 const INDEX_TITLE = "Answers: Expired Domains, Backorders and Domain Recovery";
 const INDEX_DESCRIPTION =
@@ -91,7 +92,8 @@ const PAGE_STYLES = `
       .guide-sources { font-size: 14px; }
       .guide-actions { display: flex; gap: 12px; align-items: center; font-size: 13px; margin: 0 0 16px; }
       .guide-actions button { font: inherit; padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; }
-      .guide-disclosure { font-size: 14px; color: #374151; border-left: 3px solid #d1d5db; padding-left: 12px; }`;
+      .guide-disclosure { font-size: 14px; color: #374151; border-left: 3px solid #d1d5db; padding-left: 12px; }
+      .answer-crosslink { font-size: 15px; }${TAG_STYLES}`;
 
 const COPY_PAGE_SCRIPT = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy-md]");if(!b)return;var u=b.getAttribute("data-copy-md");fetch(u).then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent="Copied"},function(){window.location.href=u})});</script>`;
 
@@ -103,7 +105,38 @@ function disclosureText(answer) {
 }
 
 function howCheckedText(answer) {
-  return `Every value comes from the provider's, registry's or ICANN's own page, fetched with curl on ${checkedDate(answer)}. Pages that answered with a bot challenge or HTTP 403 were not bypassed, and a value no page states is left blank rather than guessed.`;
+  const captured = pageSourceKeys(answer).filter((key) => SOURCES[key].capture);
+  const captureNote = captured.length
+    ? ` ${captured.map((key) => SOURCES[key].label.split(":")[0]).filter((name, index, list) => list.indexOf(name) === index).join(", ")} ${captured.length === 1 ? "was" : "were"} read from a saved capture of a normal browser page load, on the date shown.`
+    : "";
+  return `Every value comes from the provider's, registry's or ICANN's own page, fetched with curl on or before ${checkedDate(answer)}.${captureNote} Pages that answered with a bot challenge or HTTP 403 were not bypassed, and a value no page states is left blank rather than guessed.`;
+}
+
+/** The in-cell badge (new-sites/TAGS-SPEC.md rule 3); warning tags are styled apart from positive ones. */
+function badgeHtml(tag) {
+  return `<span class="tag tag-${escapeHtml(tag.kind)}" data-tag="${escapeHtml(tag.slug)}">${escapeHtml(tag.label)}</span>`;
+}
+
+function badgeMd(tag) {
+  return `(${tag.kind === "warning" ? "warning" : "tag"}: ${tag.label})`;
+}
+
+function cellTag(row, index) {
+  return (row.tags || []).find((tag) => tag.col === index) || null;
+}
+
+/** Tag sentences under the table, the cross-site table pointer, and the tag rules (HTML). */
+function renderTableNotesHtml(answer) {
+  const parts = [];
+  if (answer.tagNotes && answer.tagNotes.length) parts.push(`<ul class="tag-summary">${answer.tagNotes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>`);
+  if (answer.crossLink) parts.push(`<p class="answer-crosslink">${escapeHtml(answer.crossLink.text)} <a href="${escapeHtml(answer.crossLink.href)}">${escapeHtml(answer.crossLink.anchor)}</a>.</p>`);
+  return parts.join("\n          ");
+}
+
+function tagRulesHtml(answer) {
+  if (!answer.tagRules || !answer.tagRules.length) return "";
+  return `<h3 id="how-tags-are-assigned">How tags are assigned</h3>
+          <ul>${answer.tagRules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("")}<li>${escapeHtml("At most one tag per cell. If the data changes, the tags move.")}</li></ul>`;
 }
 
 function renderTableHtml(answer, linkOwner) {
@@ -113,7 +146,13 @@ function renderTableHtml(answer, linkOwner) {
     .map((row) => {
       const [name, ...cells] = row.cells;
       const source = `${row.sources.map((key) => sourceHtml(key, linkOwner)).join("; ")} (checked ${escapeHtml(rowChecked(row))})`;
-      return `<tr><th scope="row">${escapeHtml(name)}</th>${cells.map((cell) => `<td>${escapeHtml(blankFiller(cell))}</td>`).join("")}<td class="answer-source">${source}</td></tr>`;
+      const tagsAttr = row.tags && row.tags.length ? ` data-tags="${escapeHtml(row.tags.map((tag) => tag.slug).join(" "))}"` : "";
+      return `<tr${tagsAttr}><th scope="row">${escapeHtml(name)}</th>${cells
+        .map((cell, index) => {
+          const tag = cellTag(row, index + 1);
+          return `<td>${escapeHtml(blankFiller(cell))}${tag ? ` ${badgeHtml(tag)}` : ""}</td>`;
+        })
+        .join("")}<td class="answer-source">${source}</td></tr>`;
     })
     .join("");
   return `<table><caption>${escapeHtml(table.caption)}</caption><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -181,11 +220,13 @@ function renderAnswerPage(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
         <section class="guide-section">
           <h2 id="evidence">The evidence</h2>
           ${renderTableHtml(answer, linkOwner)}
+          ${renderTableNotesHtml(answer)}
         </section>
         <section class="guide-section guide-sources">
           <h2 id="how-this-was-checked">How this was checked</h2>
           <p>${escapeHtml(howCheckedText(answer))}</p>
           <ul>${sources}</ul>
+          ${tagRulesHtml(answer)}
         </section>
         <section class="guide-section guide-faq">
           <h2 id="faq">Frequently asked questions</h2>
@@ -249,7 +290,10 @@ function renderAnswerMarkdown(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
   const pillarMd = `Full comparison: [${pillar.question}](${baseUrl}/guides/${pillar.slug})`;
   const { table } = answer;
   const columns = [...table.columns, "Source, checked"];
-  const rows = table.rows.map((row) => [...row.cells.map(blankFiller), `${row.sources.map((key) => sourceMd(key, linkOwner)).join("; ")} (checked ${rowChecked(row)})`]);
+  const rows = table.rows.map((row) => [...row.cells.map((cell, index) => {
+    const tag = cellTag(row, index);
+    return `${blankFiller(cell)}${tag ? ` ${badgeMd(tag)}` : ""}`;
+  }), `${row.sources.map((key) => sourceMd(key, linkOwner)).join("; ")} (checked ${rowChecked(row)})`]);
   const out = [
     `# ${answer.question}`,
     `_By ${SITE_NAME} · Checked ${checkedDate(answer)} · Last updated ${answer.modified} · ${answerUrl(baseUrl, slug)}_`,
@@ -260,8 +304,8 @@ function renderAnswerMarkdown(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
       `| ${columns.map(mdCell).join(" | ")} |`,
       `| ${columns.map(() => "---").join(" | ")} |`,
       ...rows.map((row) => `| ${row.map(mdCell).join(" | ")} |`),
-    ].join("\n")}`,
-    `## How this was checked\n\n${howCheckedText(answer)}\n\n${pageSourceKeys(answer).map((key) => `- ${sourceMd(key, linkOwner)} (checked ${SOURCES[key].checked})`).join("\n")}`,
+    ].join("\n")}${answer.tagNotes && answer.tagNotes.length ? `\n\n${answer.tagNotes.map((note) => `- ${note}`).join("\n")}` : ""}${answer.crossLink ? `\n\n${answer.crossLink.text} [${answer.crossLink.anchor}](${answer.crossLink.href}).` : ""}`,
+    `## How this was checked\n\n${howCheckedText(answer)}\n\n${pageSourceKeys(answer).map((key) => `- ${sourceMd(key, linkOwner)} (checked ${SOURCES[key].checked})`).join("\n")}${answer.tagRules && answer.tagRules.length ? `\n\n### How tags are assigned\n\n${[...answer.tagRules, "At most one tag per cell. If the data changes, the tags move."].map((rule) => `- ${rule}`).join("\n")}` : ""}`,
     `## Frequently asked questions\n\n${answer.faqs.map((faq) => `### ${faq.q}\n\n${faq.a}`).join("\n\n")}`,
     `## Related answers\n\n${relatedAnswers(answer).map((item) => `- [${item.question}](${answerUrl(baseUrl, item.slug)})`).join("\n")}`,
     pillarMd,

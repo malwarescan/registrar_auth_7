@@ -52,7 +52,8 @@ function allowedNumbers(answer) {
 }
 
 function printedNumbers(text) {
-  return [...text.replace(/\.(com|net|org)\b/g, "").matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
+  // Extensions and the brand name 101domain are not figures.
+  return [...text.replace(/\.(com|net|org)\b/g, "").replace(/\b101domain\b/g, "").matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
 }
 
 test("answers: one page per question, unique slugs, H1 is the question without 'best'", () => {
@@ -93,7 +94,7 @@ test("answer-first: 40-60 words, generated from data, with the check date", () =
 test("gate: data-prose parity, every number printed traces to a fact the page read", () => {
   for (const answer of listAnswers()) {
     const allowed = allowedNumbers(answer);
-    const texts = [answer.answer, answer.description, ...answer.faqs.flatMap((faq) => [faq.q, faq.a]), answer.table.caption, ...answer.table.columns, ...answer.table.rows.flatMap((row) => row.cells)];
+    const texts = [answer.answer, answer.description, ...answer.faqs.flatMap((faq) => [faq.q, faq.a]), answer.table.caption, ...answer.table.columns, ...answer.table.rows.flatMap((row) => row.cells), ...(answer.tagNotes || []), answer.crossLink ? answer.crossLink.text : ""];
     for (const text of texts) {
       for (const number of printedNumbers(text)) assert.ok(allowed.has(number), `${answer.slug}: ${number} in "${text.slice(0, 90)}" is not in its facts`);
     }
@@ -164,7 +165,7 @@ test("templates: answer content has no hardcoded figures outside the evidence fi
 });
 
 test("evidence: every fact and row cites an official source fetched for this build, with its quote", () => {
-  const OFFICIAL = /(^|\.)(icann\.org|verisign\.com|pir\.org|cloudflare\.com|dynadot\.com|epik\.com|gandi\.net|ionos\.com|namecheap\.com|namesilo\.com|nearlyfreespeech\.net|porkbun\.com|wordpress\.com|catch\.club|dropcatch\.com|park\.io|godaddy\.com|snapnames\.com|namejet\.com)$/;
+  const OFFICIAL = /(^|\.)(icann\.org|verisign\.com|pir\.org|cloudflare\.com|dynadot\.com|epik\.com|gandi\.net|ionos\.com|namecheap\.com|namesilo\.com|nearlyfreespeech\.net|porkbun\.com|wordpress\.com|catch\.club|dropcatch\.com|park\.io|godaddy\.com|snapnames\.com|namejet\.com|101domain\.com|dnsimple\.com|dreamhost\.com|enom\.com|greengeeks\.com|hostinger\.com|hover\.com|iwantmyname\.com|name\.com|ovhcloud\.com|squarespace\.com)$/;
   for (const [key, source] of Object.entries(SOURCES)) {
     const host = new URL(source.url).hostname;
     assert.match(host, OFFICIAL, `${key}: ${host} is not an official ICANN, registry or provider host`);
@@ -263,7 +264,7 @@ test("page: disclosure, evidence table, how it was checked, pillar link up top a
     assert.match(html, /<h2 id="evidence">/);
     assert.match(html, /<h2 id="how-this-was-checked">How this was checked<\/h2>/);
     assert.ok(html.includes("<th scope=\"col\">Source, checked</th>"));
-    assert.equal((html.match(/<tbody>[\s\S]*?<\/tbody>/)[0].match(/<tr>/g) || []).length, answer.table.rows.length);
+    assert.equal((html.match(/<tbody>[\s\S]*?<\/tbody>/)[0].match(/<tr[\s>]/g) || []).length, answer.table.rows.length);
     const pillar = getGuide(answer.pillar);
     assert.ok(pillar && pillar.hub, `${answer.slug}: pillar is a hub guide`);
     const pillarLinks = html.split(`Full comparison: <a href="/guides/${pillar.slug}">`).length - 1;
@@ -387,4 +388,64 @@ test("answer definitions are complete", () => {
   for (const answer of ANSWERS) {
     for (const key of ["slug", "question", "title", "description", "related", "build"]) assert.ok(answer[key], `${answer.slug}: ${key}`);
   }
+});
+
+test("expired, redemption and stuck answers link the 21-registrar timeline table with its key numbers", () => {
+  const { TIMELINE_URL } = require("../server/answers/answers-content");
+  const { groupFacts, usd } = require("../server/answers/evidence");
+  const prices = groupFacts("comRestorePrice").map((id) => FACTS.get(id)).filter((fact) => typeof fact.value === "number");
+  const low = usd(Math.min(...prices.map((fact) => fact.value)));
+  const high = usd(Math.max(...prices.map((fact) => fact.value)));
+  const restoreRows = getAnswer("cheapest-domain-restore-fee").table.rows.length;
+  for (const slug of ["get-expired-domain-back", "domain-in-redemption-period", "domain-transfer-stuck", "domain-about-to-expire", "cheapest-domain-restore-fee", "longest-domain-grace-period", "how-registrars-handle-expired-domains"]) {
+    const answer = getAnswer(slug);
+    assert.ok(answer.crossLink, `${slug}: cross-link`);
+    assert.ok(answer.crossLink.text.includes(`The ${restoreRows}-registrar table`), slug);
+    assert.ok(answer.crossLink.text.includes(low) && answer.crossLink.text.includes(high), `${slug}: restore range ${low}-${high}`);
+    const html = renderAnswerPage(slug, BASE);
+    assert.ok(html.includes(`<a href="${TIMELINE_URL}">`), `${slug}: links ${TIMELINE_URL}`);
+    // The link sits with the evidence table, before the FAQ, and is cited in the Article JSON-LD.
+    assert.ok(html.indexOf(TIMELINE_URL) < html.indexOf('id="faq"'), slug);
+    const article = jsonLdNodes(html).find((node) => node["@type"] === "Article");
+    assert.ok(article.citation.some((item) => item.url === TIMELINE_URL), `${slug}: citation`);
+    assert.ok(renderAnswerMarkdown(slug, BASE).includes(`](${TIMELINE_URL})`), `${slug}: Markdown link`);
+  }
+  assert.equal(restoreRows, 21);
+});
+
+test("answer tags: computed restore-fee and grace badges, one per cell, with sentences and written rules", () => {
+  const { groupFacts, usd } = require("../server/answers/evidence");
+  const restore = getAnswer("cheapest-domain-restore-fee");
+  const priced = restore.table.rows.filter((row) => /^\$\d/.test(row.cells[1])).map((row) => ({ name: row.cells[0], n: Number(row.cells[1].slice(1)) }));
+  const min = Math.min(...priced.map((row) => row.n));
+  const max = Math.max(...priced.map((row) => row.n));
+  const tagged = (answer, slug) => answer.table.rows.filter((row) => (row.tags || []).some((tag) => tag.slug === slug)).map((row) => row.cells[0]);
+  assert.deepEqual(tagged(restore, "lowest-restore-fee"), priced.filter((row) => row.n === min).map((row) => row.name));
+  assert.deepEqual(tagged(restore, "highest-restore-fee"), priced.filter((row) => row.n === max).map((row) => row.name));
+  // Every comRestorePrice number is on the table, so the tags cover the whole group.
+  assert.equal(priced.length, groupFacts("comRestorePrice").filter((id) => typeof FACTS.get(id).value === "number").length);
+  const grace = getAnswer("longest-domain-grace-period");
+  const longs = tagged(grace, "longest-grace");
+  const shorts = tagged(grace, "shortest-grace");
+  assert.ok(longs.length >= 1 && shorts.length >= 1);
+  for (const answer of [restore, grace]) {
+    for (const row of answer.table.rows) assert.ok((row.tags || []).length <= 1, `${answer.slug}: ${row.cells[0]} one tag per row cell`);
+    const share = answer.table.rows.filter((row) => (row.tags || []).length).length / answer.table.rows.length;
+    assert.ok(share <= 0.45, `${answer.slug}: tags fire on ${share}`);
+    const html = renderAnswerPage(answer.slug, BASE);
+    assert.match(html, /<h3 id="how-tags-are-assigned">How tags are assigned<\/h3>/);
+    assert.equal(answer.tagNotes.length, answer.tagRules.length);
+    for (const note of answer.tagNotes) {
+      assert.match(note, /\d{4}-\d{2}-\d{2}/, `${answer.slug}: check date beside the tag sentence`);
+      assert.ok(html.includes(note.replace(/&/g, "&amp;").replace(/'/g, "&#39;")), note);
+    }
+    for (const row of answer.table.rows.filter((item) => item.tags)) {
+      const tag = row.tags[0];
+      assert.ok(html.includes(`data-tags="${tag.slug}"`), `${answer.slug}: data-tags`);
+      assert.ok(html.includes(`class="tag tag-${tag.kind}" data-tag="${tag.slug}"`), `${answer.slug}: badge`);
+      assert.equal(tag.kind, /^(lowest|longest)/.test(tag.slug) ? "positive" : "warning");
+    }
+  }
+  assert.ok(restore.tagNotes[0].includes(usd(min)) && restore.tagNotes[1].includes(usd(max)));
+  assert.ok(grace.tagNotes[0].includes(longs.join(" and ")) || longs.every((name) => grace.tagNotes[0].includes(name)));
 });

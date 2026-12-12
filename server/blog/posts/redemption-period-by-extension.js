@@ -2,7 +2,10 @@
 // becomes registrable, by extension. Every day count and price is read from
 // data/blog/facts.json; the registry pages behind .uk, .de and .eu were read
 // on 2026-12-04; .ca, .io and .ai cells stay blank (no registry page we could read states them).
-const { val, usd, range, dynadotPrice, NOT_VERIFIED, cite } = require("../store");
+const { val, usd, range, dynadotPrice, NOT_VERIFIED, cite, SOURCES } = require("../store");
+
+/** Plain inline link to the cross-site timeline table (a listed source of this post). */
+const timelineLink = (text) => `[${text}](${SOURCES.dropcatchguideTimelines.url})`;
 
 /** @type {import("../types").BlogPost} */
 module.exports = {
@@ -25,13 +28,16 @@ module.exports = {
       { label: ".eu tacit renewal period", value: "1 year", source: "https://cdn.eurid.eu/assets/terms_and_conditions-2.pdf", date: "2026-12-04" },
       { label: "Computed: latest .co restore day (45 + 30)", value: "75", source: "https://registry.co/registrar-guide", date: "2026-12-04" },
       { label: "Computed: .co drop day if the registrar deletes on day 45, the last day of the registry auto-renew grace (45 + 30 + 5)", value: "80", source: "https://registry.co/registrar-guide (45-day auto-renew grace, 30-day redemption, 5-day pending delete)", date: "2026-12-03" },
+      { label: "Registrars compared in the expiry timeline table this post links (grace, redemption, .com restore fee per registrar)", value: "21", source: "https://dropcatchguide.com/registrar-expiry-timelines", date: "2026-12-12" },
+      { label: "Cloudflare .com restore fee, renewal charged separately", value: "40.00", source: "https://pricing.registrar.cloudflare.com/ (saved browser capture)", date: "2026-12-10" },
+      { label: "Enom .com redemption recovery fee, plus a minimum one-year renewal", value: "250.00", source: "https://support.enom.com/support/solutions/articles/201000065327", date: "2026-12-12" },
     ],
     rejectedAlternatives: [
       { option: "Quote .eu's 40-day quarantine from search snippets", why: "EURid's help-centre page returned HTTP 403; the cell stays blank rather than coming from a snippet." },
       { option: "Quote .ca's redemption period from registrar or reseller pages", why: "Only the registry's own page counts for a registry timeline, and CIRA's pages returned HTTP 403." },
       { option: "Apply Identity Digital's generic 30 + 5 day registry grace periods to .ai", why: "That help article does not name .ai, so it is not applied to .ai." },
     ],
-    artifacts: ["data/blog/facts.json", "data/blog/sources.json"],
+    artifacts: ["data/blog/facts.json", "data/blog/sources.json", "new-sites/dropcatchguide.com-data/facts-longtail/longtail-2026-12-12.json"],
   },
   build() {
     const rgp = val("icann.rgpDays");
@@ -52,10 +58,13 @@ module.exports = {
     const io = dynadotPrice("io");
     const [cfRedFrom] = val("cloudflare.redemptionDays");
     const cfPdTo = val("cloudflare.pendingDeleteDays")[1];
+    // 101domain and Cloudflare are named together for the same day count; fail if they diverge.
+    if (val("cloudflare.suspensionDays")[1] !== val("onezeroone.graceDays")) throw new Error("redemption-period-by-extension: update the registrar sentence");
+    const registrarCount = Number(module.exports.evidence.numbers.find((item) => item.source.startsWith("https://dropcatchguide.com/")).value);
 
     return {
       lead: [
-        `A .com, .net or .org gets ${rgp} days of redemption after the registrar deletes it, then ${pd} days of pending delete, so it can be registered again ${gtldDrop} days after deletion; that is ICANN's rule and it covers gTLDs only. A .uk can be renewed for ${ukRedemption[1]} days after expiry and drops on day ${ukDrop} at a time Nominet publishes, a .de gets a ${deRgp}-day redemption grace period that starts at deletion (DENIC charges nothing for it, though the provider may), and a .eu renews automatically at expiry unless the registrar deletes it first. The table shows only registry timelines a registry page we could read states.`,
+        `A .com, .net or .org gets ${rgp} days of redemption after the registrar deletes it, then ${pd} days of pending delete, so it can be registered again ${gtldDrop} days after deletion; that is ICANN's rule and it covers gTLDs only. A .uk can be renewed for ${ukRedemption[1]} days after expiry and drops on day ${ukDrop} at a time Nominet publishes, a .de gets a ${deRgp}-day redemption grace period that starts at deletion (DENIC charges nothing for it, though the provider may), and a .eu renews automatically at expiry unless the registrar deletes it first. The restore fee is each registrar's own: across ${registrarCount} registrars, the listed .com fee runs from ${usd(val("cloudflare.restoreCom"))} at Cloudflare ${cite("cloudflarePricing")} to ${usd(val("enom.restoreCom"))} at Enom ${cite("enomRedemption")}, both with the renewal on top; ${timelineLink("the registrar expiry timeline table")} lists all of them.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -194,6 +203,10 @@ module.exports = {
         },
         {
           type: "p",
+          text: `Within the gTLD rules, each registrar sets its own renewal window and restore fee. 101domain ${cite("onezeroOneRedemption")} and Cloudflare ${cite("cloudflareFaq")} let an owner renew for ${val("onezeroone.graceDays")} days after expiry and Name.com for up to about ${val("namecom.graceDays")} days for .com ${cite("namecomDocs")}; the listed .com restore fee runs from ${usd(val("cloudflare.restoreCom"))} at Cloudflare ${cite("cloudflarePricing")} to ${usd(val("enom.restoreCom"))} plus a renewal at Enom ${cite("enomRedemption")}. All ${registrarCount} registrars are side by side, with the quote behind each cell, in ${timelineLink("the registrar expiry timeline table")}.`,
+        },
+        {
+          type: "p",
           text: `The gap between .uk and the gTLDs is large. A .uk owner can still renew on day ${ukRedemption[1]} after expiry without a restore step ${cite("nominetExpiry")}, while a .com at Cloudflare enters redemption on day ${cfRedFrom} and is gone after day ${cfPdTo} ${cite("cloudflareFaq")}.`,
         },
 
@@ -230,8 +243,8 @@ module.exports = {
               answer: `A .uk drops ${ukDrop} days after its expiry date ${cite("nominetExpiry", "Nominet")}, at a UTC time on Nominet's public drop list ${cite("nominetDropLists", "Nominet's drop lists")}. A .com is released ${gtldDrop} days after deletion, and the registrar picks the deletion day; at Cloudflare that puts the release after day ${cfPdTo} from expiry.`,
             },
             {
-              question: "What happens to a .eu at its expiry date?",
-              answer: `EURid renews a .eu for ${euYears} year unless the registrar sends a deletion request before the term ends ${cite("euridTerms", "EURid's terms")}, so the owner loses it only if the registrar deletes it.`,
+              question: "Which registrar charges the lowest fee to restore a .com from redemption?",
+              answer: `Across the ${registrarCount} registrars in the timeline table, Cloudflare lists the lowest .com restore fee, ${usd(val("cloudflare.restoreCom"))} ${cite("cloudflarePricing", "Cloudflare's price list")}, and Enom the highest, ${usd(val("enom.restoreCom"))} ${cite("enomRedemption", "Enom's support article")}; both charge the renewal on top. Only the registrar that deleted the name can restore it, so another registrar's lower fee does not apply.`,
             },
           ],
         },
@@ -255,6 +268,11 @@ module.exports = {
         "nicIoRenewal",
         "nicAiFaq",
         "cloudflareFaq",
+        "cloudflarePricing",
+        "onezeroOneRedemption",
+        "namecomDocs",
+        "enomRedemption",
+        "dropcatchguideTimelines",
         "dynadotTlds",
         "porkbunExpiry",
         "nsqRedemptionFees",

@@ -188,7 +188,8 @@ test("gate 5: every price, count and date in a post traces to data/blog or the e
   for (const post of posts()) {
     const postDates = new Set([...dates, post.datePublished, ...post.evidence.numbers.map((item) => item.date)]);
     const evidenceValues = new Set(post.evidence.numbers.flatMap((item) => [...item.value.matchAll(/\d+(?:\.\d+)?/g)].map((match) => match[0])));
-    let text = prose(post);
+    // The registrar brand 101domain is a name, not a figure.
+    let text = prose(post).replace(/\b101domain\b/g, "");
     text = text.replace(new RegExp(`\\b(${MONTHS}) (\\d{1,2})-(\\d{1,2}), (\\d{4})\\b`, "g"), (all, month, from, to, year) => {
       for (const day of [from, to]) assert.ok(postDates.has(iso(month, day, year)), `${post.slug}: ${all}`);
       return "";

@@ -1,0 +1,10 @@
+{
+  "i18n.footerNote": "Traducido de la página en inglés; los precios, las fechas y las citas se toman de ella sin cambios.",
+  "i18n.readEnglish": "Leer el original en inglés",
+  "i18n.languages": "Idiomas",
+  "i18n.translationLabel": "Traducción:",
+  "banner.text": "Esta página también está disponible en {language}.",
+  "banner.open": "Leer en {language}",
+  "banner.dismiss": "Cerrar",
+  "copy.copied": "Copiado"
+}

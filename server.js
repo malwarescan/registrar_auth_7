@@ -51,6 +51,10 @@ const { renderBlogIndexPage, renderBlogMarkdown, renderBlogPostPage, resolveBlog
 const { renderAnswerMarkdown, renderAnswerPage, renderAnswersIndexPage, resolveAnswerRoute } = require("./server/renderers/answers-renderer");
 const { startAuctionRefreshLoop, getAuctionDataMeta, getLastRefreshError } = require("./server/candidate-store/auction-snapshot");
 const { resolveLocalProductAssetPath } = require("./server/product-asset");
+const { renderHomePage } = require("./server/renderers/home-page");
+const { LOCALE_INFO, splitLocale, hreflangMap } = require("./server/i18n/config");
+const { renderLocalized, renderLocalizedMarkdown } = require("./server/i18n/routes");
+const { annotateEnglishPage } = require("./server/i18n/page");
 
 const ROOT = path.resolve(__dirname);
 const ENV_FILES = [".env.local", ".env"];
@@ -129,6 +133,12 @@ function renderStaticHtml(html, pathname, metadataBaseUrl) {
     .replace("<!--HOME_GUIDE_LINKS-->", () => renderHomeGuideItems())
     .replace("<!--HOME_POSTS-->", () => renderHomePostsSection());
   return injectCanonicalLink(injectHomeDiscovery(filled, metadataBaseUrl, pathname), pathname);
+}
+
+// English pages that have translations carry the full hreflang cluster, language links and banner.
+function withLanguageCluster(html, pathname, metadataBaseUrl) {
+  if (!html || !hreflangMap(pathname)) return html;
+  return annotateEnglishPage(html, { path: pathname, site: metadataBaseUrl });
 }
 
 function sendHtml(req, res, status, html, extraHeaders = {}) {
@@ -262,6 +272,9 @@ const SITEMAP_PATHS = new Set([
   "/sitemap-core.xml",
   "/sitemap-intents.xml",
   "/sitemap-domains-indexed.xml",
+  "/sitemap-es.xml",
+  "/sitemap-pt-br.xml",
+  "/sitemap-de.xml",
 ]);
 
 function sendSitemapResponse(req, res, pathname, options = {}) {
@@ -363,6 +376,42 @@ const server = http.createServer(async (req, res) => {
       res.end(req.method === "HEAD" ? undefined : "This page has been removed.");
       return;
     }
+  }
+
+  // /es/, /pt-br/, /de/: only the pages enabled in server/i18n/config.js exist; everything else under
+  // a language prefix is a 404 (never a redirect, never an English fallback).
+  const localeSplit = splitLocale(pathname);
+  if (localeSplit.locale !== "en") {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      sendJson(res, 405, { error: "Method not allowed." });
+      return;
+    }
+    const metadataBaseUrl = getMetadataBaseUrl({ port: PORT, isProduction: IS_PRODUCTION });
+    const lang = LOCALE_INFO[localeSplit.locale].htmlLang;
+    if (localeSplit.path.endsWith(".md")) {
+      const page = localeSplit.path.slice(0, -3);
+      const markdown = renderLocalizedMarkdown(localeSplit.locale, page, metadataBaseUrl);
+      if (markdown) {
+        res.writeHead(200, {
+          "Content-Type": "text/markdown; charset=utf-8",
+          "Content-Language": lang,
+          "Cache-Control": "public, max-age=300",
+          Link: `<${metadataBaseUrl}${requestUrl.pathname.replace(/\.md$/, "")}>; rel="canonical"`,
+          "X-Robots-Tag": "noindex",
+        });
+        res.end(req.method === "HEAD" ? undefined : markdown);
+        return;
+      }
+    } else {
+      const html = renderLocalized(localeSplit.locale, localeSplit.path, metadataBaseUrl);
+      if (html) {
+        sendHtml(req, res, 200, html, { "Content-Language": lang, "Cache-Control": "public, max-age=300" });
+        return;
+      }
+    }
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Not found");
+    return;
   }
 
   if (req.method === "GET" && pathname === "/api/namesilo-auctions") {
@@ -601,8 +650,8 @@ const server = http.createServer(async (req, res) => {
     const html =
       guideRoute.type === "index"
         ? renderGuidesIndexPage(metadataBaseUrl)
-        : renderGuidePage(guideRoute.slug, metadataBaseUrl);
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" });
+        : withLanguageCluster(renderGuidePage(guideRoute.slug, metadataBaseUrl), pathname, metadataBaseUrl);
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Language": "en", "Cache-Control": "public, max-age=300" });
     res.end(req.method === "HEAD" ? undefined : html);
     return;
   }
@@ -652,8 +701,8 @@ const server = http.createServer(async (req, res) => {
       res.end(req.method === "HEAD" ? undefined : renderBlogMarkdown(blogRoute.slug, metadataBaseUrl));
       return;
     }
-    const html = blogRoute.type === "index" ? renderBlogIndexPage(metadataBaseUrl) : renderBlogPostPage(blogRoute.slug, metadataBaseUrl);
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" });
+    const html = blogRoute.type === "index" ? renderBlogIndexPage(metadataBaseUrl) : withLanguageCluster(renderBlogPostPage(blogRoute.slug, metadataBaseUrl), pathname, metadataBaseUrl);
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Content-Language": "en", "Cache-Control": "public, max-age=300" });
     res.end(req.method === "HEAD" ? undefined : html);
     return;
   }
@@ -665,8 +714,11 @@ const server = http.createServer(async (req, res) => {
         ? path.join(ROOT, "index.html")
         : path.join(ROOT, "experiments", "intent-fetch", "index.html");
     if (fs.existsSync(filePath)) {
-      const html = renderStaticHtml(fs.readFileSync(filePath, "utf8"), pathname, metadataBaseUrl);
-      res.writeHead(200, staticResponseHeaders(".html"));
+      const html =
+        pathname === "/"
+          ? withLanguageCluster(renderHomePage(metadataBaseUrl), "/", metadataBaseUrl)
+          : renderStaticHtml(fs.readFileSync(filePath, "utf8"), pathname, metadataBaseUrl);
+      res.writeHead(200, { ...staticResponseHeaders(".html"), ...(pathname === "/" ? { "Content-Language": "en" } : {}) });
       res.end(req.method === "HEAD" ? undefined : html);
       return;
     }

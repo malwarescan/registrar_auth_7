@@ -4,6 +4,7 @@ const { toAbsolutePublicUrl } = require("./public-url");
 const { listGuideSlugs, getGuide, MODIFIED: GUIDES_MODIFIED } = require("./guides/guide-content");
 const { listPublishedPosts, renderPost, blogPostPath } = require("./blog/posts");
 const { listAnswers } = require("./answers/answers-content");
+const { ENABLED_ROUTES, LOCALES, LOCALE_INFO, hreflangMap, localizedPath } = require("./i18n/config");
 
 // /answers and every answer page, with the page's last update as lastmod.
 function listAnswerSitemapEntries(answers = listAnswers()) {
@@ -42,9 +43,14 @@ const CORE_PAGE_LASTMOD = {
 // index,follow, but the sitemap only asks crawlers for guides, blog posts, hubs
 // and other lasting pages. /sitemap-domains-indexed.xml still answers with an
 // empty urlset for anything that fetches it directly.
+// One sitemap per language (/sitemap-es.xml, /sitemap-pt-br.xml, /sitemap-de.xml) lists the
+// localized pages enabled in server/i18n/config.js, each with its full hreflang alternate set.
+const LOCALE_SITEMAP_PATHS = LOCALES.map((locale) => `/sitemap-${locale}.xml`);
+
 const SITEMAP_INDEX_CHILDREN = [
   "/sitemap-core.xml",
   "/sitemap-intents.xml",
+  ...LOCALE_SITEMAP_PATHS,
 ];
 
 function escapeXml(value) {
@@ -116,19 +122,40 @@ function buildStableSitemapPaths() {
 
 function buildUrlsetXml(entries) {
   const urls = entries
-    .map(({ pathname, lastmod, changefreq, priority }) => {
+    .map(({ pathname, lastmod, changefreq, priority, alternates }) => {
       const loc = escapeXml(pathname);
       const lastmodTag = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : "";
       const changefreqTag = changefreq ? `<changefreq>${escapeXml(changefreq)}</changefreq>` : "";
       const priorityTag = priority ? `<priority>${escapeXml(priority)}</priority>` : "";
-      return `<url><loc>${loc}</loc>${lastmodTag}${changefreqTag}${priorityTag}</url>`;
+      const alternateTags = alternates
+        ? Object.entries(alternates).map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}"/>`).join("")
+        : "";
+      return `<url><loc>${loc}</loc>${lastmodTag}${changefreqTag}${priorityTag}${alternateTags}</url>`;
     })
     .join("\n");
+  const xhtml = entries.some((entry) => entry.alternates) ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "";
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${xhtml}>
 ${urls}
 </urlset>`;
+}
+
+// The full hreflang set for an English path as absolute URLs, or undefined when it has no translations.
+function absoluteAlternates(pathname, options = {}) {
+  const map = hreflangMap(pathname.replace(/\/+$/, "") || "/");
+  if (!map) return undefined;
+  return Object.fromEntries(Object.entries(map).map(([lang, href]) => [lang, toAbsolutePublicUrl(href, options)]));
+}
+
+function buildLocaleSitemapEntries(locale, options = {}) {
+  const english = new Map(buildCoreSitemapEntries(options).map((entry) => [entry.englishPath, entry]));
+  return ENABLED_ROUTES[locale].map((path) => ({
+    pathname: toAbsolutePublicUrl(localizedPath(path, locale), options),
+    lastmod: english.get(path)?.lastmod || null,
+    changefreq: "monthly",
+    alternates: absoluteAlternates(path, options),
+  }));
 }
 
 function buildSitemapIndexXml(entries) {
@@ -169,7 +196,9 @@ function buildCoreSitemapEntries(options = {}) {
   const hubLastmod = new Map(listIndexableHubEntries().map((entry) => [entry.pathname, formatLastmod(entry.lastmod)]));
   const blogLastmod = new Map([...listBlogSitemapEntries(), ...listAnswerSitemapEntries()].map((entry) => [entry.pathname, entry.lastmod]));
   return getCoreSitemapPaths().map((pathname) => ({
+    englishPath: pathname.replace(/\/+$/, "") || "/",
     pathname: toAbsolutePublicUrl(pathname, options),
+    alternates: absoluteAlternates(pathname, options),
     lastmod: hubLastmod.has(pathname)
       ? hubLastmod.get(pathname)
       : CORE_PAGE_LASTMOD[pathname] || blogLastmod.get(pathname) || (pathname.startsWith("/guides/") ? guideLastmod(pathname) : null),
@@ -226,6 +255,7 @@ function buildIndexedDomainSitemap(options = {}) {
 const CHILD_ENTRY_BUILDERS = {
   "/sitemap-core.xml": buildCoreSitemapEntries,
   "/sitemap-intents.xml": buildIntentSitemapEntries,
+  ...Object.fromEntries(LOCALES.map((locale) => [`/sitemap-${locale}.xml`, (options) => buildLocaleSitemapEntries(locale, options)])),
 };
 
 function buildSitemapXml(options = {}) {
@@ -245,6 +275,10 @@ function resolveSitemapResponse(pathname, options = {}) {
       return buildCoreSitemap(options);
     case "/sitemap-intents.xml":
       return buildIntentSitemap(options);
+    case "/sitemap-es.xml":
+    case "/sitemap-pt-br.xml":
+    case "/sitemap-de.xml":
+      return buildUrlsetXml(CHILD_ENTRY_BUILDERS[pathname](options));
     case "/sitemap-domains-indexed.xml":
       // Retired from the index; an empty urlset so it asks for no domain pages.
       return buildUrlsetXml([]);
@@ -254,6 +288,9 @@ function resolveSitemapResponse(pathname, options = {}) {
 }
 
 module.exports = {
+  LOCALE_SITEMAP_PATHS,
+  buildLocaleSitemapEntries,
+  buildCoreSitemapEntries,
   listAnswerSitemapEntries,
   SITEMAP_INDEX_CHILDREN,
   getCoreSitemapPaths,

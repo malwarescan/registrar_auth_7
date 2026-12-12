@@ -1,6 +1,6 @@
 // Decision post: an owner whose domain just expired. Every price and day count
 // is read from data/blog/facts.json through the store.
-const { val, usd, range, dynadotPrice, restoreMultiple, cite } = require("../store");
+const { val, usd, range, dynadotPrice, restoreMultiple, cite, SOURCES } = require("../store");
 
 /** @type {import("../types").BlogPost} */
 module.exports = {
@@ -21,10 +21,11 @@ module.exports = {
       { label: "Dynadot .com renew / restore", value: "$11.62 / $100.92", source: "https://www.dynadot.com/domain/tlds", date: "2026-12-03" },
       { label: "Cloudflare redemption window", value: "days 41-70 after expiry", source: "https://developers.cloudflare.com/registrar/faq/", date: "2026-12-03" },
       { label: "Porkbun deletion window", value: "35-45 days after expiry", source: "https://kb.porkbun.com/article/37-what-happens-after-a-domain-expires", date: "2026-12-03" },
+      { label: "Registrars compared in the expiry timeline table this post links", value: "21", source: "https://dropcatchguide.com/registrar-expiry-timelines", date: "2026-12-12" },
     ],
     rejectedAlternatives: [
       { option: "Quote restore fees from reseller blogs and forums", why: "Not official pages; the brief allows registry, registrar and ICANN pages only." },
-      { option: "Publish one typical restore fee for all registrars", why: "No official page publishes one; only Dynadot lists restore prices on a page we could read." },
+      { option: "Publish one typical restore fee for all registrars", why: "No official page publishes one; each registrar lists its own (Dynadot per extension, Cloudflare and Enom on their own pages)." },
       { option: "Quote a NameSilo restore fee from community posts", why: "Not official pages; the table shows only fees a source we could read states." },
     ],
     artifacts: ["data/blog/facts.json", "data/blog/sources.json", "https://www.dynadot.com/domain/tlds"],
@@ -124,7 +125,7 @@ module.exports = {
         },
 
         { type: "h2", id: "cost-by-day", text: "What acting costs on each day" },
-        { type: "p", text: "Dynadot is the one registrar here whose pricing page lists a restore price per extension. These are its regular account prices for one year, for names held at Dynadot; your registrar's prices will differ." },
+        { type: "p", text: "Dynadot's pricing page lists a restore price per extension, next to its renewal price. These are its regular account prices for one year, for names held at Dynadot; your registrar's prices will differ." },
         {
           type: "table",
           caption: `Dynadot regular prices, one year of the name, by phase ${cite("dynadotTlds")}`,
@@ -133,7 +134,7 @@ module.exports = {
         },
         {
           type: "p",
-          text: `The multiple is lowest on .io (${restoreMultiple("io")}x) because its renewal is already ${usd(io.renew)}. On the pages we read, the other registrars describe the fee rather than list one amount: Cloudflare says the fee varies by TLD and is shown before you confirm ${cite("cloudflareFaq")}, Namecheap adds a ${usd(val("namecheap.icannFee"))} ICANN fee for gTLDs to its redemption price ${cite("namecheapGrace")}, and Porkbun charges the renewal fee plus a registry-set redemption fee ${cite("porkbunExpiry")}.`,
+          text: `The multiple is lowest on .io (${restoreMultiple("io")}x) because its renewal is already ${usd(io.renew)}. Cloudflare's price list shows a ${usd(val("cloudflare.restoreCom"))} .com restore ${cite("cloudflarePricing")}, charged separately from the renewal and shown before you confirm ${cite("cloudflareFaq")}; Enom lists ${usd(val("enom.restoreCom"))} plus a renewal ${cite("enomRedemption")}. Namecheap adds a ${usd(val("namecheap.icannFee"))} ICANN fee for gTLDs to its redemption price ${cite("namecheapGrace")}, and Porkbun charges the renewal fee plus a registry-set redemption fee ${cite("porkbunExpiry")}. ${"[The registrar expiry timeline table]"}(${SOURCES.dropcatchguideTimelines.url}) compares the .com restore fee and renewal window at ${Number(module.exports.evidence.numbers.find((item) => item.source.startsWith("https://dropcatchguide.com/")).value)} registrars.`,
         },
 
         { type: "h2", id: "what-would-change-this-answer", text: "What would change this answer" },
@@ -185,6 +186,9 @@ module.exports = {
         "nicIoTerms",
         "nicAiFaq",
         "cloudflareFaq",
+        "cloudflarePricing",
+        "enomRedemption",
+        "dropcatchguideTimelines",
         "dynadotRestore",
         "dynadotTlds",
         "namecheapGrace",

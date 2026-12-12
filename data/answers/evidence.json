@@ -1,5 +1,5 @@
 {
- "description": "Evidence behind /answers pages. Every source is an official page (ICANN, a registry, or the registrar or service's own site) fetched with curl on the date in checked; pages that answered with a bot challenge or HTTP 403 were not bypassed and their facts are \"Not verified\". Each fact has one value (a number, a [from, to] range, a string, or \"Not verified\"), the source key and the exact sentence on the page that supports it (quote). Answer pages render every number from these records; tests/answers.test.js fails on any number in an answer, table or FAQ that is not here. Facts that share a group measure the same thing across providers (for example every .com restore price read); a page claim that one provider is the only, lowest or highest one for that measure is computed over every fact in the group, or scoped in the sentence (\"of these 5\").",
+ "description": "Evidence behind /answers pages. Every source is an official page (ICANN, a registry, or the registrar or service's own site) fetched with curl on the date in checked (or, where a source has a capture field, read from a saved capture of a normal browser page load on that date); pages that answered with a bot challenge or HTTP 403 were not bypassed and their facts are \"Not verified\". Each fact has one value (a number, a [from, to] range, a string, or \"Not verified\"), the source key and the exact sentence on the page that supports it (quote). Answer pages render every number from these records; tests/answers.test.js fails on any number in an answer, table or FAQ that is not here. Facts that share a group measure the same thing across providers (for example every .com restore price read); a page claim that one provider is the only, lowest or highest one for that measure is computed over every fact in the group, or scoped in the sentence (\"of these 5\").",
  "sources": {
   "icannErrp": {
    "label": "ICANN: Expired Registration Recovery Policy (ERRP), updated 21 February 2024",
@@ -209,6 +209,94 @@
    "url": "https://www.namejet.com/",
    "checked": "2026-12-09",
    "status": 403
+  },
+  "cloudflarePricing": {
+   "label": "Cloudflare Registrar: pricing (registration, renewal, transfer and restore per TLD)",
+   "url": "https://pricing.registrar.cloudflare.com/",
+   "checked": "2026-12-10",
+   "capture": "saved capture of a normal page load in a desktop browser, 2026-12-10"
+  },
+  "onezeroOneRedemption": {
+   "label": "101domain Help: What is a redemption fee?",
+   "url": "https://help.101domain.com/kb/what-is-a-redemption-fee",
+   "checked": "2026-12-12"
+  },
+  "dnsimpleExpiry": {
+   "label": "DNSimple Support: What happens when a domain expires?",
+   "url": "https://support.dnsimple.com/articles/what-happens-when-domain-expires/",
+   "checked": "2026-12-10"
+  },
+  "dreamhostTerms": {
+   "label": "DreamHost: Domain registration terms (Redeem column)",
+   "url": "https://www.dreamhost.com/legal/domain-registration-terms/",
+   "checked": "2026-12-10"
+  },
+  "dreamhostGrace": {
+   "label": "DreamHost Help: domain expiration and renewal grace",
+   "url": "https://help.dreamhost.com/hc/en-us/articles/215864937",
+   "checked": "2026-12-10"
+  },
+  "enomRedemption": {
+   "label": "Enom Support: redemption recovery fee",
+   "url": "https://support.enom.com/support/solutions/articles/201000065327",
+   "checked": "2026-12-12"
+  },
+  "greengeeksExpired": {
+   "label": "GreenGeeks Support: My domain has expired, what now?",
+   "url": "https://www.greengeeks.com/support/article/my-domain-has-expired-what-now/",
+   "checked": "2026-12-12"
+  },
+  "hostingerErrp": {
+   "label": "Hostinger: Expired Registration Recovery Policy",
+   "url": "https://www.hostinger.com/legal/expired-registration-recovery-policy",
+   "checked": "2026-12-10"
+  },
+  "hoverTos": {
+   "label": "Hover: Terms of service (Redemption Recovery fee)",
+   "url": "https://www.hover.com/tos",
+   "checked": "2026-12-10"
+  },
+  "iwantmynameRestore": {
+   "label": "iwantmyname: Domain restore prices",
+   "url": "https://iwantmyname.com/domains/restore-prices",
+   "checked": "2026-12-10"
+  },
+  "namecomDocs": {
+   "label": "Name.com Docs: Domain renewals and expiration",
+   "url": "https://docs.name.com/guides/domain-renewals-expiration",
+   "checked": "2026-12-10"
+  },
+  "namecomPricing": {
+   "label": "Name.com: Domain pricing (Redemption column)",
+   "url": "https://www.name.com/pricing",
+   "checked": "2026-12-10",
+   "capture": "saved capture of a normal page load in a desktop browser, 2026-12-10"
+  },
+  "ovhCom": {
+   "label": "OVHcloud: .com domain (grace, redemption and restoration price)",
+   "url": "https://www.ovhcloud.com/en/domains/tld/com/",
+   "checked": "2026-12-10"
+  },
+  "squarespaceRedemption": {
+   "label": "Squarespace Help: Domain redemption fees",
+   "url": "https://support.squarespace.com/hc/en-us/articles/42619897792909-Domain-redemption-fees",
+   "checked": "2026-12-10"
+  },
+  "squarespaceGrace": {
+   "label": "Squarespace Help: Reactivate your expired Squarespace domain",
+   "url": "https://support.squarespace.com/hc/en-us/articles/218910907-Reactivate-your-expired-Squarespace-domain",
+   "checked": "2026-12-10"
+  },
+  "namesiloExpiryProcess": {
+   "label": "NameSilo Support: Expiration process",
+   "url": "https://www.namesilo.com/support/v2/articles/policies/expiration-process",
+   "checked": "2026-12-11",
+   "capture": "saved capture of a normal page load in a desktop browser, 2026-12-11"
+  },
+  "nfsDomainsGrace": {
+   "label": "NearlyFreeSpeech.NET: Domain services (renewal grace period)",
+   "url": "https://www.nearlyfreespeech.net/services/domains",
+   "checked": "2026-12-10"
   }
  },
  "facts": [
@@ -264,7 +352,7 @@
   { "id": "cloudflare.resolvesDays", "value": 30, "unit": "days after expiry", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "Day 1 - 30 : Grace Period (domain resolves normally)." },
   { "id": "cloudflare.redemptionDays", "value": [41, 70], "unit": "days after expiry", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "Day 41 - 70 : Redemption Period." },
   { "id": "cloudflare.pendingDeleteDays", "value": [71, 75], "unit": "days after expiry", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "Day 71 - 75 : Pending Delete Period." },
-  { "id": "cloudflare.restoreFee", "group": "comRestorePrice", "value": "Not verified", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "The amount varies depending on the TLD. The restore fee is separate from the renewal fee. You will be presented with both the restore and renewal fees before confirming that you wish to proceed." },
+  { "id": "cloudflare.restoreFee", "group": "comRestorePrice", "value": 40, "unit": "USD", "source": "cloudflarePricing", "checked": "2026-12-10", "quote": ".com $11.17 $11.17 $11.17 $40.00" },
   { "id": "cloudflare.restoreRenewal", "value": "No: the restore fee is separate from the renewal fee", "group": "comRestoreRenewal", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "The restore fee is separate from the renewal fee. You will be presented with both the restore and renewal fees before confirming that you wish to proceed." },
   { "id": "cloudflare.auction", "value": "Not verified", "source": "cloudflareFaq", "checked": "2026-12-09", "quote": "The FAQ's expiry lifecycle (grace, suspension, redemption, pending delete) does not mention an auction." },
   { "id": "dynadot.graceDaysCom", "value": 30, "unit": "days", "source": "dynadotPrices", "checked": "2026-12-09", "quote": "TLD Register (Price/1 year) Renew Transfer Privacy Renew (Grace Period/days) Delete Restore IDN Restrictions Usage .com $11.62 $11.62 $11.62 Yes 30 5 $100.92" },
@@ -288,21 +376,21 @@
   { "id": "dynadot.backorderPayHours", "value": 48, "unit": "hours", "source": "dynadotBackorderService", "checked": "2026-12-09", "quote": "for most TLDs, payment must be received within 48 hours after the order's created or our system will automatically cancel your backorder order." },
   { "id": "dynadot.backorderAuctionDays", "value": [7, 10], "unit": "days", "source": "dynadotBackorderAuction", "checked": "2026-12-09", "quote": "If a domain receives multiple backorder requests and we catch it successfully, there will be a backorder auction for the domain. This auction will be open to the public and will last 7-10 days." },
   { "id": "dynadot.backorderMinSpend", "value": 5, "unit": "USD", "source": "dynadotPlaceBackorder", "checked": "2026-12-09", "quote": "You must have $5 in account balance or have successfully completed an order of $5 or more in the last 365 days." },
-  { "id": "epik.redeemCom", "group": "comRestorePrice", "value": 129.00, "unit": "USD", "source": "epikPrices", "checked": "2026-12-09", "quote": "TLDs Registration Annual Renewal Transfer Redeem ... .com $11.24 $11.24 $11.24 $129.00" },
+  { "id": "epik.redeemCom", "group": "comRestorePrice", "value": 129.0, "unit": "USD", "source": "epikPrices", "checked": "2026-12-09", "quote": "TLDs Registration Annual Renewal Transfer Redeem ... .com $11.24 $11.24 $11.24 $129.00" },
   { "id": "epik.restoreRenewal", "value": "Not verified", "group": "comRestoreRenewal", "source": "epikPrices", "checked": "2026-12-09", "quote": "The price list gives the Redeem price as one amount and does not say whether it includes a renewal year." },
-  { "id": "gandi.restoreCom", "group": "comRestorePrice", "value": 56.00, "unit": "USD", "source": "gandiPrices", "checked": "2026-12-09", "quote": "TLDs Creation Transfer Renewal Owner Change Restore ... .com $11.71 $11.71 $38.38 FREE $56.00 (Currency: USD; Taxes: Excluding VAT; Grid: A rates)" },
+  { "id": "gandi.restoreCom", "group": "comRestorePrice", "value": 56.0, "unit": "USD", "source": "gandiPrices", "checked": "2026-12-09", "quote": "TLDs Creation Transfer Renewal Owner Change Restore ... .com $11.71 $11.71 $38.38 FREE $56.00 (Currency: USD; Taxes: Excluding VAT; Grid: A rates)" },
   { "id": "gandi.restoreRenewal", "value": "Not verified", "group": "comRestoreRenewal", "source": "gandiPrices", "checked": "2026-12-09", "quote": "The price list shows Restore in its own column beside Renewal and does not say whether a restore includes a renewal year." },
   { "id": "ionos.restoreCom", "group": "comRestorePrice", "value": 90, "unit": "USD", "source": "ionosPrices", "checked": "2026-12-09", "quote": ".com Special offer $ 10 Domain Bundle Price $ 1 Welcome offer $ 1 Regular renewal fee $ 20 Domain transfers $ 9.50 Restore fee $ 90 ICANN fee included" },
   { "id": "ionos.restoreRenewal", "value": "Not verified", "group": "comRestoreRenewal", "source": "ionosPrices", "checked": "2026-12-09", "quote": "The Restore fee column says the ICANN fee is included but does not say whether a renewal year is included." },
   { "id": "nfs.restoreCom", "group": "comRestorePrice", "value": 69.69, "unit": "USD", "source": "nfsPrices", "checked": "2026-12-09", "quote": "TLD New Registration Renewal Transfer Restore * com $14.59 $14.89/year $14.59 $69.69" },
-  { "id": "nfs.manualAssistFee", "value": 5.00, "unit": "USD", "source": "nfsPrices", "checked": "2026-12-09", "quote": "The price shown is for an automated restore performed through our member interface. Manually assisted restores are also possible for an additional $5.00 fee, although this extra fee is waived for subscription members." },
+  { "id": "nfs.manualAssistFee", "value": 5.0, "unit": "USD", "source": "nfsPrices", "checked": "2026-12-09", "quote": "The price shown is for an automated restore performed through our member interface. Manually assisted restores are also possible for an additional $5.00 fee, although this extra fee is waived for subscription members." },
   { "id": "nfs.restoreRenewal", "value": "Not verified", "group": "comRestoreRenewal", "source": "nfsPrices", "checked": "2026-12-09", "quote": "The Restore column and its note cover automated and manually assisted restores but do not say whether a renewal year is included." },
-  { "id": "wordpress.redemptionFee", "group": "comRestorePrice", "value": 80, "unit": "USD plus the standard renewal price", "source": "wordpressPricing", "checked": "2026-12-09", "quote": "Expired domains that are renewed within the redemption grace period will be renewed at the standard renewal price plus a US$80 non-refundable redemption fee." },
+  { "id": "wordpress.redemptionFee", "group": "comRestorePrice", "value": 80, "unit": "USD", "source": "wordpressPricing", "checked": "2026-12-09", "quote": "Expired domains that are renewed within the redemption grace period will be renewed at the standard renewal price plus a US$80 non-refundable redemption fee." },
   { "id": "wordpress.restoreRenewal", "value": "No: the fee is charged on top of the standard renewal price", "group": "comRestoreRenewal", "source": "wordpressPricing", "checked": "2026-12-09", "quote": "Expired domains that are renewed within the redemption grace period will be renewed at the standard renewal price plus a US$80 non-refundable redemption fee." },
   { "id": "namecheap.graceDays", "value": 30, "unit": "days (about)", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "for generic TLDs (.com, .net, .org, .biz, .info, etc.), you have a period of about 30 days after the actual expiration date during which you can still renew the domain at Namecheap at the regular rate." },
   { "id": "namecheap.mayAuction", "value": "may be auctioned after the grace period", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "If you do not renew the domain within this grace period, your domain name may be auctioned off and purchased by someone else." },
   { "id": "namecheap.rgpDays", "value": 30, "unit": "days (sometimes more)", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "it may enter the Redemption Grace Period that lasts 30 days (sometimes more) at the Registry." },
-  { "id": "namecheap.icannFee", "value": 0.20, "unit": "USD", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "you still have the option to get the domain back at this stage for a redemption price (plus $0.20 ICANN fee for generic TLDs)." },
+  { "id": "namecheap.icannFee", "value": 0.2, "unit": "USD", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "you still have the option to get the domain back at this stage for a redemption price (plus $0.20 ICANN fee for generic TLDs)." },
   { "id": "namecheap.redemptionPrice", "group": "comRestorePrice", "value": "Not verified", "source": "namecheapRedemptionFee", "checked": "2026-12-09", "quote": "It is set by our upstream Registrar and Domain Registry, that is why we cannot waive it. (No amount on the page.)" },
   { "id": "namecheap.restoreRenewal", "value": "Not verified", "group": "comRestoreRenewal", "source": "namecheapRedemptionFee", "checked": "2026-12-09", "quote": "Neither Namecheap page read states a redemption amount or whether it includes a renewal year." },
   { "id": "namecheap.releaseDays", "value": [70, 80], "unit": "days after expiry", "source": "namecheapGrace", "checked": "2026-12-09", "quote": "Normally, generic TLDs get released approximately in 70-80 days (in rare cases, up to 120 days) after the expiration date if not auctioned off and not reinstated from RGP." },
@@ -341,6 +429,40 @@
   { "id": "godaddy.backordersEnded", "value": "2024-08-08", "source": "godaddyBackorderEnd", "checked": "2026-12-09", "quote": "Starting today, August 8, we will no longer accept new backorder purchases. Instead, buyers should monitor GoDaddy Auctions or use GoDaddy's Domain Broker Services for specific domain targets." },
   { "id": "godaddy.auctionTerms", "value": "Not verified", "source": "godaddyAuctionsHelp", "checked": "2026-12-09", "quote": "The GoDaddy Auctions help page returned HTTP 403; not bypassed." },
   { "id": "snapnames.terms", "value": "Not verified", "source": "snapnamesFaq", "checked": "2026-12-09", "quote": "The site returned a Cloudflare bot challenge (HTTP 403); not bypassed." },
-  { "id": "namejet.terms", "value": "Not verified", "source": "namejetHome", "checked": "2026-12-09", "quote": "The site returned a Cloudflare bot challenge (HTTP 403); not bypassed." }
+  { "id": "namejet.terms", "value": "Not verified", "source": "namejetHome", "checked": "2026-12-09", "quote": "The site returned a Cloudflare bot challenge (HTTP 403); not bypassed." },
+  { "id": "onezeroone.restoreCom", "group": "comRestorePrice", "value": 150, "unit": "USD", "source": "onezeroOneRedemption", "checked": "2026-12-12", "quote": "The redemption fee for gTLDs at 101domain is $150 unless otherwise specified." },
+  { "id": "onezeroone.restoreRenewal", "group": "comRestoreRenewal", "value": "No: the standard renewal fee is charged on top", "source": "onezeroOneRedemption", "checked": "2026-12-12", "quote": "During the RGP, you must pay a redemption fee in addition to the standard renewal fee to restore your domain." },
+  { "id": "onezeroone.graceDays", "value": 40, "unit": "days after expiry", "source": "onezeroOneRedemption", "checked": "2026-12-12", "quote": "Most generic top-level domains (gTLDs) have a 40-day grace period after expiration, during which you can renew your domain without extra fees." },
+  { "id": "onezeroone.rgpDays", "value": 30, "unit": "days", "source": "onezeroOneRedemption", "checked": "2026-12-12", "quote": "If you do not renew within this period, your domain enters a 30-day Redemption Grace Period (RGP)." },
+  { "id": "dnsimple.restoreCom", "group": "comRestorePrice", "value": "Not verified", "source": "dnsimpleExpiry", "checked": "2026-12-10", "quote": "Renewal price plus a restore fee (the page states no amount)." },
+  { "id": "dnsimple.restoreRenewal", "group": "comRestoreRenewal", "value": "No: renewal price plus a restore fee", "source": "dnsimpleExpiry", "checked": "2026-12-10", "quote": "Renewal price plus a restore fee" },
+  { "id": "dreamhost.restoreCom", "group": "comRestorePrice", "value": 150, "unit": "USD", "source": "dreamhostTerms", "checked": "2026-12-10", "quote": "TLD Register Renew Transfer Redeem . com $10.99 $21.99 $10.99 $150 . net $4.99 $19.99 $13.95 $150 . org $13.99 $21.99 $15.99 $150" },
+  { "id": "dreamhost.restoreRenewal", "group": "comRestoreRenewal", "value": "No: the renewal is charged on top", "source": "dreamhostTerms", "checked": "2026-12-10", "quote": "Subscriber must pay the Redemption fee associated with the particular Domain expiration (fees are reflected in the chart above), as well as the Renewal fee for the current registration period." },
+  { "id": "dreamhost.graceDays", "value": 30, "unit": "days after expiry", "source": "dreamhostGrace", "checked": "2026-12-10", "quote": "DreamHost holds the domain registration for 30 days to allow you to renew it in case the renewal date is missed." },
+  { "id": "enom.restoreCom", "group": "comRestorePrice", "value": 250, "unit": "USD", "source": "enomRedemption", "checked": "2026-12-12", "quote": "The redemption recovery fee is $250 in addition to a minimum one-year renewal of the domain." },
+  { "id": "enom.restoreRenewal", "group": "comRestoreRenewal", "value": "No: a minimum one-year renewal is charged on top", "source": "enomRedemption", "checked": "2026-12-12", "quote": "The redemption recovery fee is $250 in addition to a minimum one-year renewal of the domain." },
+  { "id": "greengeeks.restoreCom", "group": "comRestorePrice", "value": 80, "unit": "USD", "source": "greengeeksExpired", "checked": "2026-12-12", "quote": "In order to renew the domain during this period, the fees are $80 plus the cost of the domain renewal." },
+  { "id": "greengeeks.restoreRenewal", "group": "comRestoreRenewal", "value": "No: the renewal is charged on top", "source": "greengeeksExpired", "checked": "2026-12-12", "quote": "In order to renew the domain during this period, the fees are $80 plus the cost of the domain renewal." },
+  { "id": "greengeeks.graceDays", "value": 29, "unit": "days after expiry (about)", "source": "greengeeksExpired", "checked": "2026-12-12", "quote": "For about 29 days* after the expiration date, your domain name can be renewed at standard rates" },
+  { "id": "greengeeks.auction", "value": "May be listed for auction during redemption", "source": "greengeeksExpired", "checked": "2026-12-12", "quote": "while it is in the Redemption Grace Period your domain name may be listed for auction, and if it is sold, you will not be able to re-register it." },
+  { "id": "hostinger.restoreCom", "group": "comRestorePrice", "value": 80, "unit": "USD", "source": "hostingerErrp", "checked": "2026-12-10", "quote": "The redemption fee of the most domains currently is $80.00 USD + Renewal Fee + VAT" },
+  { "id": "hostinger.restoreRenewal", "group": "comRestoreRenewal", "value": "No: the renewal fee and VAT are charged on top", "source": "hostingerErrp", "checked": "2026-12-10", "quote": "The redemption fee of the most domains currently is $80.00 USD + Renewal Fee + VAT" },
+  { "id": "hostinger.graceDays", "value": 30, "unit": "days after expiry", "source": "hostingerErrp", "checked": "2026-12-10", "quote": "Day 0 The domain name can be renewed manually by the registrant at no extra cost (for a standard fee) for the next 30 days." },
+  { "id": "hostinger.redemptionDays", "value": [31, 74], "unit": "days after expiry", "source": "hostingerErrp", "checked": "2026-12-10", "quote": "Day 0 The domain name can be renewed manually by the registrant at no extra cost (for a standard fee) for the next 30 days. ... the original registrant can attempt to redeem the domain up until day 74 from expiration" },
+  { "id": "hover.restoreCom", "group": "comRestorePrice", "value": 175, "unit": "USD", "source": "hoverTos", "checked": "2026-12-10", "quote": "Renewal of a domain name after its expiration is subject to a Redemption Recovery fee of $175 plus any applicable renewal fees and taxes." },
+  { "id": "hover.restoreRenewal", "group": "comRestoreRenewal", "value": "No: renewal fees and taxes are charged on top", "source": "hoverTos", "checked": "2026-12-10", "quote": "Renewal of a domain name after its expiration is subject to a Redemption Recovery fee of $175 plus any applicable renewal fees and taxes." },
+  { "id": "iwantmyname.restoreCom", "group": "comRestorePrice", "value": "Not verified", "source": "iwantmynameRestore", "checked": "2026-12-10", "quote": "The restore-prices page was read for whether a renewal is included; no .com amount was recorded from it." },
+  { "id": "iwantmyname.restoreRenewal", "group": "comRestoreRenewal", "value": "Yes: all prices include a one-year renewal", "source": "iwantmynameRestore", "checked": "2026-12-10", "quote": "(all prices include a 1-year renewal)" },
+  { "id": "namecom.restoreCom", "group": "comRestorePrice", "value": 120, "unit": "USD", "source": "namecomPricing", "checked": "2026-12-10", "quote": ".COM 1 Year SALE $13.99 $21.99 $21.99 $21.99 $120.00" },
+  { "id": "namecom.restoreRenewal", "group": "comRestoreRenewal", "value": "Yes: a redemption fee plus a renewal term", "source": "namecomDocs", "checked": "2026-12-10", "quote": "Redemption typically includes a redemption fee plus a renewal term" },
+  { "id": "namecom.graceDays", "value": 25, "unit": "days after expiry (up to about, .com)", "source": "namecomDocs", "checked": "2026-12-10", "quote": "Typical duration: up to ~25 days for many gTLDs (for example .com )" },
+  { "id": "namecom.redemptionDays", "value": [44, 74], "unit": "days after expiry", "source": "namecomDocs", "checked": "2026-12-10", "quote": "4. Redemption Grace Period (days 44–74)" },
+  { "id": "ovh.restoreCom", "group": "comRestorePrice", "value": 56.59, "unit": "USD", "source": "ovhCom", "checked": "2026-12-10", "quote": "Restoring your .com domain name Restoration price $56.59" },
+  { "id": "ovh.restoreRenewal", "group": "comRestoreRenewal", "value": "Not verified", "source": "ovhCom", "checked": "2026-12-10", "quote": "The .com page lists a restoration price and does not say whether it includes a renewal year." },
+  { "id": "squarespace.restoreCom", "group": "comRestorePrice", "value": 45, "unit": "USD", "source": "squarespaceRedemption", "checked": "2026-12-10", "quote": ".coffee $45 .college $120 .com $45 .com.au $45" },
+  { "id": "squarespace.restoreRenewal", "group": "comRestoreRenewal", "value": "No: the current domain price is charged on top", "source": "squarespaceRedemption", "checked": "2026-12-10", "quote": "you need to pay the current domain price plus a one-time domain redemption fee" },
+  { "id": "squarespace.graceDays", "value": 30, "unit": "days after expiry", "source": "squarespaceGrace", "checked": "2026-12-10", "quote": "Squarespace Domains LLC and Squarespace II Domains LLC - 30 days." },
+  { "id": "nfs.graceDays", "value": 30, "unit": "days after expiry (typically)", "source": "nfsDomainsGrace", "checked": "2026-12-10", "quote": "passes through the entire renewal grace period (typically 30 days)" },
+  { "id": "namesilo.restorationDays", "value": [41, 64], "unit": "days after expiry", "source": "namesiloExpiryProcess", "checked": "2026-12-11", "quote": "Restoration Period (Days 41-64)" }
  ]
 }

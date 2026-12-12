@@ -214,7 +214,7 @@ const REPORT_CONFIG = {
       "For 5 days",
       "At Porkbun, once the name receives a bid on days 26-37",
     ],
-    method: ["Dynadot is the one registrar here whose pricing page lists a restore price"],
+    method: ["Dynadot's pricing page lists a restore price per extension"],
     charts: [
       {
         title: "Dynadot regular prices by phase, one year of the name",

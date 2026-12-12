@@ -1398,6 +1398,34 @@
    "source": "parkioFaq",
    "checked": "2026-12-03",
    "note": "\"You can delete an order on your Orders page as long as it is before the drop date of the domain. Bids cannot be canceled.\""
+  },
+  {
+   "id": "cloudflare.restoreCom",
+   "value": 40,
+   "unit": "USD (.com restore; renewal charged separately)",
+   "source": "cloudflarePricing",
+   "checked": "2026-12-10"
+  },
+  {
+   "id": "enom.restoreCom",
+   "value": 250,
+   "unit": "USD (.com redemption recovery fee, plus a minimum one-year renewal)",
+   "source": "enomRedemption",
+   "checked": "2026-12-12"
+  },
+  {
+   "id": "onezeroone.graceDays",
+   "value": 40,
+   "unit": "days after expiry (most gTLDs)",
+   "source": "onezeroOneRedemption",
+   "checked": "2026-12-12"
+  },
+  {
+   "id": "namecom.graceDays",
+   "value": 25,
+   "unit": "days after expiry (up to about, many gTLDs including .com)",
+   "source": "namecomDocs",
+   "checked": "2026-12-10"
   }
  ]
 }

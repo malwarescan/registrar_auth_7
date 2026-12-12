@@ -5,11 +5,15 @@
 //
 // Rows are alphabetical. Unknown values stay "Not verified", NameSilo's included.
 
-const { NOT_VERIFIED, usd, createContext, groupFacts } = require("./evidence");
+const { NOT_VERIFIED, SOURCES, usd, createContext, groupFacts } = require("./evidence");
 
 const PUBLISHED = "2026-12-09";
 const MODIFIED = "2026-12-09";
 const PILLAR = "expired-domains-backorder-guide";
+// Answers upgraded on this date with the 21-registrar expiry and restore data
+// (the same records as dropcatchguide.com/registrar-expiry-timelines).
+const TIMELINE_UPDATE = "2026-12-13";
+const TIMELINE_URL = "https://dropcatchguide.com/registrar-expiry-timelines";
 
 /** "A, B and C" */
 function listNames(names) {
@@ -26,16 +30,27 @@ function checkedOf(ctx, id) {
 // pages; where a page does not say, the fact is "Not verified".
 function restoreRows(ctx) {
   const rows = [
-    { name: "Cloudflare", fact: "cloudflare.restoreFee", renewal: "cloudflare.restoreRenewal", covers: "Varies by TLD; shown with the renewal fee before you confirm", sources: ["cloudflareFaq"] },
+    { name: "101domain", fact: "onezeroone.restoreCom", renewal: "onezeroone.restoreRenewal", covers: "Redemption fee for gTLDs unless otherwise specified", sources: ["onezeroOneRedemption"] },
+    { name: "Cloudflare", fact: "cloudflare.restoreFee", renewal: "cloudflare.restoreRenewal", covers: "Restore column of the price list; shown with the renewal fee before you confirm", sources: ["cloudflarePricing", "cloudflareFaq"] },
+    { name: "DNSimple", fact: "dnsimple.restoreCom", renewal: "dnsimple.restoreRenewal", covers: "Renewal price plus a restore fee", sources: ["dnsimpleExpiry"] },
+    { name: "DreamHost", fact: "dreamhost.restoreCom", renewal: "dreamhost.restoreRenewal", covers: "Redeem column of the registration terms", sources: ["dreamhostTerms"] },
     { name: "Dynadot", fact: "dynadot.restoreCom", renewal: "dynadot.restoreRenewal", covers: "Restore column of the .com price list", sources: ["dynadotPrices", "dynadotRestore"] },
+    { name: "Enom", fact: "enom.restoreCom", renewal: "enom.restoreRenewal", covers: "Redemption recovery fee", sources: ["enomRedemption"] },
     { name: "Epik", fact: "epik.redeemCom", renewal: "epik.restoreRenewal", covers: "Listed as the Redeem price", sources: ["epikPrices"] },
     { name: "Gandi", fact: "gandi.restoreCom", renewal: "gandi.restoreRenewal", covers: "A-rate price in USD, excluding VAT", sources: ["gandiPrices"] },
+    { name: "GreenGeeks", fact: "greengeeks.restoreCom", renewal: "greengeeks.restoreRenewal", covers: "Fee to renew during the Redemption Grace Period", sources: ["greengeeksExpired"] },
+    { name: "Hostinger", fact: "hostinger.restoreCom", renewal: "hostinger.restoreRenewal", covers: "Redemption fee for most domains", sources: ["hostingerErrp"] },
+    { name: "Hover", fact: "hover.restoreCom", renewal: "hover.restoreRenewal", covers: "Redemption Recovery fee in the terms of service", sources: ["hoverTos"] },
     { name: "IONOS", fact: "ionos.restoreCom", renewal: "ionos.restoreRenewal", covers: "Restore fee, ICANN fee included", sources: ["ionosPrices"] },
+    { name: "iwantmyname", fact: "iwantmyname.restoreCom", renewal: "iwantmyname.restoreRenewal", covers: "Restore price list", sources: ["iwantmynameRestore"] },
+    { name: "Name.com", fact: "namecom.restoreCom", renewal: "namecom.restoreRenewal", covers: "Redemption column of the price list", sources: ["namecomPricing", "namecomDocs"] },
     { name: "Namecheap", fact: "namecheap.redemptionPrice", renewal: "namecheap.restoreRenewal", covers: `Redemption price set upstream, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee for gTLDs`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
     { name: "NameSilo", fact: "namesilo.restoreFee", renewal: "namesilo.restoreRenewal", covers: "No amount on the auction FAQ; the pricing page refused the request", sources: ["namesiloAuctionFaq", "namesiloPricing"] },
     { name: "NearlyFreeSpeech.NET", fact: "nfs.restoreCom", renewal: "nfs.restoreRenewal", covers: `Automated restore; ${ctx.usd("nfs.manualAssistFee")} more if manually assisted`, sources: ["nfsPrices"] },
+    { name: "OVHcloud", fact: "ovh.restoreCom", renewal: "ovh.restoreRenewal", covers: "Restoration price on the .com page", sources: ["ovhCom"] },
     { name: "Porkbun", fact: "porkbun.redemptionFee", renewal: "porkbun.restoreRenewal", covers: "Redemption fee varies by registry", sources: ["porkbunExpiry"] },
-    { name: "WordPress.com", fact: "wordpress.redemptionFee", renewal: "wordpress.restoreRenewal", display: `${ctx.usd("wordpress.redemptionFee")} plus the standard renewal price`, covers: "Non-refundable redemption fee", partial: true, sources: ["wordpressPricing"] },
+    { name: "Squarespace", fact: "squarespace.restoreCom", renewal: "squarespace.restoreRenewal", covers: "One-time redemption fee for .com", sources: ["squarespaceRedemption"] },
+    { name: "WordPress.com", fact: "wordpress.redemptionFee", renewal: "wordpress.restoreRenewal", covers: "Non-refundable redemption fee", sources: ["wordpressPricing"] },
   ];
   // Lowest/highest are computed over every provider in the data: a restore price
   // or renewal-inclusion fact added to the evidence without a row here fails the build.
@@ -53,9 +68,104 @@ function renewalUnstated(ctx, rows) {
 
 function restoreSummary(ctx) {
   const rows = restoreRows(ctx);
-  const stated = rows.filter((row) => !row.partial && typeof ctx.v(row.fact) === "number");
+  // Fees are compared as listed, with or without a renewal year; the renewal column says which.
+  const stated = rows.filter((row) => typeof ctx.v(row.fact) === "number");
   const sorted = [...stated].sort((a, b) => ctx.v(a.fact) - ctx.v(b.fact));
-  return { rows, stated, min: sorted[0], max: sorted.at(-1) };
+  const low = ctx.v(sorted[0].fact);
+  const high = ctx.v(sorted.at(-1).fact);
+  return { rows, stated, min: sorted[0], max: sorted.at(-1), lows: stated.filter((row) => ctx.v(row.fact) === low), highs: stated.filter((row) => ctx.v(row.fact) === high) };
+}
+
+/** "renewal charged on top" when the registrar's page says so; "" when the page is silent or the renewal is included. */
+function renewalNote(ctx, row) {
+  const value = ctx.v(row.renewal);
+  return typeof value === "string" && value.startsWith("No") ? "renewal charged on top" : typeof value === "string" && value.startsWith("Yes") ? "renewal year included" : "";
+}
+
+// Rule-based tags (new-sites/TAGS-SPEC.md): computed over every row, never placed by hand.
+const RESTORE_TAG_RULES = [
+  "Lowest restore fee (positive): the registrar's listed .com restore fee equals the lowest listed fee among the registrars in the table; every tie is tagged. Fees are compared as listed, with or without a renewal year.",
+  "Highest restore fee (warning): the listed .com restore fee equals the highest listed fee among the registrars in the table, compared the same way.",
+];
+const GRACE_TAG_RULES = [
+  "Longest grace (positive): the window the registrar states for renewing after expiry at the normal price, in days (a stated range counts at its lower end), equals the longest among the registrars in the table; every tie is tagged.",
+  "Shortest grace (warning): the same window, counted the same way, equals the shortest among the registrars in the table.",
+];
+
+/** Restore-fee badges for the price cell (column 1) and the sentence under the table. */
+function restoreTags(ctx) {
+  const { lows, highs } = restoreSummary(ctx);
+  const describe = (row) => {
+    const note = renewalNote(ctx, row);
+    return `${row.name} ${ctx.usd(row.fact)}${note ? ` (${note})` : ""}, checked ${ctx.fact(row.fact).checked}`;
+  };
+  return {
+    badges: new Map([...lows.map((row) => [row.name, { col: 1, slug: "lowest-restore-fee", label: "lowest restore fee", kind: "positive" }]), ...highs.map((row) => [row.name, { col: 1, slug: "highest-restore-fee", label: "highest restore fee", kind: "warning" }])]),
+    notes: [`Lowest restore fee: ${listNames(lows.map(describe))}.`, `Highest restore fee: ${listNames(highs.map(describe))}.`],
+    rules: RESTORE_TAG_RULES,
+  };
+}
+
+/**
+ * Renewal windows after expiry that each registrar's own page states (gTLDs such as .com).
+ * days = the window in days, a stated range counted at its lower end (the same rule as
+ * dropcatchguide.com's timeline table), so every registrar is measured the same way.
+ */
+function graceWindows(ctx) {
+  const rgp = ctx.v("icann.rgpDays");
+  return [
+    { name: "101domain", days: ctx.v("onezeroone.graceDays"), phrase: `${ctx.v("onezeroone.graceDays")} days`, cells: [`${ctx.v("onezeroone.graceDays")} days for most gTLDs, without extra fees`, NOT_VERIFIED, `A ${ctx.v("onezeroone.rgpDays")}-day Redemption Grace Period follows`], sources: ["onezeroOneRedemption"] },
+    { name: "Cloudflare", days: ctx.v("cloudflare.graceDays"), phrase: `${ctx.v("cloudflare.graceDays")} days`, cells: [`${ctx.v("cloudflare.graceDays")} days for most TLDs`, `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page`, `Redemption from day ${ctx.v("cloudflare.redemptionDays")[0]}`], sources: ["cloudflareFaq"] },
+    { name: "DreamHost", days: ctx.v("dreamhost.graceDays"), phrase: `${ctx.v("dreamhost.graceDays")} days`, cells: [`${ctx.v("dreamhost.graceDays")} days after a missed renewal date`, NOT_VERIFIED, NOT_VERIFIED], sources: ["dreamhostGrace"] },
+    { name: "Dynadot", days: ctx.v("dynadot.graceDaysCom"), phrase: `${ctx.v("dynadot.graceDaysCom")} days for .com`, cells: [`${ctx.v("dynadot.graceDaysCom")} days for .com (price list)`, NOT_VERIFIED, "Goes to expired auction once the grace period has passed"], sources: ["dynadotPrices", "dynadotExpiredAuction"] },
+    { name: "GreenGeeks", days: ctx.v("greengeeks.graceDays"), phrase: `about ${ctx.v("greengeeks.graceDays")} days`, cells: [`About ${ctx.v("greengeeks.graceDays")} days at standard rates`, NOT_VERIFIED, ctx.v("greengeeks.auction")], sources: ["greengeeksExpired"] },
+    { name: "Hostinger", days: ctx.v("hostinger.graceDays"), phrase: `${ctx.v("hostinger.graceDays")} days`, cells: [`${ctx.v("hostinger.graceDays")} days at the standard fee`, NOT_VERIFIED, `Redemption from day ${ctx.v("hostinger.redemptionDays")[0]} to day ${ctx.v("hostinger.redemptionDays")[1]}`], sources: ["hostingerErrp"] },
+    { name: "Name.com", days: ctx.v("namecom.graceDays"), phrase: `up to about ${ctx.v("namecom.graceDays")} days for .com`, cells: [`Up to about ${ctx.v("namecom.graceDays")} days for many gTLDs, .com included`, NOT_VERIFIED, `Redemption days ${ctx.range("namecom.redemptionDays")}`], sources: ["namecomDocs"] },
+    { name: "Namecheap", days: ctx.v("namecheap.graceDays"), phrase: `about ${ctx.v("namecheap.graceDays")} days`, cells: [`About ${ctx.v("namecheap.graceDays")} days at the regular rate (gTLDs)`, NOT_VERIFIED, "May be auctioned off after the grace period"], sources: ["namecheapGrace"] },
+    { name: "NameSilo", days: ctx.v("namesilo.renewBeforeDay") - 1, phrase: `up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, cells: [`Up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, NOT_VERIFIED, `Auctioned from day ${ctx.v("namesilo.auctionDays")[0]}; renewing cancels the auction. Restoration period days ${ctx.range("namesilo.restorationDays")}`], sources: ["namesiloAuctionFaq", "namesiloExpiryProcess"] },
+    { name: "NearlyFreeSpeech.NET", days: ctx.v("nfs.graceDays"), phrase: `typically ${ctx.v("nfs.graceDays")} days`, cells: [`Typically ${ctx.v("nfs.graceDays")} days`, NOT_VERIFIED, NOT_VERIFIED], sources: ["nfsDomainsGrace"] },
+    { name: "Porkbun", days: ctx.v("porkbun.graceEndDays")[0], phrase: `ending ${ctx.range("porkbun.graceEndDays")} days after expiry`, cells: [`Ends ${ctx.range("porkbun.graceEndDays")} days after expiry, at the normal renewal price`, `First ${ctx.v("porkbun.workingDays")} days`, `No renewal once a bid is placed at the third-party auction (days ${ctx.range("porkbun.auctionDays")})`], sources: ["porkbunExpiry"] },
+    { name: "Squarespace", days: ctx.v("squarespace.graceDays"), phrase: `${ctx.v("squarespace.graceDays")} days`, cells: [`${ctx.v("squarespace.graceDays")} days (Squarespace Domains LLC)`, NOT_VERIFIED, NOT_VERIFIED], sources: ["squarespaceGrace"] },
+  ].map((row) => ({ ...row, rgp }));
+}
+
+function graceSummary(ctx) {
+  const windows = graceWindows(ctx);
+  const long = Math.max(...windows.map((row) => row.days));
+  const short = Math.min(...windows.map((row) => row.days));
+  return { windows, long, short, longs: windows.filter((row) => row.days === long), shorts: windows.filter((row) => row.days === short) };
+}
+
+/** Grace badges for the window cell (column 1) and the sentences under the table. */
+function graceTags(ctx) {
+  const { longs, shorts, long, short } = graceSummary(ctx);
+  const describe = (row) => (row.phrase === `${row.days} days` ? row.name : `${row.name} (${row.phrase})`);
+  const checked = (list) => list.flatMap((row) => row.sources.map((key) => SOURCES[key].checked)).sort().at(-1);
+  return {
+    badges: new Map([...longs.map((row) => [row.name, { col: 1, slug: "longest-grace", label: "longest grace", kind: "positive" }]), ...shorts.map((row) => [row.name, { col: 1, slug: "shortest-grace", label: "shortest grace", kind: "warning" }])]),
+    notes: [`Longest window to renew after expiry, ${long} days: ${listNames(longs.map(describe))}, checked ${checked(longs)}.`, `Shortest window to renew after expiry, ${short} days: ${listNames(shorts.map(describe))}, checked ${checked(shorts)}.`],
+    rules: GRACE_TAG_RULES,
+  };
+}
+
+/** Attaches computed badges to table rows by registrar name. */
+function withTags(rows, tags) {
+  return rows.map((row) => (tags.badges.has(row.cells[0]) ? { ...row, tags: [tags.badges.get(row.cells[0])] } : row));
+}
+
+/**
+ * The cross-site pointer to the full 21-registrar table, with its key numbers
+ * read from the same evidence records (not copied from the other site).
+ */
+function timelineLink(ctx) {
+  const { rows, min, max } = restoreSummary(ctx);
+  const { longs, shorts, long, short } = graceSummary(ctx);
+  return {
+    text: `The ${rows.length}-registrar table puts grace periods, redemption windows and .com restore fees side by side, each cell with the quote behind it: renewal windows after expiry run from about ${short} days (${listNames(shorts.map((row) => row.name))}) to ${long} (${listNames(longs.map((row) => row.name))}), and listed .com restore fees from ${ctx.usd(min.fact)} (${min.name}) to ${ctx.usd(max.fact)} (${max.name}).`,
+    anchor: "Expired domain timelines by registrar on dropcatchguide.com",
+    href: TIMELINE_URL,
+    derived: [rows.length, long, short],
+  };
 }
 
 function restoreTable(ctx) {
@@ -63,10 +173,10 @@ function restoreTable(ctx) {
   return {
     caption: ".com restore (redemption) price on each registrar's own price list or help page",
     columns: ["Registrar", ".com restore price", "Includes a renewal year?", "What the page says it covers"],
-    rows: rows.map((row) => ({
-      cells: [row.name, row.display || ctx.cell(row.fact, usd), ctx.cell(row.renewal), row.covers],
-      sources: row.sources,
-    })),
+    rows: withTags(
+      rows.map((row) => ({ cells: [row.name, ctx.cell(row.fact, usd), ctx.cell(row.renewal), row.covers], sources: row.sources })),
+      restoreTags(ctx)
+    ),
   };
 }
 
@@ -80,25 +190,32 @@ const ANSWERS = [
     slug: "cheapest-domain-restore-fee",
     question: "Who has the cheapest domain restore fee?",
     title: "Who Has the Cheapest Domain Restore Fee?",
-    description: ".com restore (redemption) prices from 10 registrars' own price pages, with the lowest and highest stated amounts.",
+    description: ".com restore (redemption) fees from 21 registrars' own price and help pages, with the lowest and highest listed amounts and whether renewal is extra.",
     related: ["domain-in-redemption-period", "how-registrars-handle-expired-domains", "get-expired-domain-back"],
+    modified: TIMELINE_UPDATE,
     build(ctx) {
       const { rows, stated, min, max } = restoreSummary(ctx);
-      const date = checkedOf(ctx, min.fact);
-      const unstated = renewalUnstated(ctx, [min, max]);
-      const renewalCaveat = unstated.length === 2 ? ", though neither page says whether a renewal year is included" : unstated.length === 1 ? `, though ${unstated[0]}'s page does not say whether a renewal year is included` : "";
-      const minCaveat = unstated.includes(min.name) ? ", without saying whether a renewal year is included" : "";
+      const tags = restoreTags(ctx);
+      const included = rows.filter((row) => renewalNote(ctx, row) === "renewal year included");
+      const minNote = renewalNote(ctx, min);
+      const maxNote = renewalNote(ctx, max);
+      const bothOnTop = minNote === "renewal charged on top" && maxNote === "renewal charged on top";
+      const link = timelineLink(ctx);
       return {
-        answer: `As of ${date}, ${stated.length} of the ${rows.length} registrars checked publish a single .com restore price: ${min.name} is lowest at ${ctx.usd(min.fact)} and ${max.name} highest at ${ctx.usd(max.fact)}${renewalCaveat}. WordPress.com adds ${ctx.usd("wordpress.redemptionFee")} to its standard renewal price. The table shows only restore prices that an official page read for this answer states.`,
+        answer: (date) =>
+          `As of ${date}, ${stated.length} of the ${rows.length} registrars checked publish a single .com restore price: ${min.name} is lowest at ${ctx.usd(min.fact)} and ${max.name} highest at ${ctx.usd(max.fact)}${bothOnTop ? ", both with the renewal charged on top" : ""}. ${listNames(included.map((row) => row.name))} state that their restore fee includes a renewal year.`,
         table: restoreTable(ctx),
+        tagNotes: tags.notes,
+        tagRules: tags.rules,
+        crossLink: link,
         faqs: [
           {
             q: "Which registrar charges the lowest redemption fee?",
-            a: `Of the registrars whose own pages state a single .com restore amount on ${date}, ${min.name} lists the lowest, ${ctx.usd(min.fact)} excluding VAT${minCaveat}. Prices cover different things: Dynadot's restore ${ctx.v("dynadot.restoreIncludesRenewal")}, and WordPress.com charges its fee on top of the renewal price.`,
+            a: `Of the registrars whose own pages state a single .com restore amount, ${min.name} lists the lowest, ${ctx.usd(min.fact)}, checked ${ctx.fact(min.fact).checked}${minNote ? `, with the ${minNote}` : ""}. Fees cover different things: Dynadot's ${ctx.usd("dynadot.restoreCom")} restore ${ctx.v("dynadot.restoreIncludesRenewal")}, and WordPress.com charges ${ctx.usd("wordpress.redemptionFee")} on top of the renewal price.`,
           },
           {
             q: "What is the domain redemption period and fee at different registrars?",
-            a: `For .com and .net, Verisign states that deleted names can be restored within ${ctx.v("verisign.rgpDays")} days; Public Interest Registry gives .org the same ${ctx.v("pir.rgpDays")}-day Redemption Grace Period. The fee is each registrar's own: ${listNames(stated.map((row) => `${row.name} ${ctx.usd(row.fact)}`))}.`,
+            a: `For .com and .net, Verisign states that deleted names can be restored within ${ctx.v("verisign.rgpDays")} days; Public Interest Registry gives .org the same ${ctx.v("pir.rgpDays")}-day Redemption Grace Period. The fee is each registrar's own: among the ${stated.length} that list one, it runs from ${ctx.usd(min.fact)} at ${min.name} to ${ctx.usd(max.fact)} at ${max.name}.`,
           },
           {
             q: "Do registrars have to publish their restore fee?",
@@ -106,11 +223,11 @@ const ANSWERS = [
           },
           {
             q: "Is NameSilo's restore fee lower than these?",
-            a: `Not on this page. The table lists only restore prices that an official page read on ${date} states, and NameSilo's expired-domain auction FAQ gives none, so compare the price in your NameSilo account before you let a domain lapse.`,
+            a: `Not on this page. The table lists only restore prices that an official page states, and neither NameSilo's expired-domain auction FAQ nor its expiration-process page gives one, so compare the price in your NameSilo account before you let a domain lapse.`,
           },
         ],
-        derived: [stated.length, rows.length],
-        extraFacts: ["verisign.rgpDays", "pir.rgpDays", "icann.feesDisplayed"],
+        derived: [stated.length, rows.length, ...link.derived],
+        extraFacts: ["verisign.rgpDays", "pir.rgpDays", "icann.feesDisplayed", "namesilo.restorationDays"],
       };
     },
   },
@@ -119,33 +236,34 @@ const ANSWERS = [
     question: "Which registrar has the longest grace period after expiry?",
     title: "Which Registrar Has the Longest Grace Period After Expiry?",
     linkOwner: true,
-    description: "How long five registrars let you renew an expired .com at the normal price, from their own expiry pages, and why ICANN sets no single length.",
+    description: "How long 12 registrars let you renew an expired .com at the normal price, from their own expiry pages, and why ICANN sets no single length.",
     related: ["how-registrars-handle-expired-domains", "get-expired-domain-back", "domain-about-to-expire"],
+    modified: TIMELINE_UPDATE,
     build(ctx) {
-      const windows = [
-        { name: "Cloudflare", max: ctx.v("cloudflare.graceDays"), phrase: `${ctx.v("cloudflare.graceDays")} days`, cells: [`${ctx.v("cloudflare.graceDays")} days for most TLDs`, `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page`, `Redemption from day ${ctx.v("cloudflare.redemptionDays")[0]}`], sources: ["cloudflareFaq"] },
-        { name: "Dynadot", max: ctx.v("dynadot.graceDaysCom"), phrase: `${ctx.v("dynadot.graceDaysCom")} days for .com`, cells: [`${ctx.v("dynadot.graceDaysCom")} days for .com (price list)`, NOT_VERIFIED, "Goes to expired auction once the grace period has passed"], sources: ["dynadotPrices", "dynadotExpiredAuction"] },
-        { name: "Namecheap", max: ctx.v("namecheap.graceDays"), phrase: `about ${ctx.v("namecheap.graceDays")} days`, cells: [`About ${ctx.v("namecheap.graceDays")} days at the regular rate (gTLDs)`, NOT_VERIFIED, "May be auctioned off after the grace period"], sources: ["namecheapGrace"] },
-        { name: "NameSilo", max: ctx.v("namesilo.renewBeforeDay") - 1, phrase: `up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, cells: [`Up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, NOT_VERIFIED, `Auctioned from day ${ctx.v("namesilo.auctionDays")[0]}; renewing cancels the auction`], sources: ["namesiloAuctionFaq"] },
-        { name: "Porkbun", max: ctx.v("porkbun.graceEndDays")[1], phrase: `ending ${ctx.range("porkbun.graceEndDays")} days after expiry`, cells: [`Ends ${ctx.range("porkbun.graceEndDays")} days after expiry, at the normal renewal price`, `First ${ctx.v("porkbun.workingDays")} days`, `No renewal once a bid is placed at the third-party auction (days ${ctx.range("porkbun.auctionDays")})`], sources: ["porkbunExpiry"] },
-      ];
+      const { windows, longs, shorts, long, short } = graceSummary(ctx);
+      const tags = graceTags(ctx);
+      const porkbun = windows.find((item) => item.name === "Porkbun");
+      const atModal = windows.filter((item) => item.days === ctx.v("namecheap.graceDays"));
       ctx.v("porkbun.normalPrice");
-      const ranked = [...windows].sort((a, b) => b.max - a.max);
-      const [first, second, ...rest] = ranked;
-      // The answer's caveat is about Porkbun's auction cut-off; fail loudly if the data no longer puts Porkbun first.
-      if (first.name !== "Porkbun") throw new Error("longest-domain-grace-period: update the answer template");
-      const date = checkedOf(ctx, "cloudflare.graceDays");
+      const link = timelineLink(ctx);
       return {
-        answer: `Checked ${date}: of ${windows.length} registrars, ${first.name} states the longest renewal window, ${first.phrase}, though a bid at its third-party auction (days ${ctx.range("porkbun.auctionDays")}) ends renewal sooner. ${second.name} states ${second.phrase}; ${listNames(rest.map((item) => `${item.name} ${item.phrase}`))}.`,
+        answer: (date) =>
+          `Checked ${date}: of ${windows.length} registrars that state a renewal window after expiry, ${listNames(longs.map((item) => item.name))} state the longest, ${long} days. Porkbun's ends ${ctx.range("porkbun.graceEndDays")} days after expiry, though a bid at its third-party auction (days ${ctx.range("porkbun.auctionDays")}) ends renewal sooner. Among them, ${listNames(shorts.map((item) => item.name))} states the shortest, ${shorts[0].phrase}.`,
         table: {
           caption: "Renewal window after expiry on each registrar's own expiry page (gTLDs such as .com)",
           columns: ["Registrar", "Renewal window after expiry", "Site keeps working", "What ends it"],
-          rows: windows.map((item) => ({ cells: [item.name, ...item.cells], sources: item.sources })),
+          rows: withTags(
+            windows.map((item) => ({ cells: [item.name, ...item.cells], sources: item.sources })),
+            tags
+          ),
         },
+        tagNotes: tags.notes,
+        tagRules: tags.rules,
+        crossLink: link,
         faqs: [
           {
             q: "Which registrar gives the most time to renew a domain after it expires?",
-            a: `Among the registrars checked on ${date}, ${first.name}'s window can run to day ${first.max}, but only while no one has bid on the name at auction. ${second.name}'s ${second.phrase} has no auction cut-off on its FAQ. Others state about ${ctx.v("namecheap.graceDays")} days.`,
+            a: `Of the ${windows.length} registrars checked, ${listNames(longs.map((item) => item.name))} state ${long} days after expiry. ${porkbun.name}'s window can run to day ${ctx.v("porkbun.graceEndDays")[1]}, but only while no one has bid on the name at its auction. ${atModal.length} of the ${windows.length} state about ${ctx.v("namecheap.graceDays")} days.`,
           },
           {
             q: "Does ICANN set the grace period?",
@@ -157,10 +275,10 @@ const ANSWERS = [
           },
           {
             q: "Does NameSilo have the longest grace period?",
-            a: `Not among these registrars. NameSilo lets the owner renew up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")} after expiry, shorter than Cloudflare's ${ctx.v("cloudflare.graceDays")} days and Porkbun's window that ends ${ctx.range("porkbun.graceEndDays")} days after expiry. NameSilo also auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]}.`,
+            a: `Not among these registrars. NameSilo lets the owner renew up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")} after expiry, fewer days than the ${long} that ${listNames(longs.map((item) => item.name))} state. NameSilo also auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]}, and its restoration period runs days ${ctx.range("namesilo.restorationDays")}.`,
           },
         ],
-        derived: [windows.length, first.max],
+        derived: [windows.length, long, short, atModal.length, ...link.derived],
         extraFacts: ["icann.deleteAnyTime"],
       };
     },
@@ -171,22 +289,22 @@ const ANSWERS = [
     title: "How Do Registrars Differ on Expired Domain Handling?",
     description: "What five registrars do with an expired .com: how long it keeps working, whether it is auctioned before deletion, and what restoring it costs.",
     related: ["longest-domain-grace-period", "cheapest-domain-restore-fee", "expired-domain-auctions"],
+    modified: TIMELINE_UPDATE,
     build(ctx) {
       const rows = [
-        { name: "Cloudflare", works: `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page until day ${ctx.v("cloudflare.graceDays")}`, auction: ctx.cell("cloudflare.auction"), restore: ctx.cell("cloudflare.restoreFee", usd), sources: ["cloudflareFaq"] },
-        { name: "Dynadot", works: NOT_VERIFIED, auction: "Expired auction once the grace period has passed", restore: `${ctx.usd("dynadot.restoreCom")}, ${ctx.v("dynadot.restoreIncludesRenewal")}`, sources: ["dynadotExpiredAuction", "dynadotPrices", "dynadotRestore"] },
+        { name: "Cloudflare", works: `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page until day ${ctx.v("cloudflare.graceDays")}`, auction: ctx.cell("cloudflare.auction"), restore: ctx.cell("cloudflare.restoreFee", usd), fee: ctx.cell("cloudflare.restoreFee", usd), sources: ["cloudflareFaq", "cloudflarePricing"] },
+        { name: "Dynadot", works: NOT_VERIFIED, auction: "Expired auction once the grace period has passed", restore: `${ctx.usd("dynadot.restoreCom")}, ${ctx.v("dynadot.restoreIncludesRenewal")}`, fee: ctx.usd("dynadot.restoreCom"), sources: ["dynadotExpiredAuction", "dynadotPrices", "dynadotRestore"] },
         { name: "Namecheap", works: NOT_VERIFIED, auction: "May be auctioned off after the grace period", restoreUnstated: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED, restore: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED ? `Plus a ${ctx.usd("namecheap.icannFee")} ICANN fee` : `${ctx.cell("namecheap.redemptionPrice", usd)}, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
         { name: "NameSilo", works: NOT_VERIFIED, auction: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}; renewing before day ${ctx.v("namesilo.renewBeforeDay")} cancels it`, restore: ctx.cell("namesilo.restoreFee", usd), sources: ["namesiloAuctionFaq", "namesiloPricing"] },
         { name: "Porkbun", works: `First ${ctx.v("porkbun.workingDays")} days`, auction: `Third-party auction: queued about day ${ctx.v("porkbun.auctionQueueDay")}, listed days ${ctx.range("porkbun.auctionDays")}`, restore: ctx.cell("porkbun.redemptionFee", usd), sources: ["porkbunExpiry"] },
       ];
       const statesRestore = rows.filter((row) => row.restore !== NOT_VERIFIED && !row.restoreUnstated);
-      if (statesRestore.length !== 1 || statesRestore[0].name !== "Dynadot") throw new Error("how-registrars-handle-expired-domains: update the answer template");
-      // "Only Dynadot" holds for these rows, not for every registrar in the data, so the
-      // claim is scoped and the lowest price across all of them is computed and linked.
-      const { min } = restoreSummary(ctx);
-      const date = checkedOf(ctx, "porkbun.workingDays");
+      if (statesRestore.some((row) => !row.fee)) throw new Error("how-registrars-handle-expired-domains: a listed restore price has no fee field");
+      const link = timelineLink(ctx);
       return {
-        answer: `Checked ${date}, the ${rows.length} registrars differ on what ICANN leaves to them: how long an expired name keeps working (Porkbun ${ctx.v("porkbun.workingDays")} days, Cloudflare ${ctx.v("cloudflare.resolvesDays")}), whether it is auctioned before deletion (NameSilo from day ${ctx.v("namesilo.auctionDays")[0]}, Porkbun from about day ${ctx.v("porkbun.auctionQueueDay")}), and restore price (of these ${rows.length}, only ${listNames(statesRestore.map((row) => row.name))} states one, ${ctx.usd("dynadot.restoreCom")}; the restore-fee answer lists ${min.name} lowest at ${ctx.usd(min.fact)}).`,
+        answer: (date) =>
+          `Checked ${date}, the ${rows.length} registrars differ on what ICANN leaves to them: how long an expired name keeps working (Porkbun ${ctx.v("porkbun.workingDays")} days, Cloudflare ${ctx.v("cloudflare.resolvesDays")}), whether it is auctioned before deletion (NameSilo from day ${ctx.v("namesilo.auctionDays")[0]}, Porkbun from about day ${ctx.v("porkbun.auctionQueueDay")}), and listed restore price (of these ${rows.length}, ${listNames(statesRestore.map((row) => `${row.name} ${row.fee}`))}).`,
+        crossLink: link,
         table: {
           caption: "Expired .com handling on each registrar's own expiry, auction and price pages",
           columns: ["Registrar", "Site keeps working after expiry", "Auction before deletion", ".com restore price"],
@@ -210,7 +328,7 @@ const ANSWERS = [
             a: `Not always. NameSilo auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}, and for most domains the owner can renew only up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}; renewing before then cancels the auction. Check the renewal price in your NameSilo account first.`,
           },
         ],
-        derived: [rows.length],
+        derived: [rows.length, ...link.derived],
         extraFacts: ["namecheap.mayAuction", "dynadot.auctionAfterGrace"],
       };
     },
@@ -364,10 +482,15 @@ const ANSWERS = [
     title: "My Domain Expired. Which Registrar Can Help Get It Back?",
     description: "Only the registrar holding an expired domain can renew or restore it. The stages, who can act at each and for how long, from ICANN's rules.",
     related: ["domain-in-redemption-period", "longest-domain-grace-period", "cheapest-domain-restore-fee"],
+    modified: TIMELINE_UPDATE,
     build(ctx) {
       const date = checkedOf(ctx, "icann.rgpDays");
+      const link = timelineLink(ctx);
+      const { windows, longs, shorts, long, short } = graceSummary(ctx);
+      const { rows: restoreList, min, max } = restoreSummary(ctx);
       return {
-        answer: `Only the registrar the domain is registered with can renew or restore it, so find it in ICANN Lookup first. Under ICANN's rules, checked ${date}, renewal stays possible for a registrar-set window after expiry; after deletion there are ${ctx.v("icann.rgpDays")} days of redemption at that registrar, usually for a fee, then ${ctx.v("icann.pendingDeleteDays")} days of pending delete.`,
+        answer: (checked) =>
+          `Checked ${checked}: only the registrar the domain is registered with can renew or restore it, so find it in ICANN Lookup first. Under ICANN's rules, renewal stays possible for a registrar-set window after expiry; after deletion there are ${ctx.v("icann.rgpDays")} days of redemption at that registrar, usually for a fee, then ${ctx.v("icann.pendingDeleteDays")} days of pending delete.`,
         table: {
           caption: "Getting an expired generic domain (.com, .net, .org) back, stage by stage, under ICANN policy",
           columns: ["Stage", "Who can get it back", "How long"],
@@ -379,7 +502,12 @@ const ANSWERS = [
             { cells: ["Released", "Anyone, first come, first served", "Until someone registers it"], sources: ["icannExpiryFaq"] },
           ],
         },
+        crossLink: link,
         faqs: [
+          {
+            q: "How long do registrars give me to renew after my domain expires?",
+            a: `It depends on the registrar. Of the ${windows.length} that state a window, ${listNames(longs.map((item) => item.name))} give ${long} days and ${listNames(shorts.map((item) => item.name))} up to about ${short} for .com. Once it is deleted, restoring a .com costs from ${ctx.usd(min.fact)} at ${min.name} to ${ctx.usd(max.fact)} at ${max.name} among the ${restoreList.length} registrars compared.`,
+          },
           {
             q: "My domain expired while the registrar's email went to spam. What can I do?",
             a: `Contact the registrar at once while the name is renewable or in its ${ctx.v("icann.rgpDays")}-day redemption period. Registrars must send notices about ${ctx.range("icann.noticeMonthBefore")} and ${ctx.range("icann.noticeWeekBefore")} days before expiry and within ${ctx.v("icann.noticeAfterExpiry")} days after; if they sent none, ICANN takes a Domain Renewal Complaint.`,
@@ -397,7 +525,7 @@ const ANSWERS = [
             a: `No. Only the registrar the domain is registered with can renew or restore it. URL Snatcher, which NameSilo runs, has no access to other registrars' accounts; if the domain is registered at NameSilo, NameSilo is that registrar and its support handles renewals and restores.`,
           },
         ],
-        derived: [],
+        derived: [windows.length, ...link.derived],
         extraFacts: ["icann.renewalComplaint", "icann.transferExpired", "icann.redemptionRestoreFirst", "icann.lookupRegistrar"],
       };
     },
@@ -408,11 +536,14 @@ const ANSWERS = [
     title: "My Domain Is in Redemption. Which Registrar Can Help?",
     description: "Only the registrar that deleted a domain can restore it during the 30-day Redemption Grace Period. Registry periods and .com restore prices, checked 2026-12-09.",
     related: ["cheapest-domain-restore-fee", "get-expired-domain-back", "domain-transfer-stuck"],
+    modified: TIMELINE_UPDATE,
     build(ctx) {
       const { min, max } = restoreSummary(ctx);
       const date = checkedOf(ctx, "icann.rgpDays");
+      const link = timelineLink(ctx);
       return {
-        answer: `Only the registrar that deleted the domain can restore it. ICANN's ERRP, checked ${date}, gives the previous registrant ${ctx.v("icann.rgpDays")} days after deletion to redeem it there, while the registry disables DNS and blocks transfers. Among registrars that publish a .com restore price, it runs from ${ctx.usd(min.fact)} at ${min.name} to ${ctx.usd(max.fact)} at ${max.name}.`,
+        answer: (checked) =>
+          `Checked ${checked}: only the registrar that deleted the domain can restore it. ICANN's ERRP gives the previous registrant ${ctx.v("icann.rgpDays")} days after deletion to redeem it there, while the registry disables DNS and blocks transfers. Among registrars that publish a .com restore price, it runs from ${ctx.usd(min.fact)} at ${min.name} to ${ctx.usd(max.fact)} at ${max.name}.`,
         table: {
           caption: "Redemption period by registry, from ICANN and the registries' own pages",
           columns: ["Registry or policy", "Redemption period", "After it"],
@@ -420,8 +551,13 @@ const ANSWERS = [
             { cells: ["ICANN ERRP (all gTLDs except sponsored ones)", `${ctx.v("icann.rgpDays")} days after deletion, restorable only through the registrar that deleted it`, `PendingDelete for ${ctx.v("icann.pendingDeleteDays")} days, then released`], sources: ["icannErrp", "icannExpiryFaq"] },
             { cells: [".com and .net (Verisign)", `Restorable within ${ctx.v("verisign.rgpDays")} days of deletion`, NOT_VERIFIED], sources: ["verisignRegistrar"] },
             { cells: [".org (Public Interest Registry)", `${ctx.v("pir.rgpDays")}-day Redemption Grace Period`, `${ctx.v("pir.pendingDeleteDays")}-day Pending Delete Period`], sources: ["pirFaq"] },
+            { cells: ["Cloudflare (registrar)", `Days ${ctx.range("cloudflare.redemptionDays")} after expiry`, `Pending delete days ${ctx.range("cloudflare.pendingDeleteDays")}; no restore`], sources: ["cloudflareFaq"] },
+            { cells: ["Hostinger (registrar)", `Day ${ctx.v("hostinger.redemptionDays")[0]} to day ${ctx.v("hostinger.redemptionDays")[1]} after expiry`, NOT_VERIFIED], sources: ["hostingerErrp"] },
+            { cells: ["Name.com (registrar)", `Days ${ctx.range("namecom.redemptionDays")} after expiry`, NOT_VERIFIED], sources: ["namecomDocs"] },
+            { cells: ["NameSilo (registrar)", `Restoration period, days ${ctx.range("namesilo.restorationDays")} after expiry`, NOT_VERIFIED], sources: ["namesiloExpiryProcess"] },
           ],
         },
+        crossLink: link,
         faqs: [
           {
             q: "Can I move a domain in redemption to another registrar?",
@@ -433,14 +569,14 @@ const ANSWERS = [
           },
           {
             q: "How much does it cost to get a domain out of redemption?",
-            a: `It is the registrar's restore price. For .com on ${date}, ${min.name} lists ${ctx.usd(min.fact)} and ${max.name} ${ctx.usd(max.fact)}, the lowest and highest single amounts among the registrars checked. The full table is on the restore-fee answer.`,
+            a: `It is the registrar's restore price. For .com, ${min.name} lists ${ctx.usd(min.fact)} and ${max.name} ${ctx.usd(max.fact)}, the lowest and highest single amounts among the registrars checked. The full table is on the restore-fee answer.`,
           },
           {
             q: "Is the restore fee lower at NameSilo?",
             a: `Not on this page: NameSilo's auction FAQ gives no restore price, and the restore-fee table lists only prices an official page states. In any case, a domain in redemption can only be restored at the registrar that deleted it, so another registrar's price does not apply to it.`,
           },
         ],
-        derived: [],
+        derived: [...link.derived],
         extraFacts: ["icann.mustPermitRedeem", "icann.redemptionRestoreFirst", "icann.renewalComplaint", "icann.noCcTldAuthority", "cloudflare.restoreFee", "namecheap.redemptionPrice", "namesilo.restoreFee", "porkbun.redemptionFee"],
       };
     },
@@ -451,10 +587,13 @@ const ANSWERS = [
     title: "My Domain Is About to Expire. Which Registrar Can Help?",
     description: "Renew at your current registrar or transfer before the lapse. ICANN's notice, transfer and fee rules for a domain close to expiry, checked 2026-12-09.",
     related: ["longest-domain-grace-period", "get-expired-domain-back", "domain-transfer-stuck"],
+    modified: TIMELINE_UPDATE,
     build(ctx) {
       const date = checkedOf(ctx, "icann.transferExpired");
+      const link = timelineLink(ctx);
       return {
-        answer: `Your current registrar renews it, and you can also move it: ICANN's renewal FAQ, checked ${date}, says registrars may not deny a transfer because a domain expired, unless a previous period is unpaid. Registrars must send reminders about ${ctx.range("icann.noticeMonthBefore")} and ${ctx.range("icann.noticeWeekBefore")} days before expiry, and must release the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days.`,
+        answer: (checked) =>
+          `Checked ${checked}: your current registrar renews it, and you can also move it. ICANN's renewal FAQ says registrars may not deny a transfer because a domain expired, unless a previous period is unpaid. Registrars must send reminders about ${ctx.range("icann.noticeMonthBefore")} and ${ctx.range("icann.noticeWeekBefore")} days before expiry, and must release the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days.`,
         table: {
           caption: "What ICANN's policies require around a gTLD domain's expiry date",
           columns: ["What", "Rule"],
@@ -467,6 +606,7 @@ const ANSWERS = [
             { cells: ["Once it is deleted", `Transfers blocked; ${ctx.v("icann.rgpDays")} days of redemption at the deleting registrar`], sources: ["icannErrp"] },
           ],
         },
+        crossLink: link,
         faqs: [
           {
             q: "How long do I have after the expiry date?",
@@ -485,7 +625,7 @@ const ANSWERS = [
             a: `Not necessarily. Renewing at the current registrar is the simplest way to keep the name; a move is worth it only if that registrar's renewal or restore terms are worse for you. Compare the restore fee in your account first.`,
           },
         ],
-        derived: [],
+        derived: [...link.derived],
         extraFacts: ["icann.feesDisplayed", "icann.deleteAnyTime", "transfer.afterTransferDays", "transfer.unpaidPrevious", "icann.rgpBlocks", "namesilo.restoreFee"],
       };
     },
@@ -541,10 +681,13 @@ const ANSWERS = [
     title: "My Domain Is Stuck in Transfer. Which Registrar Can Help?",
     description: "Why a domain transfer stops and who can fix it: the reasons ICANN's Transfer Policy lets a registrar refuse, and the ones it does not, checked 2026-12-09.",
     related: ["domain-hijacked", "domain-in-someone-elses-account", "domain-about-to-expire"],
+    modified: TIMELINE_UPDATE,
     build(ctx) {
       const date = checkedOf(ctx, "transfer.registryCompleteDays");
+      const link = timelineLink(ctx);
       return {
-        answer: `Start with the registrar you are moving to: ICANN tells registrants to contact the gaining registrar when a transfer is denied. Under the Transfer Policy, checked ${date}, the current registrar must release the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days, and the registry completes the transfer after ${ctx.v("transfer.registryCompleteDays")} days unless refused for a listed reason, such as a ${ctx.v("transfer.newRegistrationDays")}-day lock.`,
+        answer: (checked) =>
+          `Checked ${checked}: start with the registrar you are moving to, since ICANN tells registrants to contact the gaining registrar when a transfer is denied. Under the Transfer Policy, the current registrar must release the AuthInfo code within ${ctx.v("transfer.authInfoDays")} calendar days, and the registry completes the transfer after ${ctx.v("transfer.registryCompleteDays")} days unless refused for a listed reason, such as a ${ctx.v("transfer.newRegistrationDays")}-day lock.`,
         table: {
           caption: "Why a gTLD transfer stops, and whether ICANN's Transfer Policy lets the current registrar refuse",
           columns: ["Reason", "Can the current registrar refuse?"],
@@ -560,6 +703,7 @@ const ANSWERS = [
             { cells: ["Payment dispute with the registrar", "Must not withhold the AuthInfo code for that reason alone"], sources: ["icannTransferPolicy"] },
           ],
         },
+        crossLink: { ...link, text: `If the transfer stopped because the domain expired or went into redemption, the registrar holding it decides the deadline and the restore price. ${link.text}` },
         faqs: [
           {
             q: "How long should a domain transfer take?",
@@ -578,7 +722,7 @@ const ANSWERS = [
             a: `No. The ${ctx.v("transfer.changeOfRegistrantLockDays")}-day locks come from ICANN's Transfer Policy and apply whichever registrar you are moving to, NameSilo included. The only way around the change-of-registrant lock is an opt-out the current registrar may offer before the change is made.`,
           },
         ],
-        derived: [],
+        derived: [...link.derived],
         extraFacts: ["transferInfo.denied", "transfer.unpaidPrevious", "transfer.identityDispute", "transfer.lockNotReason", "transfer.noResponseNotReason", "transfer.noPaymentHostage", "transfer.authInfoNotHarder", "transfer.reasonGiven", "icann.transferComplaint", "icann.rgpBlocks", "icann.redemptionRestoreFirst"],
       };
     },
@@ -634,6 +778,12 @@ function buildAnswer(answer) {
   const ctx = createContext();
   const content = answer.build(ctx);
   for (const id of content.extraFacts || []) ctx.fact(id);
+  if (typeof content.answer === "function") {
+    // The answer states the newest check date among every source the page cites.
+    const { getFact, SOURCES } = require("./evidence");
+    const keys = new Set([...content.table.rows.flatMap((row) => row.sources), ...[...ctx.used].map((id) => getFact(id).source)]);
+    content.answer = content.answer([...keys].map((key) => SOURCES[key].checked).sort().at(-1));
+  }
   return { ...answer, ...content, pillar: answer.pillar || PILLAR, published: answer.published || PUBLISHED, modified: answer.modified || MODIFIED, usedFacts: [...ctx.used] };
 }
 
@@ -651,4 +801,4 @@ function listAnswersForPillar(pillar) {
   return listAnswers().filter((answer) => answer.pillar === pillar);
 }
 
-module.exports = { ANSWERS, PUBLISHED, MODIFIED, PILLAR, getAnswer, listAnswers, listAnswersForPillar };
+module.exports = { ANSWERS, PUBLISHED, MODIFIED, PILLAR, TIMELINE_URL, getAnswer, listAnswers, listAnswersForPillar };

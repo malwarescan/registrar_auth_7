@@ -31,10 +31,10 @@
       "slug": "redemption-period-by-extension",
       "path": "/reports/redemption-period-by-extension.pdf",
       "pages": 8,
-      "sha256": "dd7f7de41199fe3aea22551b62d7d882e8ac66894105c91335f7d76116de8bee",
-      "bytes": 256828,
+      "sha256": "7d8d2375ca6ac49b6d4c24d5f84645c7e2e52be23cf2723144766cd0cbb053a3",
+      "bytes": 266568,
       "datePublished": "2026-12-04",
-      "dateModified": "2026-12-05"
+      "dateModified": "2026-12-12"
     },
     {
       "slug": "should-you-backorder-check-rdap-status",
@@ -67,10 +67,10 @@
       "slug": "domain-expired-what-to-do-today",
       "path": "/reports/domain-expired-what-to-do-today.pdf",
       "pages": 7,
-      "sha256": "e7eb85468ac2c7d05829f01c27a88bb37c40fd1b3420b93584b0edb8d2de4321",
-      "bytes": 265879,
+      "sha256": "600b158e558433972ff4b4a6900fd7bada9c272853f95fafe16cc9c01d99d0f6",
+      "bytes": 269454,
       "datePublished": "2026-12-03",
-      "dateModified": "2026-12-05"
+      "dateModified": "2026-12-12"
     }
   ]
 }

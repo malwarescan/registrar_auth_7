@@ -413,6 +413,13 @@ test("expired, redemption and stuck answers link the 21-registrar timeline table
   assert.equal(restoreRows, 21);
 });
 
+test("about-to-expire FAQ counts the grace-period answer's registrars (was a stale 'five')", () => {
+  const grace = getAnswer("longest-domain-grace-period").table.rows.length;
+  const text = visibleText(renderAnswerPage("domain-about-to-expire", BASE));
+  assert.ok(text.includes(`compares ${grace} registrars' stated windows`), `expected ${grace}`);
+  assert.doesNotMatch(text, /five registrars/);
+});
+
 test("answer tags: computed restore-fee and grace badges, one per cell, with sentences and written rules", () => {
   const { groupFacts, usd } = require("../server/answers/evidence");
   const restore = getAnswer("cheapest-domain-restore-fee");

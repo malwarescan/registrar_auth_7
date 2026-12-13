@@ -45,7 +45,7 @@ function restoreRows(ctx) {
     { name: "iwantmyname", fact: "iwantmyname.restoreCom", renewal: "iwantmyname.restoreRenewal", covers: "Restore price list", sources: ["iwantmynameRestore"] },
     { name: "Name.com", fact: "namecom.restoreCom", renewal: "namecom.restoreRenewal", covers: "Redemption column of the price list", sources: ["namecomPricing", "namecomDocs"] },
     { name: "Namecheap", fact: "namecheap.redemptionPrice", renewal: "namecheap.restoreRenewal", covers: `Redemption price set upstream, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee for gTLDs`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
-    { name: "NameSilo", fact: "namesilo.restoreFee", renewal: "namesilo.restoreRenewal", covers: "No amount on the auction FAQ; the pricing page refused the request", sources: ["namesiloAuctionFaq", "namesiloPricing"] },
+    { name: "NameSilo", fact: "namesilo.restoreFee", renewal: "namesilo.restoreRenewal", covers: `Restoration fee on days ${ctx.range("namesilo.restorationDays")} after expiry; the fee "may or may not include a renewal year"`, sources: ["namesiloAuctionFaq", "namesiloExpiryProcess"] },
     { name: "NearlyFreeSpeech.NET", fact: "nfs.restoreCom", renewal: "nfs.restoreRenewal", covers: `Automated restore; ${ctx.usd("nfs.manualAssistFee")} more if manually assisted`, sources: ["nfsPrices"] },
     { name: "OVHcloud", fact: "ovh.restoreCom", renewal: "ovh.restoreRenewal", covers: "Restoration price on the .com page", sources: ["ovhCom"] },
     { name: "Porkbun", fact: "porkbun.redemptionFee", renewal: "porkbun.restoreRenewal", covers: "Redemption fee varies by registry", sources: ["porkbunExpiry"] },
@@ -295,7 +295,7 @@ const ANSWERS = [
         { name: "Cloudflare", works: `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page until day ${ctx.v("cloudflare.graceDays")}`, auction: ctx.cell("cloudflare.auction"), restore: ctx.cell("cloudflare.restoreFee", usd), fee: ctx.cell("cloudflare.restoreFee", usd), sources: ["cloudflareFaq", "cloudflarePricing"] },
         { name: "Dynadot", works: NOT_VERIFIED, auction: "Expired auction once the grace period has passed", restore: `${ctx.usd("dynadot.restoreCom")}, ${ctx.v("dynadot.restoreIncludesRenewal")}`, fee: ctx.usd("dynadot.restoreCom"), sources: ["dynadotExpiredAuction", "dynadotPrices", "dynadotRestore"] },
         { name: "Namecheap", works: NOT_VERIFIED, auction: "May be auctioned off after the grace period", restoreUnstated: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED, restore: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED ? `Plus a ${ctx.usd("namecheap.icannFee")} ICANN fee` : `${ctx.cell("namecheap.redemptionPrice", usd)}, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
-        { name: "NameSilo", works: NOT_VERIFIED, auction: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}; renewing before day ${ctx.v("namesilo.renewBeforeDay")} cancels it`, restore: ctx.cell("namesilo.restoreFee", usd), sources: ["namesiloAuctionFaq", "namesiloPricing"] },
+        { name: "NameSilo", works: `No: ${ctx.v("namesilo.parkingDayOne")} of expiry`, auction: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}; renewing before day ${ctx.v("namesilo.renewBeforeDay")} cancels it`, restore: ctx.cell("namesilo.restoreFee", usd), sources: ["namesiloAuctionFaq", "namesiloExpiryProcess"] },
         { name: "Porkbun", works: `First ${ctx.v("porkbun.workingDays")} days`, auction: `Third-party auction: queued about day ${ctx.v("porkbun.auctionQueueDay")}, listed days ${ctx.range("porkbun.auctionDays")}`, restore: ctx.cell("porkbun.redemptionFee", usd), sources: ["porkbunExpiry"] },
       ];
       const statesRestore = rows.filter((row) => row.restore !== NOT_VERIFIED && !row.restoreUnstated);
@@ -325,7 +325,7 @@ const ANSWERS = [
           },
           {
             q: "Can I renew an expired NameSilo domain after its auction starts?",
-            a: `Not always. NameSilo auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}, and for most domains the owner can renew only up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}; renewing before then cancels the auction. Check the renewal price in your NameSilo account first.`,
+            a: `Not always. NameSilo auctions expired names from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}, and for most domains the owner can renew only up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}; renewing before then cancels the auction. On days ${ctx.range("namesilo.standardRateDays")} the renewal is at standard rates: a .com renews at ${ctx.usd("namesilo.comRenew")} in NameSilo's price list (checked ${checkedOf(ctx, "namesilo.comRenew")}).`,
           },
         ],
         derived: [rows.length, ...link.derived],
@@ -719,7 +719,7 @@ const ANSWERS = [
           },
           {
             q: "Will moving to NameSilo get around a 60-day transfer lock?",
-            a: `No. The ${ctx.v("transfer.changeOfRegistrantLockDays")}-day locks come from ICANN's Transfer Policy and apply whichever registrar you are moving to, NameSilo included. The only way around the change-of-registrant lock is an opt-out the current registrar may offer before the change is made.`,
+            a: `No. The ${ctx.v("transfer.changeOfRegistrantLockDays")}-day locks come from ICANN's Transfer Policy and apply whichever registrar you are moving to, NameSilo included. The only way around the change-of-registrant lock is an opt-out the current registrar may offer before the change is made. At NameSilo, ${ctx.v("namesilo.registrantLockOptOut")}, and ${ctx.v("namesilo.pushNoLock")}.`,
           },
         ],
         derived: [...link.derived],

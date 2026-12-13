@@ -548,6 +548,33 @@
    "note": "pendingRestore: the registrar asked the registry to restore the name and must file restore documentation, in a window ICANN describes as frequently seven days; if it is not filed, the name returns to redemptionPeriod."
   },
   {
+   "id": "namesilo.standardRateDays",
+   "value": [
+    1,
+    30
+   ],
+   "unit": "days after expiry",
+   "source": "namesiloExpiryProcess",
+   "checked": "2026-12-11",
+   "note": "Expired grace period, days 1-30: \"Can renew or transfer the domain at standard rates.\""
+  },
+  {
+   "id": "namesilo.comRenew",
+   "value": 19.99,
+   "unit": "USD",
+   "source": "namesiloPrices",
+   "checked": "2026-12-12",
+   "note": "NameSilo API getPrices, read 2026-12-12 for the shared price dataset: .com registration and renewal $19.99."
+  },
+  {
+   "id": "namesilo.marketplaceCommission",
+   "value": 7.5,
+   "unit": "%",
+   "source": "namesiloMarketplaceSupport",
+   "checked": "2026-12-11",
+   "note": "Marketplace support page (saved browser capture, 2026-12-11): 7.5% commission, \"No minimums or listing fees\"."
+  },
+  {
    "id": "namesilo.auctionWinnerPays",
    "value": "bid plus a 1-year renewal",
    "source": "namesiloFaq",

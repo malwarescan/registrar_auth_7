@@ -81,3 +81,16 @@ test("methodology and about pages are server-rendered with schema and disclosure
   assert.ok(about.includes(`${SITE_NAME} is run by`));
   assert.match(about, /"@type":"AboutPage"/);
 });
+
+test("NameSilo perks fix (2026-12-14): renewal window is days 1-30, no NameSilo 403 or could-not-verify lines", () => {
+  const read = (p) => require("node:fs").readFileSync(require("node:path").join(__dirname, "..", p), "utf8");
+  const guides = read("server/guides/guide-content.js");
+  assert.ok(!/up to 31 days/.test(guides), "guides still say NameSilo allows up to 31 days");
+  assert.ok(guides.includes("renew at standard rates on days 1-30"), "guides give NameSilo's days 1-30 at standard rates");
+  const post = read("server/blog/posts/buying-an-expired-domain-auctions-age-spam.js");
+  assert.ok(!/we could not verify its renewal price|marketplace page returned HTTP 403|public marketplace page returned HTTP 403/.test(post), "lack lines about NameSilo remain");
+  assert.ok(!/For Dynadot and NameSilo we did not find/.test(read("server/blog/posts/stop-domain-expiring-by-accident.js")), "auto-renew FAQ lack line remains");
+  assert.ok(read("server/blog/posts/domain-expired-what-to-do-today.js").includes("Dynadot, Namecheap, NameSilo and Porkbun state"), "NameSilo missing from the standard-price grace list");
+  const evidence = JSON.parse(read("data/answers/evidence.json"));
+  assert.ok(!/403/.test(evidence.sources.namesiloPricing.label), "NameSilo pricing source still labelled 403");
+});

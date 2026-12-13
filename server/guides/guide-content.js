@@ -23,6 +23,10 @@ const SOURCES = {
     label: "NameSilo: Expired Domain Auction FAQ",
     url: "https://www.namesilo.com/Support/Expired-Domain-Auction-Frequently-Asked-Questions",
   },
+  namesiloExpiration: {
+    label: "NameSilo Support: Expiration process (days 1-30: renew or transfer at standard rates; saved browser capture, 11 December 2026)",
+    url: "https://www.namesilo.com/support/v2/articles/policies/expiration-process",
+  },
   godaddyTimeline: {
     label: "GoDaddy Help: Timeline for GoDaddy Auctions expired domains",
     url: "https://www.godaddy.com/help/timeline-for-godaddy-auctions-expired-domains-42743",
@@ -308,14 +312,14 @@ const GUIDES = [
           "A deleted .com domain spends 30 days in the redemption period and then 5 days in pending delete before it drops, so a backordered domain drops about 35 days after the registrar deletes it. ICANN describes both periods and says that after pending delete the name is released for registration on a first-come, first-served basis. Before deletion, the registrar may keep the expired name for its own renewal window and auction. The full sequence for a generic domain such as .com is:",
         ],
         ordered: [
-          "Expiration and renewal window: the registrant can still renew for a period the registrar sets within ICANN's Expired Registration Recovery Policy; NameSilo, for example, allows up to 31 days for most domains.",
+          "Expiration and renewal window: the registrant can still renew for a period the registrar sets within ICANN's Expired Registration Recovery Policy; NameSilo, for example, lets the owner renew at standard rates on days 1-30 after expiry.",
           "Registrar expired-domain auction (optional): many registrars auction the expired name during the renewal window. GoDaddy lists expired domains 26 days after expiration for 10 days; NameSilo's auction window is in the auction section below.",
           "Redemption period: only the previous registrant can restore the deleted name, usually for a redemption fee.",
           "Pending delete: nobody can register or restore the name.",
           "Drop: the registry releases the name, and drop-catching services race to register it. A domain backorder acts only at this step.",
         ],
-        sources: ["icannExpiryFaq", "icannErrp", "namesiloFaq", "godaddyTimeline"],
-        checked: "9 November 2026 (NameSilo's 31 days: 30 November 2026)",
+        sources: ["icannExpiryFaq", "icannErrp", "namesiloFaq", "namesiloExpiration", "godaddyTimeline"],
+        checked: "9 November 2026 (NameSilo's days 1-30 at standard rates: 11 December 2026)",
       },
       {
         id: "godaddy",
@@ -398,7 +402,7 @@ const GUIDES = [
         a: "No. A domain backorder only gives a service permission to try to register the name when it drops. The owner can renew, the registrar can sell the name first, or another drop-catcher can win the race.",
       },
     ],
-    sources: ["icannExpiryFaq", "icannErrp", "catchclubResolved", "catchclubHiw", "dropcatchBackorders", "dropcatchDiscountClub", "dropcatchAuctions", "dropcatchFaq", "dropcatchAbout", "dynadotPlaceBackorder", "dynadotBackorderAuction", "dynadotGuide", "dynadotAccountLock", "parkioPricing", "parkioSupport", "parkioHome", "snapnames", "namejet", "godaddyBackorderEnd", "namecomBackorder", "namesiloFaq", "godaddyTimeline", "icannLookup"],
+    sources: ["icannExpiryFaq", "icannErrp", "catchclubResolved", "catchclubHiw", "dropcatchBackorders", "dropcatchDiscountClub", "dropcatchAuctions", "dropcatchFaq", "dropcatchAbout", "dynadotPlaceBackorder", "dynadotBackorderAuction", "dynadotGuide", "dynadotAccountLock", "parkioPricing", "parkioSupport", "parkioHome", "snapnames", "namejet", "godaddyBackorderEnd", "namecomBackorder", "namesiloFaq", "namesiloExpiration", "godaddyTimeline", "icannLookup"],
     related: ["how-do-expired-domain-auctions-work", "how-to-check-an-expired-domain-before-bidding", "what-is-a-reserve-price-in-a-domain-auction"],
   },
   {
@@ -921,7 +925,7 @@ const HUBS = [
       { text: "A deleted .com spends 30 days in the Redemption Grace Period, during which only the previous owner can restore it through the registrar that deleted it.", sources: ["icannErrp"] },
       { text: "After redemption, the name stays in pendingDelete for 5 days and is then released for registration on a first-come, first-served basis.", sources: ["icannExpiryFaq", "icannEpp"] },
       { text: "During redemption the domain does not resolve and cannot be transferred to another registrar.", sources: ["icannErrp"] },
-      { text: "The renewal window before deletion is set by each registrar; NameSilo allows most domains up to 31 days.", sources: ["icannErrp", "namesiloFaq"] },
+      { text: "The renewal window before deletion is set by each registrar; NameSilo lets the owner renew at standard rates on days 1-30 after expiry.", sources: ["icannErrp", "namesiloFaq", "namesiloExpiration"] },
       { text: "A domain won in a NameSilo expired-domain auction keeps its original creation date; a domain caught after the drop is a new registration.", sources: ["namesiloFaq", "rfc3915"] },
       { text: "At catch.club, NameSilo's backorder service, you pay only if catch.club catches the domain.", sources: ["catchclubResolved"] },
     ],
@@ -980,21 +984,21 @@ const HUBS = [
           headers: ["Stage", "When it starts", "How long it lasts", "Who can act"],
           rows: [
             ["Renewal reminders", "Before the expiry date", "Registrars must send one notice about one month before (26-35 days) and one about one week before (4-10 days)", "The owner"],
-            ["Renewal window after expiry", "The expiry date", "Set by the registrar. NameSilo: up to 31 days for most domains. ICANN sets minimum rules, not one length (see the next section)", "The owner can renew"],
+            ["Renewal window after expiry", "The expiry date", "Set by the registrar. NameSilo: days 1-30 at standard rates. ICANN sets minimum rules, not one length (see the next section)", "The owner can renew"],
             ["Registrar expired-domain auction (optional)", "During the renewal window", "NameSilo: from 5 days after expiry until day 41; other registrars set their own windows", "Bidders; the owner can still renew at NameSilo up to, but not including, day 31"],
             ["Redemption Grace Period (redemptionPeriod)", "When the registrar deletes the name", "30 days", "Only the previous owner, through the registrar that deleted it"],
             ["Pending delete (pendingDelete)", "When redemption ends", "5 days", "Nobody"],
             ["Drop", "When pending delete ends", "The name is released for registration", "Anyone: first come, first served, which is where backorders act"],
           ],
         },
-        sources: ["icannErrp", "namesiloFaq", "icannExpiryFaq", "icannEpp"],
+        sources: ["icannErrp", "namesiloFaq", "namesiloExpiration", "icannExpiryFaq", "icannEpp"],
         checked: "12 November 2026",
       },
       {
         id: "renewal-window",
         heading: "How long can the owner renew a domain after it expires?",
         lead: [
-          "It depends on the registrar: ICANN's Expired Registration Recovery Policy (ERRP) does not set one renewal window, but it sets minimum rules every registrar of a generic domain such as .com must follow. NameSilo says it allows most domains up to 31 days after expiry to renew.",
+          "It depends on the registrar: ICANN's Expired Registration Recovery Policy (ERRP) does not set one renewal window, but it sets minimum rules every registrar of a generic domain such as .com must follow. NameSilo lets the owner renew at standard rates on days 1-30 after expiry.",
         ],
         list: [
           "The owner must be able to renew from the expiry date through the period when the registrar interrupts the domain's DNS.",
@@ -1149,7 +1153,7 @@ const HUBS = [
       },
       {
         q: "Can the owner still renew a domain after it expires?",
-        a: "Yes, for a period set by the registrar. ICANN's ERRP requires that the owner can renew from expiry through the period when the domain's DNS is interrupted. NameSilo allows most domains up to 31 days.",
+        a: "Yes, for a period set by the registrar. ICANN's ERRP requires that the owner can renew from expiry through the period when the domain's DNS is interrupted. NameSilo lets the owner renew at standard rates on days 1-30 after expiry.",
       },
       {
         q: "Can I transfer a domain that is in the redemption period?",
@@ -1176,7 +1180,7 @@ const HUBS = [
         a: "No. The owner can renew or restore the name, the registrar can sell it in an expired-domain auction first, and another drop-catching service can catch it before yours.",
       },
     ],
-    sources: ["icannErrp", "icannExpiryFaq", "icannEpp", "rfc3915", "namesiloFaq", "catchclubResolved", "catchclubHiw", "icannLookup", "dropcatchFaq", "dynadotHelpIndex", "dynadotBackorderAuction", ...custodySourceKeys().filter((key) => !["dynadotBackorderAuction"].includes(key))],
+    sources: ["icannErrp", "icannExpiryFaq", "icannEpp", "rfc3915", "namesiloFaq", "namesiloExpiration", "catchclubResolved", "catchclubHiw", "icannLookup", "dropcatchFaq", "dynadotHelpIndex", "dynadotBackorderAuction", ...custodySourceKeys().filter((key) => !["dynadotBackorderAuction"].includes(key))],
     related: [
       "what-is-a-domain-backorder",
       "how-do-expired-domain-auctions-work",

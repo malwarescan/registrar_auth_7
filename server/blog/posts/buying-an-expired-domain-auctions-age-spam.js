@@ -134,7 +134,7 @@ module.exports = {
             "**The name's registrar and phase.** The RDAP record names the registrar and shows the status; the registrar decides whether there is an auction before deletion.",
             "**Its creation date.** The RDAP `registration` event is the creation date of the current registration; compare it with whatever age a listing claims.",
             `**Your ceiling.** The bid plus a 1-year renewal at NameSilo ${cite("namesiloFaq")}, or the winning bid plus the renewal fee at Dynadot ${cite("dynadotExpiredAuction")}; NameSilo also sets a maximum bid on every expired auction.`,
-            `**How you pay.** NameSilo's FAQ says both that bidding needs account funds covering bid plus renewal ${cite("nsqExpiredAuction")} (we could not verify its renewal price; the pricing page returned HTTP 403) and that the bid range can include a credit limit; at the win it falls back to card, then PayPal, and if all fail you do not win. The FAQ does not say how these fit together, so keep funds covering your top bid plus renewal; Dynadot needs ${dyMinSpend} of account spending and a ${dyDepositPct}% deposit on bids of ${dyDepositAt} or more ${cite("dynadotExpiredAuction")}.`,
+            `**How you pay.** NameSilo's FAQ says both that bidding needs account funds covering bid plus renewal ${cite("nsqExpiredAuction")} (a .com renews at ${usdc(val("namesilo.comRenew"))} ${cite("namesiloPrices")}) and that the bid range can include a credit limit; at the win it falls back to card, then PayPal, and if all fail you do not win. The FAQ does not say how these fit together, so keep funds covering your top bid plus renewal; Dynadot needs ${dyMinSpend} of account spending and a ${dyDepositPct}% deposit on bids of ${dyDepositAt} or more ${cite("dynadotExpiredAuction")}.`,
             `**What you will publish.** Google's expired domain abuse policy turns on why the name was bought and whether the new content gives users value ${cite("googleSpamPolicies")}.`,
           ],
         },
@@ -157,7 +157,7 @@ module.exports = {
         { type: "h2", id: "what-the-auction-data-shows", text: "What the auction snapshot shows: bids, opening price, age and extensions" },
         {
           type: "p",
-          text: `We fetched NameSilo's active expired-domain auctions through its listAuctions API, which needs a NameSilo account API key, on ${snapDate}: ${n(a.fetched)} listings, of which our category filter removed ${n(a.excluded)} (gambling, adult, piracy, typosquat, drug and test names), leaving ${n(a.total)}, scheduled to end ${dateSpan(a.endFirst, a.endLast)} ${cite("auctionSnapshot")}. Every listing returned ends in that ${a.daysToLastEnd - a.daysToFirstEnd + 1}-day span; if NameSilo's FAQ timing holds (auctions end on day ${nsTo} ${cite("namesiloFaq")}), these were around days ${nsTo - a.daysToLastEnd}-${nsTo - a.daysToFirstEnd} at fetch, and auctions ending later should also have been open, but the API returned none, and we cannot tell whether it limits results to auctions near their close. Bids are as of the fetch, before the auctions closed, so the snapshot shows interest, not final prices. We have not re-fetched since; the public marketplace page returned HTTP 403 to us on December 4, 2026 ${cite("namesiloMarketplace")}, so all figures are as of ${snapDate}.`,
+          text: `We fetched NameSilo's active expired-domain auctions through its listAuctions API, which needs a NameSilo account API key, on ${snapDate}: ${n(a.fetched)} listings, of which our category filter removed ${n(a.excluded)} (gambling, adult, piracy, typosquat, drug and test names), leaving ${n(a.total)}, scheduled to end ${dateSpan(a.endFirst, a.endLast)} ${cite("auctionSnapshot")}. Every listing returned ends in that ${a.daysToLastEnd - a.daysToFirstEnd + 1}-day span; if NameSilo's FAQ timing holds (auctions end on day ${nsTo} ${cite("namesiloFaq")}), these were around days ${nsTo - a.daysToLastEnd}-${nsTo - a.daysToFirstEnd} at fetch, and auctions ending later should also have been open, but the API returned none, and we cannot tell whether it limits results to auctions near their close. Bids are as of the fetch, before the auctions closed, so the snapshot shows interest, not final prices. We have not re-fetched since ${cite("namesiloMarketplace")}, so all figures are as of ${snapDate}.`,
         },
         {
           type: "table",
@@ -229,7 +229,7 @@ module.exports = {
             },
             {
               question: "How do you find expired domains with backlinks, and does the auction list show them?",
-              answer: "This post does not cover finding backlink data, which comes from third-party crawlers, not registrar pages. Our snapshot kept six fields from NameSilo's auction API, none of them link data; we did not record the full response. Its marketplace page returned HTTP 403 to us, so we cannot say what that page shows.",
+              answer: `This post does not cover finding backlink data, which comes from third-party crawlers, not registrar pages. Our snapshot kept six fields from NameSilo's auction API, none of them link data; we did not record the full response. NameSilo's Marketplace support page covers selling terms (a ${val("namesilo.marketplaceCommission")}% commission with no minimums or listing fees ${cite("namesiloMarketplaceSupport")}), not link data.`,
             },
             {
               question: "Are domain auctions safe, and who holds the money?",
@@ -249,6 +249,8 @@ module.exports = {
       sources: [
         "auctionSnapshot",
         "namesiloMarketplace",
+        "namesiloMarketplaceSupport",
+        "namesiloPrices",
         "namesiloFaq",
         "nsqExpiredAuction",
         "dynadotExpiredAuction",

@@ -25,7 +25,7 @@ module.exports = {
     ],
     rejectedAlternatives: [
       { option: "Recommend one registrar's renewal setup", why: "The post compares published behaviour; it does not rank registrars." },
-      { option: "Describe NameSilo's monthly renewal run from search snippets", why: "Not official pages; the post describes only timing a source we could read states." },
+      { option: "Describe NameSilo's monthly renewal run from search snippets", why: "Not official pages; the post uses NameSilo's own automatic renewals page (saved browser capture, 2026-12-11) instead." },
       { option: "Describe Porkbun's card requirement for auto-renew", why: "The Porkbun page we read states only the default; the payment rules on other pages were not read directly." },
     ],
     artifacts: ["data/blog/facts.json", "https://developers.cloudflare.com/registrar/account-options/renew-domains/", "https://www.dynadot.com/help/question/set-auto-renew"],
@@ -114,11 +114,11 @@ module.exports = {
           ordered: true,
           items: [
             `**Auto-renew, any day.** Turn it on for every domain you want to keep. Cloudflare and Porkbun turn it on by default ${cite("cloudflareRenew")} ${cite("porkbunAutoRenew")}; at NameSilo, a domain without auto-renewal does not renew from Account Funds ${cite("namesiloAccountFunds")}.`,
-            `**Payment source, any day.** Dynadot accepts account credit (its default), a card or PayPal ${cite("dynadotAutoRenewPayment")}; Cloudflare charges the primary payment method; NameSilo draws Account Funds before a card ${cite("namesiloAccountFunds")}.`,
+            `**Payment source, any day.** Dynadot accepts account credit (its default), a card or PayPal ${cite("dynadotAutoRenewPayment")}; Cloudflare charges the primary payment method; NameSilo draws Account Funds before a card ${cite("namesiloAccountFunds")}, and its auto-renewals can be paid from Account Funds, a stored credit card or a PayPal account ${cite("namesiloAutoRenew")}.`,
             `**Balance or card, before the first attempt day in step 6.** Keep credit for the combined one-year renewal of every domain due in that window: at Dynadot ${usd(com.renew)} per .com, ${usd(co.renew)} per .co and ${usd(io.renew)} per .io ${cite("dynadotTlds")}.`,
             `**Notice email, before day -${val("icann.noticeMonthBefore")[1]}.** ICANN's first required notice goes out ${range("icann.noticeMonthBefore")} days before expiry for gTLDs, the second ${range("icann.noticeWeekBefore")} days before, and one more within ${val("icann.noticeAfterExpiry")} days after ${cite("icannErrp")}. NameSilo's question page on renewals before the expiration date summarizes the same two pre-expiry notices ${cite("nsqRenewBeforeExpiry")}.`,
             `**Registration data, the day the annual reminder arrives.** Confirm or correct the registrant name and email it shows; registrars must present it at least annually ${cite("icannWdrp")}.`,
-            `**First renewal attempt day.** Cloudflare first tries about ${cfFirst} days before expiry (day -${cfFirst}) ${cite("cloudflareRenew")} and Dynadot ${dyFirst} days before (day -${dyFirst}) ${cite("dynadotSetAutoRenew")}; at any registrar, fund the account before ICANN's ${range("icann.noticeMonthBefore")}-day notice.`,
+            `**First renewal attempt day.** Cloudflare first tries about ${cfFirst} days before expiry (day -${cfFirst}) ${cite("cloudflareRenew")} and Dynadot ${dyFirst} days before (day -${dyFirst}) ${cite("dynadotSetAutoRenew")}; NameSilo tries at the beginning of the calendar month the domain expires in ${cite("namesiloAutoRenew")}; at any registrar, fund the account before ICANN's ${range("icann.noticeMonthBefore")}-day notice.`,
           ],
         },
 
@@ -156,7 +156,7 @@ module.exports = {
           items: [
             {
               question: "Is auto-renew on by default at every registrar?",
-              answer: "No single rule applies. Cloudflare enrolls domains in auto-renew by default and Porkbun enables it when you register a domain. For Dynadot and NameSilo we did not find the default stated on the pages we read, so check the setting on each domain.",
+              answer: `No single rule applies. Cloudflare enrolls domains in auto-renew by default and Porkbun enables it when you register a domain. NameSilo makes it optional per domain and attempts the renewal at the beginning of the calendar month the domain expires in ${cite("namesiloAutoRenew")}. Check the setting on each domain.`,
             },
             {
               question: "What happens if the auto-renew charge fails?",
@@ -186,6 +186,7 @@ module.exports = {
         "namecheapAfterExpiry",
         "namecheapGrace",
         "namesiloAccountFunds",
+        "namesiloAutoRenew",
         "namesiloFaq",
         "nsqRenewBeforeExpiry",
         "porkbunAutoRenew",

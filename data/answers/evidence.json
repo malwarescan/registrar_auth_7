@@ -137,10 +137,22 @@
    "checked": "2026-12-09"
   },
   "namesiloPricing": {
-   "label": "NameSilo: Pricing page (returned HTTP 403 on 2026-12-09; not bypassed)",
+   "label": "NameSilo: price list (NameSilo API getPrices, read 2026-12-12 for the network's shared price dataset)",
    "url": "https://www.namesilo.com/pricing",
+   "checked": "2026-12-12",
+   "capture": "getPrices API response saved 2026-12-12 (citations/pricing/raw/2026-12-12/namesilo/namesilo-api-getprices__231001Z.json)"
+  },
+  "namesiloTerms": {
+   "label": "NameSilo Support: Terms and conditions (registration agreement)",
+   "url": "https://www.namesilo.com/support/v2/articles/general-terms/terms-and-conditions",
+   "checked": "2026-12-11",
+   "capture": "saved capture of a normal page load in a desktop browser, 2026-12-11"
+  },
+  "namesiloBlogPush": {
+   "label": "NameSilo Blog: How to transfer a domain between accounts vs registrars (January 7, 2026)",
+   "url": "https://www.namesilo.com/blog/en/domain-transfer/how-to-transfer-a-domain-between-accounts-vs-registrars",
    "checked": "2026-12-09",
-   "status": 403
+   "capture": "saved page, 2026-12-09"
   },
   "nfsPrices": {
    "label": "NearlyFreeSpeech.NET: Domain registration prices (Restore column and note)",
@@ -399,8 +411,13 @@
   { "id": "namesilo.renewCancelsAuction", "value": "auction canceled if the owner renews", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "If you have bid on an expired domain and the domain is renewed while you have an active bid, the auction will be canceled and you will be notified." },
   { "id": "namesilo.winnerPays", "value": "bid plus a one-year renewal", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "Yes, if you win an expired domain auction, you will need to pay the bid price plus a one-year renewal for the domain." },
   { "id": "namesilo.creationDateKept", "value": "creation date unchanged", "source": "namesiloAuctionFaq", "checked": "2026-12-09", "quote": "No, if you win an expired domain auction, the domain is moved to your account and the creation date of the domain remains unchanged." },
-  { "id": "namesilo.restoreFee", "group": "comRestorePrice", "value": "Not verified", "source": "namesiloPricing", "checked": "2026-12-09", "quote": "The auction FAQ states no restore fee, and the pricing and expiration-process pages returned HTTP 403 on 2026-12-09." },
-  { "id": "namesilo.restoreRenewal", "value": "Not verified", "group": "comRestoreRenewal", "source": "namesiloPricing", "checked": "2026-12-09", "quote": "No NameSilo page readable on the check date states a restore fee or whether it includes a renewal year." },
+  { "id": "namesilo.restoreFee", "group": "comRestorePrice", "value": "Not verified", "source": "namesiloExpiryProcess", "checked": "2026-12-11", "quote": "If the auction ends without bids, you can restore your domain for a restoration fee until day 64." },
+  { "id": "namesilo.restoreRenewal", "value": "Not verified", "group": "comRestoreRenewal", "source": "namesiloExpiryProcess", "checked": "2026-12-11", "quote": "This fee can vary depending on the domain extension and may or may not include a renewal year." },
+  { "id": "namesilo.parkingDayOne", "value": "parking nameservers from day 1", "source": "namesiloExpiryProcess", "checked": "2026-12-11", "quote": "Parking nameservers are applied on day 1 of expiration, which means visitors will see a parking page rather than the website going offline immediately." },
+  { "id": "namesilo.standardRateDays", "value": [1, 30], "unit": "days after expiry", "source": "namesiloExpiryProcess", "checked": "2026-12-11", "quote": "You can still renew or transfer the domain at standard rates during this entire period." },
+  { "id": "namesilo.comRenew", "value": 19.99, "unit": "USD", "source": "namesiloPricing", "checked": "2026-12-12", "quote": "\"com\":{\"registration\":\"19.99\",\"renew\":\"19.99\",\"transfer\":\"11.50\"}" },
+  { "id": "namesilo.registrantLockOptOut", "value": "registrants opt out of the inter-registrar transfer lock by the registration agreement", "source": "namesiloTerms", "checked": "2026-12-11", "quote": "You further explicity opt-out of an inter-registrar transfer lock as would otherwise have been required per the ICANN transfer policy linked to above." },
+  { "id": "namesilo.pushNoLock", "value": "pushes between NameSilo accounts do not trigger the 60-day transfer lock", "source": "namesiloBlogPush", "checked": "2026-12-09", "quote": "Critical advantage: Internal pushes do NOT trigger the 60-day transfer lock that normally prevents domains from being transferred after registration or contact changes." },
   { "id": "porkbun.workingDays", "value": 10, "unit": "days after expiry", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "For the first 10 days of the Renewal Grace Period, your expired domain should continue to function as normal." },
   { "id": "porkbun.auctionQueueDay", "value": 21, "unit": "days after expiry", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "At about 21 days into the Renewal Grace Period, the expired domain may be submitted to third-party auction services." },
   { "id": "porkbun.auctionDays", "value": [26, 37], "unit": "days after expiry", "source": "porkbunExpiry", "checked": "2026-12-09", "quote": "For days 26-37 after expiration, the expired domain may be available at a third-party auction service. The domain may still be renewed during this period as long as it has not received a bid at auction." },

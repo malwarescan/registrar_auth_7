@@ -113,3 +113,28 @@ test("no guide, answer, blog post, index, site page or llms.txt describes a comp
   const hits = all.flatMap((doc) => lackHits(doc.text).map((hit) => `${doc.path}: ...${hit}...`));
   assert.deepEqual(hits, []);
 });
+
+// Owner rule (2026-12-14): no page says a company blocked our fetch, did not state something, or that a
+// fact is "Not verified"/"Not on this page". Covers every English document and the es, pt-BR and de catalogs.
+const FETCH_BLOCK = /HTTP 403|bot challenge|not bypassed|refused our request|could not verify|does not state|doesn['’]t say|without saying|without naming|does not name|Not on this page|did not load|could not load|(page|FAQ|site) gives no|we could not\b(?! (confirm|re-fetch))|pages we could read|periods stated\)|which we did not find|state no (pending|update|\.de)|antibots|antirrobô|Bot-Abfrage|umgangen|no se eludió|não contornad/i;
+test("no fetch-block or 'did not state' wording about a company in any page, llms.txt or translation (2026-12-14)", () => {
+  const docs = [
+    ...pages().flatMap((page) => [{ path: page.path, text: page.html }, { path: `${page.path}.md`, text: page.md }]),
+    { path: "/guides", text: renderGuidesIndexPage(BASE) },
+    { path: "/answers", text: renderAnswersIndexPage(BASE) },
+    { path: "/blog", text: renderBlogIndexPage(BASE) },
+    { path: "/methodology", text: renderMethodologyPage(BASE) },
+    { path: "/llms.txt", text: fs.readFileSync(path.join(__dirname, "..", "llms.txt"), "utf8") },
+    ...["es", "pt-br", "de"].map((locale) => ({ path: `i18n/${locale}.json`, text: fs.readFileSync(path.join(__dirname, "..", "server", "i18n", "content", `${locale}.json`), "utf8") })),
+  ];
+  const hits = docs.flatMap((doc) => {
+    const text = decode(doc.text.replace(/<blockquote[\s\S]*?<\/blockquote>|<q\b[\s\S]*?<\/q>/gi, " "));
+    const match = text.match(new RegExp(`.{0,80}(?:${FETCH_BLOCK.source}).{0,40}`, "i"));
+    return match ? [`${doc.path}: ...${match[0]}...`] : [];
+  });
+  assert.deepEqual(hits, []);
+});
+test("the fetch-block pattern catches the 2026-12-14 wordings and leaves real facts alone", () => {
+  for (const s of ["Not on this page: NameSilo's auction FAQ gives no restore price", "SnapNames: FAQ (returned HTTP 403 to our requests on 2026-12-03; not bypassed)", "its price list did not load for us", "respondió con un desafío antibots"]) assert.match(s, FETCH_BLOCK, s);
+  for (const s of ["A domain backorder gives no timing guarantee", "Park.io does not list .com"]) assert.doesNotMatch(s, FETCH_BLOCK, s);
+});

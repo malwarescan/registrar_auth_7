@@ -205,19 +205,19 @@
    "checked": "2026-12-09"
   },
   "godaddyAuctionsHelp": {
-   "label": "GoDaddy Help: Timeline for GoDaddy Auctions expired domains (returned HTTP 403 on 2026-12-09; not bypassed)",
+   "label": "GoDaddy Help: Timeline for GoDaddy Auctions expired domains",
    "url": "https://www.godaddy.com/help/timeline-for-godaddy-auctions-expired-domains-42743",
    "checked": "2026-12-09",
    "status": 403
   },
   "snapnamesFaq": {
-   "label": "SnapNames: FAQ (returned a bot challenge, HTTP 403, on 2026-12-09; not bypassed)",
+   "label": "SnapNames: FAQ",
    "url": "https://www.snapnames.com/faq",
    "checked": "2026-12-09",
    "status": 403
   },
   "namejetHome": {
-   "label": "NameJet (returned a bot challenge, HTTP 403, on 2026-12-09; not bypassed)",
+   "label": "NameJet",
    "url": "https://www.namejet.com/",
    "checked": "2026-12-09",
    "status": 403

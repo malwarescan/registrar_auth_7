@@ -64,13 +64,13 @@
    "anchor": ".CO Registry's expired domain policy"
   },
   "nicIoTerms": {
-   "label": "NIC.IO: Terms and conditions (no expiry, redemption or pending-delete periods stated)",
+   "label": "NIC.IO: Terms and conditions",
    "url": "https://nic.io/terms.htm",
    "checked": "2026-12-03",
    "anchor": "NIC.IO's terms and conditions"
   },
   "nicAiFaq": {
-   "label": "nic.ai: FAQ, last updated April 24, 2025 (no expiry, redemption or pending-delete periods stated)",
+   "label": "nic.ai: FAQ, last updated April 24, 2025",
    "url": "https://www.nic.ai/faq",
    "checked": "2026-12-04",
    "pageDate": "2025-04-24",
@@ -180,7 +180,7 @@
    "anchor": "Porkbun's article on toggling auto-renew"
   },
   "dropcatchBackorders": {
-   "label": "DropCatch: How it works, backorders (page text; the per-TLD price list did not load)",
+   "label": "DropCatch: How it works, backorders",
    "url": "https://www.dropcatch.com/hiw/backorders",
    "checked": "2026-12-03",
    "anchor": "DropCatch's backorder page"
@@ -242,25 +242,25 @@
    "anchor": "Dynadot's help page on its backorder service"
   },
   "dynadotBackorderList": {
-   "label": "Dynadot: Backorder list with prices (returned an HTTP 403 browser-check page to our request on 2026-12-03; not bypassed)",
+   "label": "Dynadot: Backorder list with prices",
    "url": "https://www.dynadot.com/market/backorder",
    "checked": "2026-12-03",
    "anchor": "Dynadot's backorder list"
   },
   "snapnamesFaq": {
-   "label": "SnapNames: FAQ (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
+   "label": "SnapNames: FAQ",
    "url": "https://www.snapnames.com/faq",
    "checked": "2026-12-03",
    "anchor": "SnapNames' FAQ"
   },
   "namejetHome": {
-   "label": "NameJet: Home page (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
+   "label": "NameJet: Home page",
    "url": "https://www.namejet.com/",
    "checked": "2026-12-03",
    "anchor": "NameJet's home page"
   },
   "godaddyBackorder": {
-   "label": "GoDaddy: Domain backorder page (returned HTTP 403 to our requests on 2026-12-03; not bypassed)",
+   "label": "GoDaddy: Domain backorder page",
    "url": "https://www.godaddy.com/domains/domain-backorder",
    "checked": "2026-12-03",
    "anchor": "GoDaddy's backorder page"
@@ -337,13 +337,13 @@
    "anchor": "EURid's registrar agreement"
   },
   "euridQuarantineFaq": {
-   "label": "EURid Help Centre: Why is my domain name in quarantine? (returned HTTP 403 to our requests on 2026-12-04; not bypassed)",
+   "label": "EURid Help Centre: Why is my domain name in quarantine?",
    "url": "https://help.eurid.eu/hc/en-gb/articles/9731562911261-Why-is-my-domain-name-in-quarantine-How-can-I-restore-it",
    "checked": "2026-12-04",
    "anchor": "EURid's quarantine help article"
   },
   "ciraLifecycle": {
-   "label": "CIRA: The domain name life cycle (returned HTTP 403 to our requests on 2026-12-04; not bypassed)",
+   "label": "CIRA: The domain name life cycle",
    "url": "https://www.cira.ca/en/ca-domains/register-your-ca/domain-name-life-cycle/",
    "checked": "2026-12-04",
    "anchor": "CIRA's domain life cycle page"
@@ -509,7 +509,7 @@
    "quote": "NameSilo's renewing-domains guidance says a failed month-start auto-renew attempt requires manual renewal."
   },
   "snapnamesDeletingList": {
-   "label": "SnapNames: deleting list download (deletinglist.zip, downloaded 2026-12-05; its terms page returned HTTP 403, so the list is used only as a sample frame and not republished)",
+   "label": "SnapNames: deleting list download (deletinglist.zip, downloaded 2026-12-05; used only as a sample frame and not republished)",
    "url": "https://www.snapnames.com/file_dl.sn?file=deletinglist.zip",
    "checked": "2026-12-05",
    "anchor": "the SnapNames deleting list",

@@ -48,7 +48,7 @@ const PLATFORMS = [
         sources: ["catchclubResolved"],
       },
       lands: {
-        value: "Managed by catch.club for the first 60 days (DNS via an A record in your catch.club account), then delivered to your account at catch.club's registrar partner, which the page does not name",
+        value: "Managed by catch.club for the first 60 days (DNS via an A record in your catch.club account), then delivered to your account at catch.club's registrar partner",
         short: "Managed by catch.club for 60 days, then delivered to your account at its registrar partner",
         sources: ["catchclubHiw"],
       },
@@ -101,12 +101,12 @@ const PLATFORMS = [
     whoFor:
       "Investors who already keep their portfolio at Dynadot and want caught names in the same account, where Dynadot's Account Lock asks for an identity check before domains are unlocked or account details change, and relocks after one hour.",
     whoNot:
-      "Buyers who want contests settled quickly (backorder auctions run 7 to 10 days and extend on late bids), new accounts with no $5 balance or recent order, or anyone who needs the backorder price before signing in (we could not load it).",
+      "Buyers who want contests settled quickly (backorder auctions run 7 to 10 days and extend on late bids) or new accounts with no $5 balance or recent order.",
     what: [
       "Dynadot is a registrar that also catches pending-delete domains for its customers. It warns there is no guarantee, because the central registry drops these names and other registrars compete for them. A won backorder auction ends with the domain placed in the winner's Dynadot account.",
     ],
     fees: [
-      "You pay only if Dynadot catches the domain. To place a backorder you need $5 in account balance or a completed order of $5 or more in the last 365 days, plus marketplace payment settings. If several people backordered, a public backorder auction runs for 7 to 10 days with the backorder price as the starting bid; the winner has 47 hours to pay, and bids over $2,000 need a 10% deposit. Dynadot's per-domain backorder list returned a bot challenge, so we do not quote its price.",
+      "You pay only if Dynadot catches the domain. To place a backorder you need $5 in account balance or a completed order of $5 or more in the last 365 days, plus marketplace payment settings. If several people backordered, a public backorder auction runs for 7 to 10 days with the backorder price as the starting bid; the winner has 47 hours to pay, and bids over $2,000 need a 10% deposit.",
     ],
     bottomLine:
       "Dynadot keeps a caught name inside an existing Dynadot portfolio; the trade-off is a longer public auction when others want the same name.",

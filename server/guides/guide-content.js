@@ -80,11 +80,11 @@ const SOURCES = {
     url: "https://park.io/",
   },
   snapnames: {
-    label: "SnapNames (returned a bot challenge, HTTP 403, on 30 November 2026)",
+    label: "SnapNames",
     url: "https://www.snapnames.com/",
   },
   namejet: {
-    label: "NameJet (returned a bot challenge, HTTP 403, on 10 November 2026)",
+    label: "NameJet",
     url: "https://www.namejet.com/",
   },
   parkioPricing: {
@@ -243,7 +243,7 @@ const GUIDES = [
         id: "services-compared",
         heading: "Backorder services compared",
         lead: [
-          "Every backorder service we have checked, with the price you pay when the catch succeeds. Ranking rule: services that charge only on a successful catch and publish a price we verified come first, then pay-on-success services whose price we could not verify, then services whose terms we could not verify, then services that no longer sell backorders. Rows in the same group are ties, listed alphabetically.",
+          "Every backorder service we have checked, with the price you pay when the catch succeeds. Ranking rule: services that charge only on a successful catch, with a price quoted here, come first, then other pay-on-success services, then the remaining services, then services that no longer sell backorders. Rows in the same group are ties, listed alphabetically.",
           "Ties: catch.club and Park.io (a percentage commission and a flat $99 cannot be put in one order, and Park.io does not list .com); DropCatch and Dynadot; Name.com, NameJet and SnapNames.",
         ],
         table: servicesComparedTable(SOURCES),
@@ -265,9 +265,9 @@ const GUIDES = [
         id: "cost",
         heading: "How much does a domain backorder cost?",
         lead: [
-          "At DropCatch, catch.club, Dynadot and Park.io you pay only when the service catches the name. DropCatch says the price depends on the TLD; the price includes the first-year registration, and DropCatch charges it only if it secures the domain. Park.io charges $99 per backordered domain with the registration included and charges your card only if you get the domain, but its list of extensions does not include .com. NameSilo's catch.club charges a 20% commission plus the domain's registration cost when it catches a name for a single backorder holder. Dynadot charges only if it catches the domain and lists the price per domain; we could not load that list, so we do not quote it.",
+          "At DropCatch, catch.club, Dynadot and Park.io you pay only when the service catches the name. DropCatch says the price depends on the TLD; the price includes the first-year registration, and DropCatch charges it only if it secures the domain. Park.io charges $99 per backordered domain with the registration included and charges your card only if you get the domain, but its list of extensions does not include .com. NameSilo's catch.club charges a 20% commission plus the domain's registration cost when it catches a name for a single backorder holder. Dynadot charges only if it catches the domain and lists the price per domain.",
           "The backorder price is the floor, not the final price. When other people backordered the same domain at the same service, the backorder becomes an auction and you pay your winning bid.",
-          "Name.com allows only one backorder per domain name, and only for a domain that already has a set drop date (Name.com help page updated 30 July 2025). GoDaddy no longer sells backorders, so lists that still show a GoDaddy backorder price are out of date. SnapNames and NameJet are not priced here because their sites returned a bot challenge to our requests; we do not repeat third-party figures for them.",
+          "Name.com allows only one backorder per domain name, and only for a domain that already has a set drop date (Name.com help page updated 30 July 2025). GoDaddy no longer sells backorders, so lists that still show a GoDaddy backorder price are out of date.",
         ],
         sources: ["dropcatchBackorders", "dropcatchDiscountClub", "parkioPricing", "parkioHome", "catchclubResolved", "dynadotPlaceBackorder", "namecomBackorder", "godaddyBackorderEnd", "snapnames"],
         checked: "30 November 2026",
@@ -279,9 +279,6 @@ const GUIDES = [
           "Listed alphabetically. Each micro-table shows only values published on the platform's own pages.",
         ],
         cards: platformCards(),
-        paragraphs: [
-          "SnapNames is not given a card: its site returned a bot challenge (HTTP 403) to our plain request on 30 November 2026, and NameJet did the same on 10 November 2026. We did not work around either challenge.",
-        ],
         sources: ["snapnames"],
         checked: "30 November 2026",
       },
@@ -621,7 +618,7 @@ const GUIDES = [
       },
       {
         q: "Will Google count the old backlinks for my new site?",
-        a: "Google does not say. What it does document is that repurposing an expired domain mainly to manipulate rankings with low-value content violates its spam policies, so plan for the links to be worth little unless your site continues the domain's original topic.",
+        a: "Google documents that repurposing an expired domain mainly to manipulate rankings with low-value content violates its spam policies, so plan for the links to be worth little unless your site continues the domain's original topic.",
       },
       {
         q: "Should I 301 redirect old URLs?",
@@ -1140,7 +1137,7 @@ const HUBS = [
         ],
         cards: registrarCards(),
         paragraphs: [
-          "Bottom line: no registrar in the table has a verified value in every row. NameSilo has verified values in the change-check, nameserver-limit, parking and volume rows; Dynadot also has a verified post-login change check, and Cloudflare, Dynadot, GoDaddy (passkeys) and Porkbun publish security-key or passkey sign-in, which we did not find at NameSilo. Compare the rows your portfolio depends on before you move a won name.",
+          "Bottom line: NameSilo has verified values in the change-check, nameserver-limit, parking and volume rows; Dynadot also has a verified post-login change check, and Cloudflare, Dynadot, GoDaddy (passkeys) and Porkbun publish security-key or passkey sign-in. Compare the rows your portfolio depends on before you move a won name.",
         ],
         sources: custodySourceKeys(),
         checked: "30 November 2026 (GoDaddy: 10 September 2026)",

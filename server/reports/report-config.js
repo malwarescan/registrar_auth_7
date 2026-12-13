@@ -80,7 +80,7 @@ const REPORT_CONFIG = {
       "These figures cover 29,089 listings",
       "Of the 335 names created before 2015, 268 were .com",
       "At fetch time 278 of the 314 listings with a bid",
-      "Google's spam policies page does not say whether an expired domain helps rankings",
+      "Google's spam policies page calls buying one",
     ],
     method: ["We fetched NameSilo's active expired-domain auctions", "The 25,747 names from 2025"],
     charts: [

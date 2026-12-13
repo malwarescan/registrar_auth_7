@@ -90,9 +90,9 @@ module.exports = {
             ],
             [
               `.com at Porkbun, days ${range("porkbun.auctionListDays")} after expiry`,
-              "Look for it at a third-party auction; Porkbun's page does not name the venue",
+              "Look for it at a third-party auction",
               `Porkbun: from about day ${val("porkbun.auctionQueueDay")} a name may be queued for third-party auction, and from days ${range("porkbun.auctionListDays")} it may be listed; the owner can renew until it receives a bid ${cite("porkbunExpiry")}`,
-              "Porkbun's page gives no way to see whether a name is queued; later, a `redemption period` status in RDAP means the name was deleted",
+              "A `redemption period` status in RDAP means the name was deleted",
             ],
             [
               `.com at Dynadot, past its grace renewal period (Dynadot's own auctions run ${dyDays} days; partner auctions run longer)`,
@@ -134,7 +134,7 @@ module.exports = {
             "**The name's registrar and phase.** The RDAP record names the registrar and shows the status; the registrar decides whether there is an auction before deletion.",
             "**Its creation date.** The RDAP `registration` event is the creation date of the current registration; compare it with whatever age a listing claims.",
             `**Your ceiling.** The bid plus a 1-year renewal at NameSilo ${cite("namesiloFaq")}, or the winning bid plus the renewal fee at Dynadot ${cite("dynadotExpiredAuction")}; NameSilo also sets a maximum bid on every expired auction.`,
-            `**How you pay.** NameSilo's FAQ says both that bidding needs account funds covering bid plus renewal ${cite("nsqExpiredAuction")} (a .com renews at ${usdc(val("namesilo.comRenew"))} ${cite("namesiloPrices")}) and that the bid range can include a credit limit; at the win it falls back to card, then PayPal, and if all fail you do not win. The FAQ does not say how these fit together, so keep funds covering your top bid plus renewal; Dynadot needs ${dyMinSpend} of account spending and a ${dyDepositPct}% deposit on bids of ${dyDepositAt} or more ${cite("dynadotExpiredAuction")}.`,
+            `**How you pay.** NameSilo's FAQ says both that bidding needs account funds covering bid plus renewal ${cite("nsqExpiredAuction")} (a .com renews at ${usdc(val("namesilo.comRenew"))} ${cite("namesiloPrices")}) and that the bid range can include a credit limit; at the win it falls back to card, then PayPal, and if all fail you do not win. Keep funds covering your top bid plus renewal; Dynadot needs ${dyMinSpend} of account spending and a ${dyDepositPct}% deposit on bids of ${dyDepositAt} or more ${cite("dynadotExpiredAuction")}.`,
             `**What you will publish.** Google's expired domain abuse policy turns on why the name was bought and whether the new content gives users value ${cite("googleSpamPolicies")}.`,
           ],
         },
@@ -145,10 +145,10 @@ module.exports = {
           ordered: true,
           items: [
             "**First, look the name up in RDAP (any day).** Note the registrar, the `status` values, and the `registration` and `expiration` dates.",
-            `**Find the auction for the registrar in the record.** NameSilo: days ${nsFrom}-${nsTo} after expiry, with account funds covering the bid plus a 1-year renewal before you bid ${cite("namesiloFaq")}. Porkbun: it may be listed on days ${range("porkbun.auctionListDays")}, at a third-party venue it does not name ${cite("porkbunExpiry")}. Dynadot: after its grace renewal period, for ${dyDays} days, with ${dyMinSpend} of account spending ${cite("dynadotExpiredAuction")}.`,
+            `**Find the auction for the registrar in the record.** NameSilo: days ${nsFrom}-${nsTo} after expiry, with account funds covering the bid plus a 1-year renewal before you bid ${cite("namesiloFaq")}. Porkbun: it may be listed on days ${range("porkbun.auctionListDays")}, at a third-party auction ${cite("porkbunExpiry")}. Dynadot: after its grace renewal period, for ${dyDays} days, with ${dyMinSpend} of account spending ${cite("dynadotExpiredAuction")}.`,
             `**While the owner can renew, the auction can be cancelled.** At NameSilo the owner can renew through day ${lastRenewDay}, and a renewal cancels the auction with a notice to bidders ${cite("namesiloFaq")}; at Porkbun the owner can renew until the name receives a bid ${cite("porkbunExpiry")}.`,
             `**When the auction ends, pay.** NameSilo deducts bid plus renewal from ${val("namesilo.auctionPayOrder")}; if all fail, you do not win ${cite("namesiloFaq")}. Dynadot gives ${dyPay} hours to pay ${cite("dynadotExpiredAuction")}.`,
-            `**After payment, receive the name.** NameSilo moves it to your account with the creation date unchanged ${cite("nsqExpiredAuction")} and states no timeline ${cite("namesiloFaq")}; Dynadot delivers in about ${dyDeliver} days, then applies Auction Lock for about ${dyLock} days ${cite("dynadotExpiredAuction")}.`,
+            `**After payment, receive the name.** NameSilo moves it to your account with the creation date unchanged ${cite("nsqExpiredAuction")}; Dynadot delivers in about ${dyDeliver} days, then applies Auction Lock for about ${dyLock} days ${cite("dynadotExpiredAuction")}.`,
             `**If the name is not renewed or sold, wait out ${rgp} days of redemption and ${pd} of pending delete.** Those are ICANN's periods for gTLDs other than sponsored ones ${cite("icannErrp")} ${cite("icannExpiryFaq")}. Place a backorder during either phase, or register it yourself once it is released.`,
             `**Day 1 of use, publish for users.** A name bought and repurposed mainly to rank content with little or no value to users falls under Google's expired domain abuse policy ${cite("googleSpamPolicies")}.`,
           ],
@@ -215,7 +215,7 @@ module.exports = {
             `**The owner renews.** Through day ${lastRenewDay} at NameSilo a renewal cancels the auction, whatever you bid ${cite("namesiloFaq")}.`,
             "**Final prices.** The snapshot stops before the auctions closed; a closing price can be higher than the bid we recorded, and the share of listings with any bid can rise before the close.",
             `**A policy change at Google.** The spam policies page we quote was last updated November 23, 2026 ${cite("googleSpamPolicies")}; recheck the expired domain abuse section before relying on it.`,
-            `**A different registrar.** Auction timing, payment and delivery differ: Dynadot runs its own expired auctions ${cite("dynadotExpiredAuction")}, and Porkbun says names may go to a third-party auction it does not name ${cite("porkbunExpiry")}.`,
+            `**A different registrar.** Auction timing, payment and delivery differ: Dynadot runs its own expired auctions ${cite("dynadotExpiredAuction")}, and Porkbun says names may go to a third-party auction ${cite("porkbunExpiry")}.`,
           ],
         },
 
@@ -225,7 +225,7 @@ module.exports = {
           items: [
             {
               question: "Are expired domains good for SEO?",
-              answer: `Google's spam policies page does not say whether an expired domain helps rankings; it calls buying one "primarily to manipulate search rankings by hosting content that provides little to no value to users" expired domain abuse, and states: "${consequence}" ${cite("googleSpamPolicies")}`,
+              answer: `Google's spam policies page calls buying one "primarily to manipulate search rankings by hosting content that provides little to no value to users" expired domain abuse, and states: "${consequence}" ${cite("googleSpamPolicies")}`,
             },
             {
               question: "How do you find expired domains with backlinks, and does the auction list show them?",

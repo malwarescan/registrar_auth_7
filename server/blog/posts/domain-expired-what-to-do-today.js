@@ -44,7 +44,7 @@ module.exports = {
 
     return {
       lead: [
-        `Renew an expired .com inside your registrar's renewal window, which can close before the name is deleted: before day ${nsDay} at NameSilo, and at Porkbun before an auction bid, possible from day ${porkListFrom}. Dynadot, Namecheap and Porkbun state that renewing in that window costs the regular price (${usd(com.renew)} at Dynadot), while restoring a .com from the ${rgp}-day redemption after deletion costs ${usd(com.restore)} at Dynadot, ${restoreMultiple("com")} times as much. After redemption come ${pd} days of pending delete, when nobody can restore it.`,
+        `Renew an expired .com inside your registrar's renewal window, which can close before the name is deleted: before day ${nsDay} at NameSilo, and at Porkbun before an auction bid, possible from day ${porkListFrom}. Dynadot, Namecheap, NameSilo and Porkbun state that renewing in that window costs the regular price (${usd(com.renew)} at Dynadot; NameSilo says "standard rates" on days ${range("namesilo.standardRateDays")} ${cite("namesiloExpiryProcess")}), while restoring a .com from the ${rgp}-day redemption after deletion costs ${usd(com.restore)} at Dynadot, ${restoreMultiple("com")} times as much. After redemption come ${pd} days of pending delete, when nobody can restore it.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -194,6 +194,7 @@ module.exports = {
         "namecheapGrace",
         "namecheapRedemptionFee",
         "namesiloFaq",
+        "namesiloExpiryProcess",
         "nsqRedemptionFees",
         "nsqTransferRedemption",
         "porkbunExpiry",

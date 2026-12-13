@@ -287,7 +287,7 @@
    "anchor": "Dynadot's help page on joining expired auctions"
   },
   "namesiloMarketplace": {
-   "label": "NameSilo: Marketplace auction listings (returned HTTP 403 to our requests on 2026-12-04; not bypassed, so the November 4, 2026 snapshot was not refreshed)",
+   "label": "NameSilo: Marketplace auction listings (the November 4, 2026 snapshot was not refreshed)",
    "url": "https://www.namesilo.com/marketplace",
    "checked": "2026-12-04",
    "anchor": "NameSilo's marketplace listings"
@@ -439,6 +439,34 @@
    "pageDate": "2026-11-17",
    "anchor": "NameSilo's question page on renewing versus restoring",
    "quote": "ICANN’s EPP guide says redemptionPeriod needs restoration and final pendingDelete cannot be restored."
+  },
+  "namesiloAutoRenew": {
+   "label": "NameSilo Support: Automatic renewals (saved browser capture, 2026-12-11)",
+   "url": "https://www.namesilo.com/support/v2/articles/policies/automatic-renewals",
+   "checked": "2026-12-11",
+   "anchor": "NameSilo's automatic renewals page",
+   "quote": "At the beginning of every calendar month, our system will attempt to renew any domains that expire in that calendar month."
+  },
+  "namesiloExpiryProcess": {
+   "label": "NameSilo Support: Expiration process (saved browser capture, 2026-12-11)",
+   "url": "https://www.namesilo.com/support/v2/articles/policies/expiration-process",
+   "checked": "2026-12-11",
+   "anchor": "NameSilo's expiration process page",
+   "quote": "You can still renew or transfer the domain at standard rates during this entire period."
+  },
+  "namesiloPrices": {
+   "label": "NameSilo: price list (NameSilo API getPrices, read 2026-12-12 for the network's shared price dataset)",
+   "url": "https://www.namesilo.com/pricing",
+   "checked": "2026-12-12",
+   "anchor": "NameSilo's price list",
+   "quote": "\"com\":{\"registration\":\"19.99\",\"renew\":\"19.99\",\"transfer\":\"11.50\"}"
+  },
+  "namesiloMarketplaceSupport": {
+   "label": "NameSilo Support: Marketplace (saved browser capture, 2026-12-11)",
+   "url": "https://www.namesilo.com/support/v2/articles/account-options/marketplace",
+   "checked": "2026-12-11",
+   "anchor": "NameSilo's Marketplace support page",
+   "quote": "No minimums or listing fees"
   },
   "nsqRenewBeforeExpiry": {
    "label": "NameSilo Questions: Why do registrars renew domains before the expiration date? (published 2026-11-17)",

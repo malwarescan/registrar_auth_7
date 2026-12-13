@@ -610,7 +610,7 @@ const ANSWERS = [
         faqs: [
           {
             q: "How long do I have after the expiry date?",
-            a: `It depends on the registrar. ICANN describes an optional Auto Renew Grace Period of ${ctx.range("icann.autoRenewGraceDays")} days and lets registrars delete expired names at any time after expiry, within its rules. The grace-period answer compares five registrars' stated windows; renewing before the expiry date avoids the question.`,
+            a: `It depends on the registrar. ICANN describes an optional Auto Renew Grace Period of ${ctx.range("icann.autoRenewGraceDays")} days and lets registrars delete expired names at any time after expiry, within its rules. The grace-period answer compares ${graceSummary(ctx).windows.length} registrars' stated windows; renewing before the expiry date avoids the question.`,
           },
           {
             q: "Can I transfer a domain that expires next week?",
@@ -625,7 +625,7 @@ const ANSWERS = [
             a: `Not necessarily. Renewing at the current registrar is the simplest way to keep the name; a move is worth it only if that registrar's renewal or restore terms are worse for you. Compare the restore fee in your account first.`,
           },
         ],
-        derived: [...link.derived],
+        derived: [graceSummary(ctx).windows.length, ...link.derived],
         extraFacts: ["icann.feesDisplayed", "icann.deleteAnyTime", "transfer.afterTransferDays", "transfer.unpaidPrevious", "icann.rgpBlocks", "namesilo.restoreFee"],
       };
     },

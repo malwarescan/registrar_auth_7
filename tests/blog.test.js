@@ -433,3 +433,10 @@ test("site chrome: the footer names the operator without linking its homepage or
   assert.doesNotMatch(footer, /href="https?:\/\//, "footer links stay on this site");
   assert.doesNotMatch(footer, /namemog|tldeezy|snatch\.auction|tld\.reviews|namesilo\.com|saw\.com/i);
 });
+
+test("expired-today post: grace-period prices carry no 'is verified' lack wording (TAGS-SPEC rule 4)", () => {
+  const post = posts().find((p) => p.slug === "domain-expired-what-to-do-today");
+  const text = JSON.stringify(post);
+  assert.doesNotMatch(text, /price is (not )?verified|neither grace-period price/i);
+  assert.match(text, /check the grace-period price shown before you confirm/);
+});

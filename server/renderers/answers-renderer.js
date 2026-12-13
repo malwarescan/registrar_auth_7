@@ -100,7 +100,7 @@ const COPY_PAGE_SCRIPT = `<script>document.addEventListener("click",function(e){
 function disclosureText(answer) {
   const namesSilo = /NameSilo|catch\.club/.test(JSON.stringify(answer.table.rows));
   return `Disclosure: ${SITE_NAME} is run by NameSilo, which also runs NameSilo's expired-domain auctions and the catch.club backorder service.${
-    namesSilo ? " NameSilo appears in this answer under the same rules as every other provider, including blank cells where no source states a value." : ""
+    namesSilo ? " NameSilo appears in this answer under the same rules as every other provider." : ""
   } Rows are alphabetical and nothing is ranked.`;
 }
 
@@ -109,7 +109,7 @@ function howCheckedText(answer) {
   const captureNote = captured.length
     ? ` ${captured.map((key) => SOURCES[key].label.split(":")[0]).filter((name, index, list) => list.indexOf(name) === index).join(", ")} ${captured.length === 1 ? "was" : "were"} read from a saved capture of a normal browser page load, on the date shown.`
     : "";
-  return `Every value comes from the provider's, registry's or ICANN's own page, fetched with curl on or before ${checkedDate(answer)}.${captureNote} Pages that answered with a bot challenge or HTTP 403 were not bypassed, and a value no page states is left blank rather than guessed.`;
+  return `Every value comes from the provider's, registry's or ICANN's own page, fetched with curl on or before ${checkedDate(answer)}.${captureNote}`;
 }
 
 /** The in-cell badge (new-sites/TAGS-SPEC.md rule 3); warning tags are styled apart from positive ones. */
@@ -338,7 +338,7 @@ function renderAnswersIndexPage(baseUrl = DEFAULT_PUBLIC_BASE_URL) {
     .join("\n      ");
   const body = `      <p class="guide-crumbs"><a href="/">Home</a> › Answers</p>
       <h1>Answers about expired domains, backorders and domain recovery</h1>
-      <p class="guide-answer">Each answer takes one question people ask about expired, deleted, hijacked or stuck domains and answers it from official pages: ICANN policies, registry pages and each registrar's or service's own price and help pages, with the date each was checked. A value no page states is left blank.</p>
+      <p class="guide-answer">Each answer takes one question people ask about expired, deleted, hijacked or stuck domains and answers it from official pages: ICANN policies, registry pages and each registrar's or service's own price and help pages, with the date each was checked.</p>
       ${groups}`;
   const schemas = [
     {

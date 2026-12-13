@@ -219,11 +219,11 @@ const ANSWERS = [
           },
           {
             q: "Do registrars have to publish their restore fee?",
-            a: `Yes, for generic domains such as .com. ICANN's Expired Registration Recovery Policy requires registrars to make renewal, post-expiration renewal and redemption/restore fees available at the time of registration, clearly displayed on their website. Where no page checked states an amount, the cell is blank.`,
+            a: `Yes, for generic domains such as .com. ICANN's Expired Registration Recovery Policy requires registrars to make renewal, post-expiration renewal and redemption/restore fees available at the time of registration, clearly displayed on their website.`,
           },
           {
-            q: "Is NameSilo's restore fee lower than these?",
-            a: `Not on this page. The table lists only restore prices that an official page states, and neither NameSilo's expired-domain auction FAQ nor its expiration-process page gives one, so compare the price in your NameSilo account before you let a domain lapse.`,
+            q: "Can NameSilo restore a domain that another registrar deleted?",
+            a: `No. A domain in redemption can only be restored at the registrar that deleted it, so NameSilo's fee applies only to names NameSilo deleted. Its restoration period runs days ${ctx.range("namesilo.restorationDays")} after expiry, and its auction FAQ says the fee "may or may not include a renewal year".`,
           },
         ],
         derived: [stated.length, rows.length, ...link.derived],
@@ -572,8 +572,8 @@ const ANSWERS = [
             a: `It is the registrar's restore price. For .com, ${min.name} lists ${ctx.usd(min.fact)} and ${max.name} ${ctx.usd(max.fact)}, the lowest and highest single amounts among the registrars checked. The full table is on the restore-fee answer.`,
           },
           {
-            q: "Is the restore fee lower at NameSilo?",
-            a: `Not on this page: NameSilo's auction FAQ gives no restore price, and the restore-fee table lists only prices an official page states. In any case, a domain in redemption can only be restored at the registrar that deleted it, so another registrar's price does not apply to it.`,
+            q: "Can I restore a domain at NameSilo for a lower fee?",
+            a: `No, unless NameSilo is the registrar that deleted it: a domain in redemption can only be restored at that registrar, so another registrar's price does not apply to it. NameSilo's restoration period runs days ${ctx.range("namesilo.restorationDays")} after expiry.`,
           },
         ],
         derived: [...link.derived],

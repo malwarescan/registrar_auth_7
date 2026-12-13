@@ -204,15 +204,15 @@ module.exports = {
             [
               `.com you must have, any type, in pending delete (deleted within ${pd} days)`,
               "Backorder at one or more .com services whose catch charge you would accept; extra services can only help if they catch through different systems",
-              `${placement}. catch.club is run by NameSilo and catches through platforms it does not name ${cite("catchclubHowItWorks")}; whether a catch.club order and a direct order elsewhere can compete with each other is not known`,
-              `Each service's .com catch charge (catch.club: ${cc}% commission plus registration); SnapNames' pages returned HTTP 403 ${cite("snapnamesFaq")}`,
+              `${placement}. catch.club is run by NameSilo and places orders through over ${val("catchclub.platforms")} drop-catch platforms ${cite("catchclubHowItWorks")}`,
+              `Each service's .com catch charge (catch.club: ${cc}% commission plus registration)`,
             ],
           ],
         },
 
         {
           type: "p",
-          text: `The first four rows split names by type and do not overlap (a name with a hyphen or a digit is counted by that character even if SnapNames splits it into words); the last two are situations that override them. The break-evens use the share caught within the first hour, weighted to the list's mix, because the walkthrough has you register from about 13:00 UTC, a time chosen because on ${span} the 60-minute window ran from ${firstCatch} UTC and its last catch came at ${lastCatch}; other days were not measured ${drop}. The word split is SnapNames' own (its Words column; this post did not find SnapNames' rule): only ${n(r.frame.wordSplitComByJoinByDate["12/05/2026"])} of the ${n(r.frame.comByJoinByDate["12/05/2026"])} .com names due that day were letters-only names with one, so names that look like words but have no split are counted in the other rows.`,
+          text: `The first four rows split names by type and do not overlap (a name with a hyphen or a digit is counted by that character even if SnapNames splits it into words); the last two are situations that override them. The break-evens use the share caught within the first hour, weighted to the list's mix, because the walkthrough has you register from about 13:00 UTC, a time chosen because on ${span} the 60-minute window ran from ${firstCatch} UTC and its last catch came at ${lastCatch}; other days were not measured ${drop}. The word split is SnapNames' own (its Words column): only ${n(r.frame.wordSplitComByJoinByDate["12/05/2026"])} of the ${n(r.frame.comByJoinByDate["12/05/2026"])} .com names due that day were letters-only names with one, so names that look like words but have no split are counted in the other rows.`,
         },
 
         { type: "h2", id: "what-you-need-to-decide", text: "What you need to decide" },
@@ -266,7 +266,7 @@ module.exports = {
         },
         {
           type: "p",
-          text: `How it was measured: about 50 names were drawn at random for each combination of SnapNames join-by date (taken as the expected deletion date, which the recheck confirmed for ${span}), length band and character type from the ${n(r.frame.comRows)} .com rows in [the SnapNames deleting list](https://www.snapnames.com/file_dl.sn?file=deletinglist.zip) downloaded December 5, 2026; its terms page returned HTTP 403, so the list was used only to draw the sample and is not republished. The ${n(all.n)} names deleted on ${span} were checked at Verisign RDAP before the run (last check ${beforeLast} UTC) and again at ${recheckFrom}-${recheckTo} UTC ${drop}. The rates in these two tables are unweighted sample rates; because the sample over-represents word, hyphen and digit names and under-represents letters-only names without a word split of 6 or more characters, the list-weighted share caught within the hour is lower, ${pct(weighted.caught_pct)} (95% range ${all.weighted_ci95_low}-${all.weighted_ci95_high}%, effective sample size ${all.effective_n}), and the weighted share still unregistered is ${pct(weighted.unregistered_pct)} (the weighted share registered by the recheck, ${pct(all.weighted_gone_pct)}, has a 95% range of ${all.weighted_gone_ci95_low}-${all.weighted_gone_ci95_high}%). The 95% ranges are Wilson intervals; for weighted rates they use the Kish effective sample size (sum of weights squared over the sum of squared weights), shown as effective_n in the data file.`,
+          text: `How it was measured: about 50 names were drawn at random for each combination of SnapNames join-by date (taken as the expected deletion date, which the recheck confirmed for ${span}), length band and character type from the ${n(r.frame.comRows)} .com rows in [the SnapNames deleting list](https://www.snapnames.com/file_dl.sn?file=deletinglist.zip) downloaded December 5, 2026; the list was used only to draw the sample and is not republished. The ${n(all.n)} names deleted on ${span} were checked at Verisign RDAP before the run (last check ${beforeLast} UTC) and again at ${recheckFrom}-${recheckTo} UTC ${drop}. The rates in these two tables are unweighted sample rates; because the sample over-represents word, hyphen and digit names and under-represents letters-only names without a word split of 6 or more characters, the list-weighted share caught within the hour is lower, ${pct(weighted.caught_pct)} (95% range ${all.weighted_ci95_low}-${all.weighted_ci95_high}%, effective sample size ${all.effective_n}), and the weighted share still unregistered is ${pct(weighted.unregistered_pct)} (the weighted share registered by the recheck, ${pct(all.weighted_gone_pct)}, has a 95% range of ${all.weighted_gone_ci95_low}-${all.weighted_gone_ci95_high}%). The 95% ranges are Wilson intervals; for weighted rates they use the Kish effective sample size (sum of weights squared over the sum of squared weights), shown as effective_n in the data file.`,
         },
         {
           type: "p",
@@ -280,7 +280,7 @@ module.exports = {
         },
         {
           type: "p",
-          text: `${dc.network}'s ${dc.caught_at_drop} catches came through ${dc.distinctRegistrarIdsAmongCatches} different registrar IDs and ${gname.network}'s ${gname.caught_at_drop} through ${gname.distinctRegistrarIdsAmongCatches} ${drop}. A group's share of catches is not the chance that one customer's order wins there, and no sampled catch went to any registrar ID that IANA lists under Dynadot's RDAP server (Dynadot Inc and its numbered Dynadot LLCs) on ${span}; one day's sample cannot say whether Dynadot also catches through registrars listed under other hosts. catch.club says it places orders through over ${val("catchclub.platforms")} drop-catch platforms ${cite("catchclubHowItWorks")}, but does not name them, so this table cannot show which catches, if any, came through catch.club; they could appear under any group, including NameSilo.`,
+          text: `${dc.network}'s ${dc.caught_at_drop} catches came through ${dc.distinctRegistrarIdsAmongCatches} different registrar IDs and ${gname.network}'s ${gname.caught_at_drop} through ${gname.distinctRegistrarIdsAmongCatches} ${drop}. A group's share of catches is not the chance that one customer's order wins there, and no sampled catch went to any registrar ID that IANA lists under Dynadot's RDAP server (Dynadot Inc and its numbered Dynadot LLCs) on ${span}; one day's sample cannot say whether Dynadot also catches through registrars listed under other hosts. catch.club says it places orders through over ${val("catchclub.platforms")} drop-catch platforms ${cite("catchclubHowItWorks")}; its catches can appear under any group in this table, including NameSilo.`,
         },
         {
           type: "table",
@@ -327,7 +327,7 @@ module.exports = {
             },
             {
               question: "Is backordering at several services better than one?",
-              answer: `Only if the services catch through different systems, and this post cannot say which do: catch.club, for one, uses platforms it does not name. Extra orders also tie up money, such as catch.club's prefund. This sample did not measure whether one buyer's odds rise with more orders.`,
+              answer: `Only if the services catch through different systems. Extra orders also tie up money, such as catch.club's prefund. This sample did not measure whether one buyer's odds rise with more orders.`,
             },
             {
               question: "Should I try to register a dropping name by hand at the exact drop time?",

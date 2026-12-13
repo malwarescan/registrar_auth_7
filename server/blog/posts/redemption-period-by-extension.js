@@ -130,7 +130,7 @@ module.exports = {
             [
               `.ca, .io or .ai, from day 1 after expiry`,
               "Ask your registrar for the exact deadline and renew before it",
-              `Your registrar account is the place to check: CIRA's pages returned HTTP 403 ${cite("ciraLifecycle")}, NIC.IO's renewal policy did not load ${cite("nicIoRenewal")}, and nic.ai's FAQ gives no day counts ${cite("nicAiFaq")}`,
+              `Your registrar account is the place to check; nic.ai's FAQ tells owners to contact the sponsoring registrar ${cite("nicAiFaq")}`,
               "The status and deadline shown in your registrar account",
             ],
           ],
@@ -236,7 +236,7 @@ module.exports = {
             },
             {
               question: "Is a .de redemption grace period the same as a .com's?",
-              answer: `Both last ${rgp} days from deletion, but they work differently. A .de is re-registered for the last holder rather than restored, any provider can do it with an AuthInfo DENIC mails, and DENIC charges nothing for the period. The registry pages read for this guide state no .de pending-delete stage.`,
+              answer: `Both last ${rgp} days from deletion, but they work differently. A .de is re-registered for the last holder rather than restored, any provider can do it with an AuthInfo DENIC mails, and DENIC charges nothing for the period.`,
             },
             {
               question: "When can someone else register an expired .uk compared with an expired .com?",

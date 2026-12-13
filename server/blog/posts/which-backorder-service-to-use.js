@@ -116,7 +116,7 @@ module.exports = {
             [
               `.io before its pending delete ends, budget around ${parkPrice}`,
               `Backorder at Park.io: ${parkPrice} per name, registration included, charged only if you get it`,
-              `Park.io lists ${val("parkio.extensionList")} ${cite("parkioHome")}. None of the other three services' pages we could read names .io, and the .io registry pages state no pending-delete length ${cite("nicIoTerms")}`,
+              `Park.io lists ${val("parkio.extensionList")} ${cite("parkioHome")}`,
               "That the name is on Park.io's drop list; its FAQ says some dropping names are left off",
             ],
             [
@@ -133,8 +133,8 @@ module.exports = {
             ],
             [
               `.com with a fixed budget, before its ${pd}-day pending delete ends`,
-              `Read the charge on each service's own pages before placing ${cite("nsqBackorder")}; for DropCatch and Dynadot we could not`,
-              `DropCatch says its price depends on the TLD and includes the first-year registration; its price list did not load for us ${cite("dropcatchBackorders")}, and Dynadot's backorder list returned HTTP 403 ${cite("dynadotBackorderList")}. DropCatch also offers a Discount Club backorder on .com and .net at a price you name, filled only when no Regular or partner backorder exists`,
+              `Read the charge on each service's own pages before placing ${cite("nsqBackorder")}`,
+              `DropCatch says its price depends on the TLD and includes the first-year registration ${cite("dropcatchBackorders")}; Dynadot lists its backorder prices per domain ${cite("dynadotBackorderList")}. DropCatch also offers a Discount Club backorder on .com and .net at a price you name, filled only when no Regular or partner backorder exists`,
               "Whether the charge includes the first year of registration, and how contested the name is",
             ],
             [
@@ -152,7 +152,7 @@ module.exports = {
             [
               `.com or .net at SnapNames, NameJet or GoDaddy, before the ${pd}-day pending delete ends`,
               "Read each one's price, charge timing and auction rules on its own site before placing",
-              `Their sites returned HTTP 403 on December 3, 2026 ${cite("snapnamesFaq")} ${cite("namejetHome")} ${cite("godaddyBackorder")}; we did not bypass it`,
+              `Each service's own site: ${cite("snapnamesFaq")} ${cite("namejetHome")} ${cite("godaddyBackorder")}`,
               "Whether you are charged at placement or only on a catch",
             ],
           ],
@@ -214,7 +214,7 @@ module.exports = {
         {
           type: "list",
           items: [
-            `**The extension.** It decides which services can take the order at all: Park.io lists no .com, and of the four services whose pages we could read, only Park.io's names .io ${cite("parkioHome")}.`,
+            `**The extension.** It decides which services can take the order at all: Park.io lists no .com and does list .io ${cite("parkioHome")}.`,
             `**The name's status.** A backorder acts at the drop, when the deleted name becomes available ${cite("nsqDropCatching")}; a name the owner restores or the registrar sells never gets there. [Check its RDAP status first](/blog/should-you-backorder-check-rdap-status).`,
             "**The charge you commit to at each service.** Placing is free, but each service you add is one more charge you agree to pay if that service catches the name.",
             `**Your ceiling if others backordered too.** catch.club auctions a contested catch among its own backorder holders only ${cite("catchclubResolved")}; DropCatch's and Dynadot's auctions are public, so anyone verified there can bid against you ${cite("dropcatchAuctions")} ${cite("dynadotBackorderAuction")}.`,
@@ -272,10 +272,9 @@ module.exports = {
         {
           type: "list",
           items: [
-            "**A DropCatch or Dynadot price.** Once read on their own pages, their no-rival charge can be compared with Park.io's and catch.club's.",
+            "**A DropCatch or Dynadot price for your name.** Compare its no-rival charge with Park.io's and catch.club's.",
             "**SnapNames, NameJet or GoDaddy terms.** If any charges at placement rather than on a catch, adding it would cost money even when it misses.",
-            `**catch.club stating what its ${cc}% is taken from.** Its no-rival charge cannot be computed until it does ${cite("catchclubResolved")}.`,
-            `**Services that catch through other services.** catch.club says it works with over ${val("catchclub.platforms")} drop-catch platforms without naming them ${cite("catchclubHowItWorks")}, and DropCatch says its own backorder customers get priority over its bulk partners. If one of those platforms is a service you also used, two of your orders could meet on one catch.`,
+            `**Services that catch through other services.** catch.club says it works with over ${val("catchclub.platforms")} drop-catch platforms ${cite("catchclubHowItWorks")}, and DropCatch says its own backorder customers get priority over its bulk partners. If one of those platforms is a service you also used, two of your orders could meet on one catch.`,
             "**A contested name with a small budget.** DropCatch's Discount Club is filled only when no Regular or partner backorder exists, and DropCatch says contested names have a low chance of being caught through it.",
             `**When not to add a service.** If you would not pay its charge, cannot fund catch.club's prefund, or cannot pay within Dynadot's ${val("dynadot.auctionPayHours")} hours ${cite("dynadotBackorderAuction")}, leave that service out.`,
           ],
@@ -295,15 +294,11 @@ module.exports = {
             },
             {
               question: `Is Park.io's ${parkPrice} comparable to catch.club's commission?`,
-              answer: `Only partly. Park.io's ${parkPrice} includes registration ${cite("parkioPricing")}, but Park.io lists no .com. catch.club charges a ${cc}% commission plus registration, and its page does not say what the ${cc}% is taken from ${cite("catchclubResolved")}, so the two cannot be put side by side for the same name.`,
+              answer: `Only partly. Park.io's ${parkPrice} includes registration ${cite("parkioPricing")}, but Park.io lists no .com, so the two cannot be put side by side for a .com name. catch.club charges a ${cc}% commission plus registration ${cite("catchclubResolved")}.`,
             },
             {
               question: "Can I get money back if the catch fails or I lose the auction?",
               answer: `Nothing is charged at catch.club, DropCatch, Dynadot or Park.io when the catch fails. catch.club's prefund stays in your account and losing bidders pay nothing. Park.io refunds account credit with a ${val("parkio.creditRefundFeePct")}% fee.`,
-            },
-            {
-              question: "Why are the SnapNames, NameJet and GoDaddy rows blank rather than filled in?",
-              answer: "Their own sites returned HTTP 403 to our requests on December 3, 2026, and we did not bypass the block. Figures for them in third-party comparison tables are not official pages, so this post leaves their price, charge timing, auction rules and refunds blank.",
             },
           ],
         },

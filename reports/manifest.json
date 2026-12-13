@@ -3,9 +3,9 @@
     {
       "slug": "dropping-domain-catch-rates",
       "path": "/reports/dropping-domain-catch-rates.pdf",
-      "pages": 12,
-      "sha256": "aa0a50ae6f12504ccf949020776c9ab7dd97b7e9e1684ed8f4f0d420cf6d698d",
-      "bytes": 363996,
+      "pages": 11,
+      "sha256": "19f02981f871d3d51fc9cd873206d4ba6e4df011f8851481def4a54a8761a83d",
+      "bytes": 358590,
       "datePublished": "2026-12-05",
       "dateModified": "2026-12-05"
     },
@@ -13,8 +13,8 @@
       "slug": "buying-an-expired-domain-auctions-age-spam",
       "path": "/reports/buying-an-expired-domain-auctions-age-spam.pdf",
       "pages": 9,
-      "sha256": "aef9403b7a1a9cfc825335b25e28505e867ae483ce982f9e6bf561fb66b1623b",
-      "bytes": 340740,
+      "sha256": "274b374c27346dc05b20fdde7d28aef1df6c333086f0323166e1c84059ec9605",
+      "bytes": 340275,
       "datePublished": "2026-12-04",
       "dateModified": "2026-12-12"
     },
@@ -22,8 +22,8 @@
       "slug": "find-expiring-domains-before-they-drop",
       "path": "/reports/find-expiring-domains-before-they-drop.pdf",
       "pages": 10,
-      "sha256": "edb56aa43f693653c01448fa1634fb535d2c3b7a7d7f5c15991170062d5f4a72",
-      "bytes": 369436,
+      "sha256": "30cd30de926e1e4e666c4ebd20f2aa7c94942b4da0746650fda73b5716059d6b",
+      "bytes": 369350,
       "datePublished": "2026-12-04",
       "dateModified": "2026-12-04"
     },
@@ -31,8 +31,8 @@
       "slug": "redemption-period-by-extension",
       "path": "/reports/redemption-period-by-extension.pdf",
       "pages": 8,
-      "sha256": "b92b9e3fddc5b0f24e4e598a671f855ec65616151ebc0c696f2e942e65e9d9d9",
-      "bytes": 266568,
+      "sha256": "1646da32c56d15be5de624c0df11f2a0394d394e35dc5facb3d6b2f568f35e53",
+      "bytes": 263698,
       "datePublished": "2026-12-04",
       "dateModified": "2026-12-12"
     },
@@ -40,8 +40,8 @@
       "slug": "should-you-backorder-check-rdap-status",
       "path": "/reports/should-you-backorder-check-rdap-status.pdf",
       "pages": 9,
-      "sha256": "fbf4aff000699ec7b7534a3366c78033abd0711d9e500b2a0b9e905bbeb71208",
-      "bytes": 293334,
+      "sha256": "77741dba6f04f84d899af1cb2fcb995a3e68168149e2c8c3d8d0f87a49986df5",
+      "bytes": 292886,
       "datePublished": "2026-12-03",
       "dateModified": "2026-12-05"
     },
@@ -49,7 +49,7 @@
       "slug": "stop-domain-expiring-by-accident",
       "path": "/reports/stop-domain-expiring-by-accident.pdf",
       "pages": 7,
-      "sha256": "51d5415137fd76d3631e6181cba7fdb2047f2b358e2f24ee113e6d39699e1421",
+      "sha256": "a79cfa1945dbe6b3d3aac0f7b4fe46012e3a28b076ff277d6958621718968003",
       "bytes": 248231,
       "datePublished": "2026-12-03",
       "dateModified": "2026-12-11"
@@ -58,8 +58,8 @@
       "slug": "which-backorder-service-to-use",
       "path": "/reports/which-backorder-service-to-use.pdf",
       "pages": 8,
-      "sha256": "c177c2e5288ed2a3ef3d51844819f127623d91404b6129e13c2db9310d2b93f4",
-      "bytes": 279519,
+      "sha256": "575b3e20c388110610163b55a7a793c61b115a4a05c80d403607839587396ca9",
+      "bytes": 274896,
       "datePublished": "2026-12-03",
       "dateModified": "2026-12-05"
     },
@@ -67,8 +67,8 @@
       "slug": "domain-expired-what-to-do-today",
       "path": "/reports/domain-expired-what-to-do-today.pdf",
       "pages": 7,
-      "sha256": "e0b9fea719785112577538897336a509b3afad584ead367b1c3d824749e0745d",
-      "bytes": 270234,
+      "sha256": "6e56a18c533b1fbb1497f91232dcd217a40c8f7cf18f2214b6ab6a5333f7fb6d",
+      "bytes": 270088,
       "datePublished": "2026-12-03",
       "dateModified": "2026-12-12"
     }

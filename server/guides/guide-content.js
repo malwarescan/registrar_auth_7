@@ -412,6 +412,7 @@ const GUIDES = [
       "Expired domain auctions sell names the owner did not renew, before the registrar deletes them. See the timeline at NameSilo and GoDaddy, what you actually pay, and the rules that cancel or extend auctions.",
     answer: [
       "When a domain expires and the owner does not renew it, many registrars auction it during the post-expiration window instead of letting it drop. The highest bidder at the end gets the domain, usually paying the winning bid plus a renewal, but the original owner can still renew during part of that window, which cancels the auction.",
+      "NameSilo runs expired-domain auctions where every auction has a maximum bid, and bidders hold account funds covering the bid plus the renewal.",
       "Timelines, minimum bids, payment rules and transfer times are set by each platform, so read the rules of the specific auction before you bid.",
     ],
     sections: [

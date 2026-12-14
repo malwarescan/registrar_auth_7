@@ -522,7 +522,7 @@ const ANSWERS = [
           },
           {
             q: "Can URL Snatcher or NameSilo get back a domain registered elsewhere?",
-            a: `No. Only the registrar the domain is registered with can renew or restore it. URL Snatcher, which NameSilo runs, has no access to other registrars' accounts; if the domain is registered at NameSilo, NameSilo is that registrar and its support handles renewals and restores.`,
+            a: `No. Only the registrar the domain is registered with can renew or restore it. URL Snatcher, which NameSilo runs, has no access to other registrars' accounts. NameSilo renews or transfers an expired domain at its standard price through day ${ctx.v("namesilo.standardRateDays")[1]}; Porkbun's grace period runs to day ${ctx.range("porkbun.graceEndDays")}.`,
           },
         ],
         derived: [windows.length, ...link.derived],

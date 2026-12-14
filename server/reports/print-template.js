@@ -1,6 +1,5 @@
 // Print HTML for one PDF report (scripts/build-report-pdfs.js renders it with Chrome). Layout:
-// cover, key findings, charts, the post's tables, method and limits, sources, dataset links, and
-// the site's disclosure alone on the last page. All text comes from server/reports/report-data.js.
+// cover, key findings, charts, the post's tables, method and limits, sources and dataset links. All text comes from server/reports/report-data.js.
 const { parseInline } = require("../renderers/blog-renderer");
 const { BYLINE } = require("../renderers/blog-renderer");
 const { renderSiteLogoSvg } = require("../snatch-wordmark-html");
@@ -94,7 +93,6 @@ const STYLES = `
   .sources li { margin: 0 0 4px; overflow-wrap: anywhere; }
   .dataset li { overflow-wrap: anywhere; }
   .from-dataset { font-size: 9pt; color: #374151; }
-  .disclosure p { font-size: 10pt; border-left: 3px solid ${BRAND.blue}; padding-left: 12px; }
 `;
 
 /** Footer for every page: site name, article URL and page number (Chrome fills the page spans). */
@@ -158,9 +156,6 @@ ${method}
 <section class="sources"><h2>Sources</h2>
 <ol>${sources.map((source) => `<li>${source.linked === false ? sourceLine(source) : `${esc(source.label)}, <a href="${esc(source.absoluteUrl)}">${esc(source.absoluteUrl)}</a>, checked ${esc(source.checked)}`}</li>`).join("\n")}</ol>
 ${dataset}
-</section>
-<section class="disclosure"><h2>Disclosure</h2>
-<p>${esc(report.disclosure)}</p>
 </section>
 </main>
 </body>

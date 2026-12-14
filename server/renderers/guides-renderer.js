@@ -278,7 +278,6 @@ const PAGE_STYLES = `
       .guides-nav a { color: #0044ff; }
       .guide-actions { display: flex; gap: 12px; align-items: center; font-size: 13px; margin: 0 0 16px; }
       .guide-actions button { font: inherit; padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; }
-      .guide-disclosure { font-size: 14px; color: #374151; border-left: 3px solid #d1d5db; padding-left: 12px; }
       .guide-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 16px 8px; margin: 20px 0; }
       .guide-card h3 { font-size: 1.15rem; margin: 14px 0 8px; }
       .guide-card h4 { font-size: 1rem; margin: 14px 0 4px; }
@@ -442,7 +441,6 @@ function renderHubPage(hub, baseUrl) {
         <h1>${escapeHtml(hub.question)}</h1>
         ${renderPageActions(hub.slug)}
         ${hub.answer.map((text, index) => `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>`).join("\n        ")}
-        ${hub.disclosure ? `<p class="guide-disclosure">${escapeHtml(hub.disclosure)}</p>` : ""}
         <p class="guide-meta">By ${escapeHtml(hub.byline)} · Last updated <time datetime="${escapeHtml(hub.modified)}">${escapeHtml(hub.modified)}</time></p>
         ${lead.map((section) => renderSection(section, linkOwner)).join("")}
         <aside class="guide-next" aria-label="Key facts">
@@ -526,7 +524,6 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
             (evidence ? renderSectionSources(evidence, linkOwner) : "");
         }).join("\n        ")}
         ${guide.answerEvidence ? `<nav aria-label="Backorder guide sections"><a href="#cost">Backorder fees</a> · <a href="#redemption-pending-delete">Expiration and deletion timeline</a></nav>` : ""}
-        ${guide.disclosure ? `<p class="guide-disclosure">${escapeHtml(guide.disclosure)}</p>` : ""}
         <p class="guide-meta">Updated ${escapeHtml(guide.modified || MODIFIED)}.</p>
         ${guide.sections.map((section) => renderSection(section, linkOwner)).join("\n        ")}
         ${auctionData?.stats ? renderSnapshotSection(auctionData, dataKind) : ""}

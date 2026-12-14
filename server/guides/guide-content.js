@@ -220,8 +220,6 @@ const GUIDES = [
       },
       { sources: ["icannExpiryFaq", "icannErrp"], checked: "9 November 2026" },
     ],
-    disclosure:
-      "Disclosure: URL Snatcher is run by NameSilo. NameSilo also runs the catch.club backorder service and NameSilo's expired-domain auctions, both covered on this page. Platforms are listed alphabetically and are not ranked; every fee and rule below comes from the platform's own pages, with the date we checked it.",
     sections: [
       {
         id: "short-version",
@@ -250,7 +248,7 @@ const GUIDES = [
         // One computed sentence per tag that fires: service, number, check date.
         tagSummary: backorderTags.summarySentences(SERVICES_TAGS),
         paragraphs: [
-          ["Tags in the table are computed by the rules under ", { text: "How tags are assigned", href: "#how-tags-are-assigned" }, ". A blank cell means no official page we could read stated that term on the check date."],
+          ["Tags in the table are computed by the rules under ", { text: "How tags are assigned", href: "#how-tags-are-assigned" }, "."],
           ["For refund terms and the extensions each service lists, see this ", { text: "full comparison of backorder services", href: "https://backorderguide.com/backorder-services-compared" }, " on backorderguide.com."],
         ],
       },
@@ -917,8 +915,6 @@ const HUBS = [
       "The catch is that each way of buying fails differently. The owner can renew during the registrar's window, which cancels an expired-domain auction (at NameSilo, up to but not including day 31). A backorder is a race against other drop-catchers and turns into an auction when others backordered too. And once you win, the name sits at whichever registrar sold or caught it, so that account's login protection, DNS options and renewal terms now guard your purchase.",
       "This guide compares the ways to buy an expiring domain and the registrars you might hold it at: what each option does better, where it falls short, and who it's actually for.",
     ],
-    disclosure:
-      "Disclosure: URL Snatcher is run by NameSilo. NameSilo also runs the catch.club backorder service and NameSilo's expired-domain auctions, both described on this page. Registrars and channels are listed without ranking; every value comes from the provider's own pages, with the date we checked it.",
     keyFacts: [
       { text: "A deleted .com spends 30 days in the Redemption Grace Period, during which only the previous owner can restore it through the registrar that deleted it.", sources: ["icannErrp"] },
       { text: "After redemption, the name stays in pendingDelete for 5 days and is then released for registration on a first-come, first-served basis.", sources: ["icannExpiryFaq", "icannEpp"] },
@@ -1123,7 +1119,7 @@ const HUBS = [
         id: "custody-check",
         heading: "Post-win portfolio custody check",
         lead: [
-          "Once you win a name, the account it sits in is what protects it: whether a stolen password is enough to unlock and move it, whether you can point it at your own nameservers or a parking page, and whether you can manage it in bulk or through an agent. Registrars are listed alphabetically. Each cell shows only a value published on the registrar's own pages; a blank cell means no source we could read states it.",
+          "Once you win a name, the account it sits in is what protects it: whether a stolen password is enough to unlock and move it, whether you can point it at your own nameservers or a parking page, and whether you can manage it in bulk or through an agent. Registrars are listed alphabetically. Each cell shows a value published on the registrar's own pages, with the date it was checked.",
         ],
         micro: custodyMicroTable(),
         paragraphs: custodySourceNotes(),

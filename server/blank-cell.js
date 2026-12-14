@@ -5,7 +5,7 @@
 const FILLER_PHRASES = ["not verified", "unverified", "not listed", "not stated", "not published", "not disclosed", "no record"];
 const FILLER_PATTERN = new RegExp(`\\b(?:${FILLER_PHRASES.join("|")})\\b`, "i");
 const FILLER_ONLY = new RegExp(`^\\s*(?:${FILLER_PHRASES.join("|")})\\.?\\s*$`, "i");
-const BLANK_CELL_NOTE = "A blank cell means no source we could read states it.";
+const BLANK_CELL_NOTE = "A cell is filled only from a source that states the value, with the date it was checked.";
 // Body prose, FAQs and meta never describe a company by what it does not state
 // ("X's fee is Not verified"); pages say only what sources state, and the
 // methodology line above explains blanks. Verbatim quotes are exempt.

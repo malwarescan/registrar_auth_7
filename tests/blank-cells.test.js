@@ -75,7 +75,7 @@ test("the backorder guide's short-version table shows blanks, not filler, for un
 
 test("methodology states once what a blank cell means", () => {
   const html = renderMethodologyPage(BASE);
-  assert.equal(BLANK_CELL_NOTE, "A blank cell means no source we could read states it.");
+  assert.equal(BLANK_CELL_NOTE, "A cell is filled only from a source that states the value, with the date it was checked.");
   assert.equal(html.split(BLANK_CELL_NOTE).length - 1, 1);
 });
 
@@ -137,4 +137,42 @@ test("no fetch-block or 'did not state' wording about a company in any page, llm
 test("the fetch-block pattern catches the 2026-12-14 wordings and leaves real facts alone", () => {
   for (const s of ["Not on this page: NameSilo's auction FAQ gives no restore price", "SnapNames: FAQ (returned HTTP 403 to our requests on 2026-12-03; not bypassed)", "its price list did not load for us", "respondió con un desafío antibots"]) assert.match(s, FETCH_BLOCK, s);
   for (const s of ["A domain backorder gives no timing guarantee", "Park.io does not list .com"]) assert.doesNotMatch(s, FETCH_BLOCK, s);
+});
+
+// Owner rule (2026-12-15): no disclosure line and no lack wording anywhere a reader sees it: every English
+// page and .md copy, every es/pt-BR/de page and .md copy, llms.txt and the auction detail card. Sentences
+// state only what is known; a fact no source states is a blank cell (never "Not verified").
+const CLEAN_2026_12_15 = /Disclosure|guide-disclosure|blog-disclosure|Nota de transparencia|Nota de transparência|Transparenzhinweis|Not verified|Not on the pages|not stated|does not say|could not|could read|HTTP 403/i;
+test("no disclosure line or lack wording in any English or translated page, Markdown copy or llms.txt (2026-12-15)", () => {
+  const { ENABLED_ROUTES } = require("../server/i18n/config");
+  const { renderLocalized, renderLocalizedMarkdown } = require("../server/i18n/routes");
+  const docs = [
+    ...pages().flatMap((page) => [{ path: page.path, text: page.html }, { path: `${page.path}.md`, text: page.md }]),
+    { path: "/guides", text: renderGuidesIndexPage(BASE) },
+    { path: "/answers", text: renderAnswersIndexPage(BASE) },
+    { path: "/blog", text: renderBlogIndexPage(BASE) },
+    { path: "/methodology", text: renderMethodologyPage(BASE) },
+    { path: "/about", text: renderAboutPage(BASE) },
+    { path: "/llms.txt", text: fs.readFileSync(path.join(__dirname, "..", "llms.txt"), "utf8") },
+  ];
+  for (const [locale, routes] of Object.entries(ENABLED_ROUTES)) {
+    for (const route of routes) {
+      const html = renderLocalized(locale, route, BASE);
+      const md = renderLocalizedMarkdown(locale, route, BASE);
+      if (html) docs.push({ path: `/${locale}${route}`, text: typeof html === "string" ? html : JSON.stringify(html) });
+      if (md) docs.push({ path: `/${locale}${route}.md`, text: typeof md === "string" ? md : JSON.stringify(md) });
+    }
+  }
+  assert.ok(docs.length >= 60, `only ${docs.length} documents checked`);
+  const hits = docs.flatMap((doc) => {
+    // The i18n note's data attribute is markup, not text; verbatim quotes are the source's own words.
+    const text = decode(doc.text.replace(/data-i18n-disclosure=""/g, "").replace(/<blockquote[\s\S]*?<\/blockquote>|<q\b[\s\S]*?<\/q>/gi, " "));
+    const match = text.match(new RegExp(`.{0,80}(?:${CLEAN_2026_12_15.source}).{0,40}`, "i"));
+    return match ? [`${doc.path}: ...${match[0]}...`] : [];
+  });
+  assert.deepEqual(hits, []);
+});
+test("the auction detail card leaves out the Verified row instead of printing 'Not verified' (2026-12-15)", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "server", "candidate-detail-page.js"), "utf8");
+  assert.doesNotMatch(source, /"Not verified"/);
 });

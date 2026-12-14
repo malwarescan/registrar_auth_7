@@ -92,17 +92,9 @@ const PAGE_STYLES = `
       .guide-sources { font-size: 14px; }
       .guide-actions { display: flex; gap: 12px; align-items: center; font-size: 13px; margin: 0 0 16px; }
       .guide-actions button { font: inherit; padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; }
-      .guide-disclosure { font-size: 14px; color: #374151; border-left: 3px solid #d1d5db; padding-left: 12px; }
       .answer-crosslink { font-size: 15px; }${TAG_STYLES}`;
 
 const COPY_PAGE_SCRIPT = `<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-copy-md]");if(!b)return;var u=b.getAttribute("data-copy-md");fetch(u).then(function(r){return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent="Copied"},function(){window.location.href=u})});</script>`;
-
-function disclosureText(answer) {
-  const namesSilo = /NameSilo|catch\.club/.test(JSON.stringify(answer.table.rows));
-  return `Disclosure: ${SITE_NAME} is run by NameSilo, which also runs NameSilo's expired-domain auctions and the catch.club backorder service.${
-    namesSilo ? " NameSilo appears in this answer under the same rules as every other provider." : ""
-  } Rows are alphabetical and nothing is ranked.`;
-}
 
 function howCheckedText(answer) {
   const captured = pageSourceKeys(answer).filter((key) => SOURCES[key].capture);
@@ -215,7 +207,6 @@ function renderAnswerPage(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
         ${COPY_PAGE_SCRIPT}
         <p class="guide-answer">${escapeHtml(answer.answer)}</p>
         <p class="guide-next">Full comparison: ${pillarLink}</p>
-        <p class="guide-disclosure">${escapeHtml(disclosureText(answer))}</p>
         <p class="guide-meta">By ${escapeHtml(SITE_NAME)} · Checked <time datetime="${escapeHtml(checkedDate(answer))}">${escapeHtml(checkedDate(answer))}</time> · Last updated <time datetime="${escapeHtml(answer.modified)}">${escapeHtml(answer.modified)}</time></p>
         <section class="guide-section">
           <h2 id="evidence">The evidence</h2>
@@ -299,7 +290,6 @@ function renderAnswerMarkdown(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
     `_By ${SITE_NAME} · Checked ${checkedDate(answer)} · Last updated ${answer.modified} · ${answerUrl(baseUrl, slug)}_`,
     answer.answer,
     pillarMd,
-    `> ${disclosureText(answer)}`,
     `## The evidence\n\n_${table.caption}_\n\n${[
       `| ${columns.map(mdCell).join(" | ")} |`,
       `| ${columns.map(() => "---").join(" | ")} |`,

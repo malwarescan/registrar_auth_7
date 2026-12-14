@@ -1,6 +1,6 @@
 // PDF reports (npm run build:pdfs): every approved post has a committed PDF whose manifest entry
 // matches the file, the article links it, the PDF text carries the post title, the lead's numbers
-// and the disclosure, and /reports/<slug>.pdf is served as application/pdf with a canonical Link
+// and no disclosure, and /reports/<slug>.pdf is served as application/pdf with a canonical Link
 // header pointing at the article. The article's JSON-LD carries the PDF as its encoding.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -11,7 +11,7 @@ const path = require("path");
 const { execFileSync, spawn } = require("child_process");
 
 const { listPosts, listPublishedPosts, renderPost } = require("../server/blog/posts");
-const { renderBlogPostPage, plainText, disclosureFor, resolveBlogRoute } = require("../server/renderers/blog-renderer");
+const { renderBlogPostPage, plainText, resolveBlogRoute } = require("../server/renderers/blog-renderer");
 const { readManifest, reportFor, REPORTS_DIR } = require("../server/reports/manifest");
 const { reportPath } = require("../server/reports/report-config");
 const { LACK_PATTERN, BLANK_CELL_NOTE } = require("../server/blank-cell");
@@ -86,13 +86,13 @@ test("the article links its PDF under the lead and carries it in the JSON-LD wit
   }
 });
 
-test("each PDF's text has the post title, every number in the lead, and the disclosure", async () => {
+test("each PDF's text has the post title and every number in the lead, and no disclosure or lack line", async () => {
   for (const post of published) {
     const text = normalize(await pdfText(path.join(REPORTS_DIR, `${post.slug}.pdf`)));
     assert.ok(text.includes(normalize(post.title)), `${post.slug}: title not in PDF text`);
     const lead = plainText(post.lead.join(" "));
     for (const number of lead.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) || []) assert.ok(text.includes(number), `${post.slug}: lead number ${number} not in PDF text`);
-    assert.ok(text.includes(normalize(disclosureFor(post))), `${post.slug}: disclosure not in PDF text`);
+    assert.doesNotMatch(text, /Disclosure|could not|could read|does not say|Not verified|Not on the pages|HTTP 403/i, `${post.slug}: PDF has a disclosure or lack line (owner rule 2026-12-15)`);
     // No lack phrases in the PDF either: table cells are blank and prose says only what sources state.
     assert.doesNotMatch(text.split(BLANK_CELL_NOTE).join(" "), new RegExp(LACK_PATTERN.source, "i"), `${post.slug}: PDF text has a lack phrase`);
     assert.doesNotMatch(text, /\bLLMs?\b|\bAI engines?\b|ChatGPT|Perplexity|\bcitations?\b|\bbest\b|#1\b|\bwinner\b/i, `${post.slug}: PDF text has hub-meta or ranking words`);

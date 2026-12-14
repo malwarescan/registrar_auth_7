@@ -1,9 +1,9 @@
 // Server-rendered /blog: index, posts and their Markdown copies. Each post page
 // opens with the H1 and the direct-answer lead, then the page actions, byline
-// and contents, the body, the Sources list, and the disclosure last.
+// and contents, the body, and the Sources list last.
 const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
 const { blankFiller } = require("../blank-cell");
-const { SITE_NAME, OPERATOR_NAME, orgId, websiteId } = require("../site-identity");
+const { SITE_NAME, orgId, websiteId } = require("../site-identity");
 const { renderPageDocument } = require("./site-layout");
 const { BLOG_PATH, listPosts, getPost, blogPostPath, renderPost } = require("../blog/posts");
 const { citationNodes, mentionNodes } = require("../schema-mentions");
@@ -14,30 +14,6 @@ const BLOG_INDEX_TITLE = "Expiring domain research";
 const BLOG_INDEX_DESCRIPTION =
   "Decision posts on expiring domains: what to do when a name expires, when a backorder makes sense, and the settings that stop an accidental lapse. Every price and day count comes from registry, registrar or ICANN pages.";
 const BYLINE = `${SITE_NAME} research`;
-/** The closing disclosure, worded for what the post actually contains. */
-function disclosureFor(post) {
-  const text = JSON.stringify([post.lead, post.blocks]);
-  const catchClub = /catch\.club/.test(text);
-  const auctions = /NameSilo(?:'s)? expired-domain auction|NameSilo auction|auctions? at NameSilo|At NameSilo[^"]{0,80}auction/.test(text);
-  const O = OPERATOR_NAME;
-  const services = catchClub && auctions
-    ? `${O} also runs the catch.club backorder service and ${O}'s expired-domain auctions, both mentioned in this post.`
-    : auctions
-      ? `${O} runs the ${O} expired-domain auctions this post mentions, and also runs the catch.club backorder service.`
-      : catchClub
-        ? `${O} runs the catch.club backorder service this post mentions, and also runs ${O}'s expired-domain auctions.`
-        : `${O} also runs the catch.club backorder service and ${O}'s expired-domain auctions, which other posts on this site cover.`;
-  const cites = (key) => post.sources.some((source) => source.key === key);
-  const ownData = cites("rdapDnsCheck")
-    ? " Sample figures come from this site's own RDAP and DNS lookups; the data files are linked in the sources."
-    : cites("rdapSample")
-    ? " Sample figures come from this site's own RDAP lookups; the data file is linked in the sources."
-    : cites("auctionSnapshot")
-      ? ` Auction figures come from this site's dated snapshot of ${OPERATOR_NAME}'s expired-domain auction listings, listed in the sources.`
-      : "";
-  const ruleSources = cites("googleSpamPolicies") ? "the provider's, registry's, ICANN's or Google's own pages" : "the provider's, registry's or ICANN's own pages";
-  return `Disclosure: ${SITE_NAME} is run by ${OPERATOR_NAME}. ${services} Registrars and services are not ranked. Every fee, day count and rule comes from ${ruleSources}, with the date we checked it.${ownData}`;
-}
 // Data files a post links to, served read-only at /blog/data/<name>.
 const BLOG_DATA_FILES = {
   "rdap-sample-2026-12-03.json": "rdap-sample-2026-12-03.json",
@@ -204,7 +180,6 @@ function postToMarkdown(post, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
       ...post.blocks.map((block) => blockMarkdown(block, baseUrl)),
       "## Sources",
       post.sources.map((source) => (source.linked === false ? `- ${sourceLabel(source)}` : `- [${sourceLabel(source)}](${absolute(baseUrl, source.url)})`)).join("\n"),
-      `> ${disclosureFor(post)}`,
     ].join("\n\n") + "\n"
   );
 }
@@ -320,7 +295,6 @@ const PAGE_STYLES = `
       .blog-code pre { background: #0f172a; color: #e5e7eb; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
       .blog-code figcaption { font-size: 13px; color: #6b7280; }
       .blog-sources { font-size: 14px; }
-      .blog-disclosure { font-size: 14px; color: #374151; border-left: 3px solid #d1d5db; margin: 32px 0 0; padding-left: 12px; }
       .blog-list { list-style: none; padding: 0; }
       .blog-list li { margin: 0 0 20px; }${TAG_STYLES}`;
 
@@ -354,7 +328,6 @@ function renderBlogPostPage(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL, options = {
           <h2 id="sources">Sources</h2>
           <ul>${post.sources.map((source) => `<li>${source.linked === false ? escapeHtml(source.label) : `<a href="${escapeHtml(source.url)}" rel="nofollow noopener">${escapeHtml(source.label)}</a>`}, checked ${escapeHtml(source.checked)}</li>`).join("")}</ul>
         </section>
-        <blockquote class="blog-disclosure">${escapeHtml(disclosureFor(post))}</blockquote>
       </article>`;
   return renderPageDocument({
     title: `${post.title} | ${SITE_NAME}`,
@@ -432,7 +405,6 @@ module.exports = {
   BYLINE,
   bodyTexts,
   postLinks,
-  disclosureFor,
   parseInline,
   plainText,
   postToMarkdown,

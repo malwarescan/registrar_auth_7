@@ -670,7 +670,7 @@ function renderAcquisitionModule(candidate, isAuction, stale, inactive = false) 
   const priceValue = isAuction
     ? formatUsd(candidate.acquisitionPath?.currentBid)
     : formatUsd(candidate.acquisitionPath?.registrationPrice);
-  const verified = formatRelativeVerified(candidate.statusVerifiedAt) || "Not verified";
+  const verified = formatRelativeVerified(candidate.statusVerifiedAt);
   const ends = candidate.acquisitionPath?.auctionEndsAt ? formatUtc(candidate.acquisitionPath.auctionEndsAt) : null;
   const statusLabel = stale ? "Needs refresh" : isAuction ? "Auction active" : "Available now";
   const sourceLabel = isAuction ? `${provider} auction inventory` : `${provider} registration inventory`;
@@ -682,7 +682,7 @@ function renderAcquisitionModule(candidate, isAuction, stale, inactive = false) 
               <div><dt>Status</dt><dd>${escapeHtml(statusLabel)}</dd></div>
               <div><dt>Type</dt><dd>${escapeHtml(typeLabel)}</dd></div>
               <div><dt>${escapeHtml(priceLabel)}</dt><dd>${escapeHtml(priceValue)}</dd></div>
-              <div><dt>Verified</dt><dd>${escapeHtml(verified)}</dd></div>
+              ${verified ? `<div><dt>Verified</dt><dd>${escapeHtml(verified)}</dd></div>` : ""}
               ${ends ? `<div><dt>Ends</dt><dd>${escapeHtml(ends)}</dd></div>` : ""}
               ${renderRegisteredRow(candidate)}
             </dl>

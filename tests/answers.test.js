@@ -142,11 +142,12 @@ test("gate: 'only' and 'lowest/highest' claims are computed over every provider 
   // Every restore price and renewal-inclusion fact in the evidence has a row on the restore-fee answer.
   const restore = getAnswer("cheapest-domain-restore-fee");
   for (const id of [...groupFacts("comRestorePrice"), ...groupFacts("comRestoreRenewal")]) assert.ok(restore.usedFacts.includes(id), `restore-fee answer does not read ${id}`);
-  // Where a page does not say whether a renewal year is included, the fact stays Not verified (rendered blank).
+  // Where no page states whether a renewal year is included, the fact stays Not verified in the evidence and the cell is blank.
   const column = restore.table.columns.indexOf("Includes a renewal year?");
   assert.ok(column > 0);
-  for (const name of ["Epik", "Gandi", "IONOS", "NearlyFreeSpeech.NET"]) {
-    assert.equal(restore.table.rows.find((row) => row.cells[0] === name).cells[column], NOT_VERIFIED, name);
+  for (const [name, id] of [["Epik", "epik.restoreRenewal"], ["Gandi", "gandi.restoreRenewal"], ["IONOS", "ionos.restoreRenewal"], ["NearlyFreeSpeech.NET", "nfs.restoreRenewal"]]) {
+    assert.equal(FACTS.get(id).value, NOT_VERIFIED, name);
+    assert.equal(restore.table.rows.find((row) => row.cells[0] === name).cells[column], "", name);
   }
   // catch.club's trustee period is shown wherever catch.club is in a table.
   for (const slug of ["pending-delete-domains", "expired-domain-auctions"]) {
@@ -199,14 +200,16 @@ test("gate: price freshness, every fact a page reads was checked within 30 days 
   }
 });
 
-test("gate: unknown values stay Not verified in the data, render as blank cells and are never printed as a mark or number", () => {
+test("gate: unknown values stay Not verified in the data, are blank cells in the built answer and are never printed as a mark or number", () => {
   for (const answer of listAnswers()) {
     const html = renderAnswerPage(answer.slug, BASE);
-    const unknownCells = answer.table.rows.flatMap((row) => row.cells.slice(1)).filter((cell) => cell === NOT_VERIFIED);
+    const unknownCells = answer.table.rows.flatMap((row) => row.cells.slice(1)).filter((cell) => cell === "");
     if (unknownCells.length) assert.match(html, /<td><\/td>/, `${answer.slug}: unknown values render as blank cells`);
+    // The built answer never carries the "Not verified" marker itself (owner rule 2026-12-15).
+    assert.doesNotMatch(JSON.stringify([answer.answer, answer.table, answer.faqs]), /Not verified|Not on the pages|not on this page/i, answer.slug);
     for (const row of answer.table.rows) {
       for (const cell of row.cells.slice(1)) {
-        if (cell === NOT_VERIFIED) continue;
+        if (cell === "") continue;
         // Any other cell carries only sourced text: no filler, and no price for an unknown value.
         assert.doesNotMatch(cell, FILLER_PATTERN, `${answer.slug}: ${row.cells[0]}`);
       }
@@ -214,9 +217,9 @@ test("gate: unknown values stay Not verified in the data, render as blank cells 
   }
   // NameSilo's own unknowns are blank exactly like everyone else's (counter-interest).
   const restoreRow = getAnswer("cheapest-domain-restore-fee").table.rows.find((row) => row.cells[0] === "NameSilo");
-  assert.equal(restoreRow.cells[1], NOT_VERIFIED);
+  assert.equal(restoreRow.cells[1], "");
   const handlingRow = getAnswer("how-registrars-handle-expired-domains").table.rows.find((row) => row.cells[0] === "NameSilo");
-  assert.equal(handlingRow.cells[3], NOT_VERIFIED);
+  assert.equal(handlingRow.cells[3], "");
   // Namecheap's restore price is unknown, so its cell holds only the sourced ICANN fee.
   const namecheap = getAnswer("how-registrars-handle-expired-domains").table.rows.find((row) => row.cells[0] === "Namecheap");
   assert.match(namecheap.cells[3], /^Plus a \$\d+\.\d{2} ICANN fee$/);
@@ -257,10 +260,10 @@ test("gate: FAQs, 3-5 per page, each 25-65 words, mirrored in FAQPage JSON-LD", 
   }
 });
 
-test("page: disclosure, evidence table, how it was checked, pillar link up top and at the end, related answers", () => {
+test("page: no disclosure line, evidence table, how it was checked, pillar link up top and at the end, related answers", () => {
   for (const answer of listAnswers()) {
     const html = renderAnswerPage(answer.slug, BASE);
-    assert.match(html, /class="guide-disclosure">Disclosure: URL Snatcher is run by NameSilo/);
+    assert.doesNotMatch(html, /guide-disclosure|Disclosure:/);
     assert.match(html, /<h2 id="evidence">/);
     assert.match(html, /<h2 id="how-this-was-checked">How this was checked<\/h2>/);
     assert.ok(html.includes("<th scope=\"col\">Source, checked</th>"));
@@ -336,7 +339,7 @@ test("Markdown alternate: route, alternate link, same answer, table rows and FAQ
     assert.ok(md.includes(`${BASE}/answers/${answer.slug}`));
     assert.equal((md.match(/^\| (?!---)/gm) || []).length, answer.table.rows.length + 1, `${answer.slug}: Markdown table rows`);
     for (const faq of answer.faqs) assert.ok(md.includes(`### ${faq.q}\n\n${faq.a}`));
-    assert.ok(md.includes("URL Snatcher is run by NameSilo"));
+    assert.doesNotMatch(md, /Disclosure:/, answer.slug);
   }
   assert.deepEqual(resolveAnswerRoute("/answers"), { type: "index" });
   assert.deepEqual(resolveAnswerRoute("/answers/"), { type: "index" });

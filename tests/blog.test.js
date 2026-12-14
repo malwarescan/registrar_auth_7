@@ -5,7 +5,6 @@ const assert = require("node:assert/strict");
 const { SOURCES, FACTS, RDAP_SAMPLE, allowedNumbers, rdapSummary, auctionSnapshotSummary, dnsCheckSummary, isOwnerUrl, isOwnerHomepage } = require("../server/blog/store");
 const { BLOG_POSTS, listPosts, renderPost } = require("../server/blog/posts");
 const {
-  disclosureFor,
   parseInline,
   plainText,
   postToMarkdown,
@@ -285,15 +284,15 @@ test("auction snapshot: aggregates are recomputed from the stored rows", () => {
   assert.equal(summary.fetchedDate, SOURCES.auctionSnapshot.checked);
 });
 
-test("HTML: H1 then the direct answer before any chrome; Sources then disclosure last; Article, FAQPage and breadcrumb JSON-LD", () => {
+test("HTML: H1 then the direct answer before any chrome; Sources last, no disclosure line; Article, FAQPage and breadcrumb JSON-LD", () => {
   for (const post of posts()) {
     const html = renderBlogPostPage(post.slug, BASE, { includeDrafts: true });
     const article = html.slice(html.indexOf("<article>"), html.indexOf("</article>"));
     assert.match(article, /^<article>\s*<h1>[^<]+<\/h1>\s*<p class="blog-answer">/, `${post.slug}: answer right under H1`);
     const sourcesAt = article.indexOf('<h2 id="sources">');
-    const disclosureAt = article.indexOf('<blockquote class="blog-disclosure">');
-    assert.ok(sourcesAt > 0 && disclosureAt > sourcesAt, `${post.slug}: disclosure after sources`);
-    assert.match(article.slice(disclosureAt), /^<blockquote class="blog-disclosure">[^<]+<\/blockquote>\s*$/, `${post.slug}: disclosure is last`);
+    assert.ok(sourcesAt > 0, `${post.slug}: sources`);
+    assert.match(article.slice(sourcesAt), /^<h2 id="sources">Sources<\/h2>\s*<ul>[\s\S]*<\/ul>\s*<\/section>\s*$/, `${post.slug}: sources are last`);
+    assert.doesNotMatch(html, /blog-disclosure|Disclosure:/, `${post.slug}: no disclosure line (owner rule 2026-12-15)`);
     assert.ok(html.includes(`<link rel="alternate" type="text/markdown" href="/blog/${post.slug}.md" />`), post.slug);
     assert.ok(html.includes(`<link rel="canonical" href="${BASE}/blog/${post.slug}" />`), post.slug);
     if (post.status === "draft") assert.match(html, /<meta name="robots" content="noindex,follow" \/>/, `${post.slug}: drafts are noindex`);
@@ -318,11 +317,10 @@ test("HTML: H1 then the direct answer before any chrome; Sources then disclosure
     for (const item of articleNode.mentions.filter((node) => !node["@id"])) assert.ok(item["@type"] === "Organization" && /^https:\/\//.test(item.url), `${post.slug}: ${item.name}`);
     const faq = postSchemaNodes(post, BASE).find((node) => node["@type"] === "FAQPage");
     assert.equal(faq.mainEntity.length, post.blocks.find((block) => block.type === "faq").items.length);
-    assert.match(disclosureFor(post), /run by NameSilo/);
   }
 });
 
-test("Markdown copy carries the lead, every section, the sources and the disclosure last", () => {
+test("Markdown copy carries the lead, every section and the sources last, with no disclosure line", () => {
   for (const post of posts()) {
     const md = postToMarkdown(post, BASE);
     assert.ok(md.startsWith(`# ${post.title}\n\n${post.lead[0]}`), post.slug);
@@ -332,8 +330,9 @@ test("Markdown copy carries the lead, every section, the sources and the disclos
       if (source.linked) assert.ok(md.includes(`](${url})`), `${post.slug}: ${source.key}`);
       else assert.ok(!md.includes(`](${url})`) && md.includes(`- ${source.label}, checked ${source.checked}`), `${post.slug}: ${source.key} named, not linked`);
     }
-    assert.ok(md.trimEnd().endsWith(`> ${disclosureFor(post)}`), post.slug);
-    assert.ok(md.indexOf("## Sources") < md.indexOf(`> ${disclosureFor(post)}`), post.slug);
+    const sourcesBlock = md.slice(md.indexOf("## Sources"));
+    assert.ok(md.indexOf("## Sources") > 0 && /^## Sources\n\n(- [^\n]+\n?)+$/.test(sourcesBlock.trimEnd() + "\n"), `${post.slug}: sources last`);
+    assert.doesNotMatch(md, /Disclosure:/, post.slug);
   }
 });
 

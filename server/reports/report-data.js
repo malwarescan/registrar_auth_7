@@ -5,7 +5,7 @@
 const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
 const { SITE_NAME } = require("../site-identity");
 const { listPublishedPosts, renderPost } = require("../blog/posts");
-const { plainText, disclosureFor, bodyTexts } = require("../renderers/blog-renderer");
+const { plainText, bodyTexts } = require("../renderers/blog-renderer");
 const { mentionNodes } = require("../schema-mentions");
 const { CATCH_RATES } = require("../blog/store");
 const { REPORT_CONFIG, reportPath } = require("./report-config");
@@ -170,7 +170,6 @@ function buildReport(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
     limits,
     sources: post.sources,
     datasetLinks: datasetLinks(post, baseUrl),
-    disclosure: disclosureFor(post),
   };
 }
 

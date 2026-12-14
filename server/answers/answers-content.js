@@ -3,9 +3,13 @@
 // answer, table cell or FAQ is read from data/answers/evidence.json through
 // ctx (server/answers/evidence.js); tests/answers.test.js enforces it.
 //
-// Rows are alphabetical. Unknown values stay "Not verified", NameSilo's included.
+// Rows are alphabetical. A value no source states is a blank cell, NameSilo's included.
 
 const { NOT_VERIFIED, SOURCES, usd, createContext, groupFacts } = require("./evidence");
+
+// A table cell no source fills. Facts the evidence marks "Not verified" are blanked the same way in
+// buildAnswer, so no page prints that marker or any other lack wording.
+const BLANK = "";
 
 const PUBLISHED = "2026-12-09";
 const MODIFIED = "2026-12-09";
@@ -27,7 +31,7 @@ function checkedOf(ctx, id) {
 
 // .com restore prices, shared by the restore-fee, redemption and expired-handling
 // answers. `renewal` says whether the price includes a renewal year, from the same
-// pages; where a page does not say, the fact is "Not verified".
+// pages; a fact no page states renders as a blank cell.
 function restoreRows(ctx) {
   const rows = [
     { name: "101domain", fact: "onezeroone.restoreCom", renewal: "onezeroone.restoreRenewal", covers: "Redemption fee for gTLDs unless otherwise specified", sources: ["onezeroOneRedemption"] },
@@ -59,11 +63,6 @@ function restoreRows(ctx) {
     if (missing.length) throw new Error(`restoreRows: no row for ${missing.join(", ")}`);
   }
   return rows;
-}
-
-/** Names whose page does not say whether the restore price includes a renewal year. */
-function renewalUnstated(ctx, rows) {
-  return rows.filter((row) => ctx.v(row.renewal) === NOT_VERIFIED).map((row) => row.name);
 }
 
 function restoreSummary(ctx) {
@@ -114,18 +113,18 @@ function restoreTags(ctx) {
 function graceWindows(ctx) {
   const rgp = ctx.v("icann.rgpDays");
   return [
-    { name: "101domain", days: ctx.v("onezeroone.graceDays"), phrase: `${ctx.v("onezeroone.graceDays")} days`, cells: [`${ctx.v("onezeroone.graceDays")} days for most gTLDs, without extra fees`, NOT_VERIFIED, `A ${ctx.v("onezeroone.rgpDays")}-day Redemption Grace Period follows`], sources: ["onezeroOneRedemption"] },
+    { name: "101domain", days: ctx.v("onezeroone.graceDays"), phrase: `${ctx.v("onezeroone.graceDays")} days`, cells: [`${ctx.v("onezeroone.graceDays")} days for most gTLDs, without extra fees`, BLANK, `A ${ctx.v("onezeroone.rgpDays")}-day Redemption Grace Period follows`], sources: ["onezeroOneRedemption"] },
     { name: "Cloudflare", days: ctx.v("cloudflare.graceDays"), phrase: `${ctx.v("cloudflare.graceDays")} days`, cells: [`${ctx.v("cloudflare.graceDays")} days for most TLDs`, `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page`, `Redemption from day ${ctx.v("cloudflare.redemptionDays")[0]}`], sources: ["cloudflareFaq"] },
-    { name: "DreamHost", days: ctx.v("dreamhost.graceDays"), phrase: `${ctx.v("dreamhost.graceDays")} days`, cells: [`${ctx.v("dreamhost.graceDays")} days after a missed renewal date`, NOT_VERIFIED, NOT_VERIFIED], sources: ["dreamhostGrace"] },
-    { name: "Dynadot", days: ctx.v("dynadot.graceDaysCom"), phrase: `${ctx.v("dynadot.graceDaysCom")} days for .com`, cells: [`${ctx.v("dynadot.graceDaysCom")} days for .com (price list)`, NOT_VERIFIED, "Goes to expired auction once the grace period has passed"], sources: ["dynadotPrices", "dynadotExpiredAuction"] },
-    { name: "GreenGeeks", days: ctx.v("greengeeks.graceDays"), phrase: `about ${ctx.v("greengeeks.graceDays")} days`, cells: [`About ${ctx.v("greengeeks.graceDays")} days at standard rates`, NOT_VERIFIED, ctx.v("greengeeks.auction")], sources: ["greengeeksExpired"] },
-    { name: "Hostinger", days: ctx.v("hostinger.graceDays"), phrase: `${ctx.v("hostinger.graceDays")} days`, cells: [`${ctx.v("hostinger.graceDays")} days at the standard fee`, NOT_VERIFIED, `Redemption from day ${ctx.v("hostinger.redemptionDays")[0]} to day ${ctx.v("hostinger.redemptionDays")[1]}`], sources: ["hostingerErrp"] },
-    { name: "Name.com", days: ctx.v("namecom.graceDays"), phrase: `up to about ${ctx.v("namecom.graceDays")} days for .com`, cells: [`Up to about ${ctx.v("namecom.graceDays")} days for many gTLDs, .com included`, NOT_VERIFIED, `Redemption days ${ctx.range("namecom.redemptionDays")}`], sources: ["namecomDocs"] },
-    { name: "Namecheap", days: ctx.v("namecheap.graceDays"), phrase: `about ${ctx.v("namecheap.graceDays")} days`, cells: [`About ${ctx.v("namecheap.graceDays")} days at the regular rate (gTLDs)`, NOT_VERIFIED, "May be auctioned off after the grace period"], sources: ["namecheapGrace"] },
-    { name: "NameSilo", days: ctx.v("namesilo.renewBeforeDay") - 1, phrase: `up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, cells: [`Up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, NOT_VERIFIED, `Auctioned from day ${ctx.v("namesilo.auctionDays")[0]}; renewing cancels the auction. Restoration period days ${ctx.range("namesilo.restorationDays")}`], sources: ["namesiloAuctionFaq", "namesiloExpiryProcess"] },
-    { name: "NearlyFreeSpeech.NET", days: ctx.v("nfs.graceDays"), phrase: `typically ${ctx.v("nfs.graceDays")} days`, cells: [`Typically ${ctx.v("nfs.graceDays")} days`, NOT_VERIFIED, NOT_VERIFIED], sources: ["nfsDomainsGrace"] },
+    { name: "DreamHost", days: ctx.v("dreamhost.graceDays"), phrase: `${ctx.v("dreamhost.graceDays")} days`, cells: [`${ctx.v("dreamhost.graceDays")} days after a missed renewal date`, BLANK, BLANK], sources: ["dreamhostGrace"] },
+    { name: "Dynadot", days: ctx.v("dynadot.graceDaysCom"), phrase: `${ctx.v("dynadot.graceDaysCom")} days for .com`, cells: [`${ctx.v("dynadot.graceDaysCom")} days for .com (price list)`, BLANK, "Goes to expired auction once the grace period has passed"], sources: ["dynadotPrices", "dynadotExpiredAuction"] },
+    { name: "GreenGeeks", days: ctx.v("greengeeks.graceDays"), phrase: `about ${ctx.v("greengeeks.graceDays")} days`, cells: [`About ${ctx.v("greengeeks.graceDays")} days at standard rates`, BLANK, ctx.v("greengeeks.auction")], sources: ["greengeeksExpired"] },
+    { name: "Hostinger", days: ctx.v("hostinger.graceDays"), phrase: `${ctx.v("hostinger.graceDays")} days`, cells: [`${ctx.v("hostinger.graceDays")} days at the standard fee`, BLANK, `Redemption from day ${ctx.v("hostinger.redemptionDays")[0]} to day ${ctx.v("hostinger.redemptionDays")[1]}`], sources: ["hostingerErrp"] },
+    { name: "Name.com", days: ctx.v("namecom.graceDays"), phrase: `up to about ${ctx.v("namecom.graceDays")} days for .com`, cells: [`Up to about ${ctx.v("namecom.graceDays")} days for many gTLDs, .com included`, BLANK, `Redemption days ${ctx.range("namecom.redemptionDays")}`], sources: ["namecomDocs"] },
+    { name: "Namecheap", days: ctx.v("namecheap.graceDays"), phrase: `about ${ctx.v("namecheap.graceDays")} days`, cells: [`About ${ctx.v("namecheap.graceDays")} days at the regular rate (gTLDs)`, BLANK, "May be auctioned off after the grace period"], sources: ["namecheapGrace"] },
+    { name: "NameSilo", days: ctx.v("namesilo.renewBeforeDay") - 1, phrase: `up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, cells: [`Up to, but not including, day ${ctx.v("namesilo.renewBeforeDay")}`, BLANK, `Auctioned from day ${ctx.v("namesilo.auctionDays")[0]}; renewing cancels the auction. Restoration period days ${ctx.range("namesilo.restorationDays")}`], sources: ["namesiloAuctionFaq", "namesiloExpiryProcess"] },
+    { name: "NearlyFreeSpeech.NET", days: ctx.v("nfs.graceDays"), phrase: `typically ${ctx.v("nfs.graceDays")} days`, cells: [`Typically ${ctx.v("nfs.graceDays")} days`, BLANK, BLANK], sources: ["nfsDomainsGrace"] },
     { name: "Porkbun", days: ctx.v("porkbun.graceEndDays")[0], phrase: `ending ${ctx.range("porkbun.graceEndDays")} days after expiry`, cells: [`Ends ${ctx.range("porkbun.graceEndDays")} days after expiry, at the normal renewal price`, `First ${ctx.v("porkbun.workingDays")} days`, `No renewal once a bid is placed at the third-party auction (days ${ctx.range("porkbun.auctionDays")})`], sources: ["porkbunExpiry"] },
-    { name: "Squarespace", days: ctx.v("squarespace.graceDays"), phrase: `${ctx.v("squarespace.graceDays")} days`, cells: [`${ctx.v("squarespace.graceDays")} days (Squarespace Domains LLC)`, NOT_VERIFIED, NOT_VERIFIED], sources: ["squarespaceGrace"] },
+    { name: "Squarespace", days: ctx.v("squarespace.graceDays"), phrase: `${ctx.v("squarespace.graceDays")} days`, cells: [`${ctx.v("squarespace.graceDays")} days (Squarespace Domains LLC)`, BLANK, BLANK], sources: ["squarespaceGrace"] },
   ].map((row) => ({ ...row, rgp }));
 }
 
@@ -293,8 +292,8 @@ const ANSWERS = [
     build(ctx) {
       const rows = [
         { name: "Cloudflare", works: `First ${ctx.v("cloudflare.resolvesDays")} days, then a suspension page until day ${ctx.v("cloudflare.graceDays")}`, auction: ctx.cell("cloudflare.auction"), restore: ctx.cell("cloudflare.restoreFee", usd), fee: ctx.cell("cloudflare.restoreFee", usd), sources: ["cloudflareFaq", "cloudflarePricing"] },
-        { name: "Dynadot", works: NOT_VERIFIED, auction: "Expired auction once the grace period has passed", restore: `${ctx.usd("dynadot.restoreCom")}, ${ctx.v("dynadot.restoreIncludesRenewal")}`, fee: ctx.usd("dynadot.restoreCom"), sources: ["dynadotExpiredAuction", "dynadotPrices", "dynadotRestore"] },
-        { name: "Namecheap", works: NOT_VERIFIED, auction: "May be auctioned off after the grace period", restoreUnstated: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED, restore: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED ? `Plus a ${ctx.usd("namecheap.icannFee")} ICANN fee` : `${ctx.cell("namecheap.redemptionPrice", usd)}, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
+        { name: "Dynadot", works: BLANK, auction: "Expired auction once the grace period has passed", restore: `${ctx.usd("dynadot.restoreCom")}, ${ctx.v("dynadot.restoreIncludesRenewal")}`, fee: ctx.usd("dynadot.restoreCom"), sources: ["dynadotExpiredAuction", "dynadotPrices", "dynadotRestore"] },
+        { name: "Namecheap", works: BLANK, auction: "May be auctioned off after the grace period", restoreUnstated: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED, restore: ctx.v("namecheap.redemptionPrice") === NOT_VERIFIED ? `Plus a ${ctx.usd("namecheap.icannFee")} ICANN fee` : `${ctx.cell("namecheap.redemptionPrice", usd)}, plus a ${ctx.usd("namecheap.icannFee")} ICANN fee`, sources: ["namecheapGrace", "namecheapRedemptionFee"] },
         { name: "NameSilo", works: `No: ${ctx.v("namesilo.parkingDayOne")} of expiry`, auction: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]}; renewing before day ${ctx.v("namesilo.renewBeforeDay")} cancels it`, restore: ctx.cell("namesilo.restoreFee", usd), sources: ["namesiloAuctionFaq", "namesiloExpiryProcess"] },
         { name: "Porkbun", works: `First ${ctx.v("porkbun.workingDays")} days`, auction: `Third-party auction: queued about day ${ctx.v("porkbun.auctionQueueDay")}, listed days ${ctx.range("porkbun.auctionDays")}`, restore: ctx.cell("porkbun.redemptionFee", usd), sources: ["porkbunExpiry"] },
       ];
@@ -343,13 +342,13 @@ const ANSWERS = [
     build(ctx) {
       const rows = [
         { name: "catch.club (NameSilo)", when: `Private auction among catch.club backorder holders after a catch, typically ${ctx.range("catchclub.auctionDays")} days`, pays: `Starts at the ${ctx.v("catchclub.auctionStart")}`, delivery: catchclubDelivery(ctx), sources: ["catchclubResolved", "catchclubHiw"] },
-        { name: "DropCatch", when: `Public auction when more than one backorder was placed on a name it caught, open ${ctx.range("dropcatch.auctionDays")} days`, pays: `The ${ctx.v("dropcatch.proxy")}; ${ctx.v("dropcatch.payDays")} days to pay`, delivery: NOT_VERIFIED, sources: ["dropcatchAuctions"] },
+        { name: "DropCatch", when: `Public auction when more than one backorder was placed on a name it caught, open ${ctx.range("dropcatch.auctionDays")} days`, pays: `The ${ctx.v("dropcatch.proxy")}; ${ctx.v("dropcatch.payDays")} days to pay`, delivery: BLANK, sources: ["dropcatchAuctions"] },
         { name: "Dynadot", when: `Expired auctions after the grace period: ${ctx.v("dynadot.expiredAuctionDays")} days (Dynadot), ${ctx.range("dynadot.partnerAuctionDays")} days (partner)`, pays: `The ${ctx.v("dynadot.expiredWinnerPays")} within ${ctx.v("dynadot.expiredPayHours")} hours; ${ctx.usd("dynadot.expiredMinSpend")} account spending first`, delivery: `Names that get no bids and go to closeout carry a ${ctx.v("dynadot.closeoutLockDays")}-day lock`, sources: ["dynadotExpiredAuction", "dynadotCloseout"] },
-        { name: "GoDaddy Auctions", fact: "godaddy.auctionTerms", when: ctx.cell("godaddy.auctionTerms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["godaddyAuctionsHelp"] },
-        { name: "NameJet", fact: "namejet.terms", when: ctx.cell("namejet.terms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["namejetHome"] },
+        { name: "GoDaddy Auctions", fact: "godaddy.auctionTerms", when: ctx.cell("godaddy.auctionTerms"), pays: BLANK, delivery: BLANK, sources: ["godaddyAuctionsHelp"] },
+        { name: "NameJet", fact: "namejet.terms", when: ctx.cell("namejet.terms"), pays: BLANK, delivery: BLANK, sources: ["namejetHome"] },
         { name: "NameSilo", when: `Day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry; ${ctx.v("namesilo.renewCancelsAuction")} (before day ${ctx.v("namesilo.renewBeforeDay")})`, pays: `The ${ctx.v("namesilo.winnerPays")}`, delivery: `Moved to your account, ${ctx.v("namesilo.creationDateKept")}`, sources: ["namesiloAuctionFaq"] },
-        { name: "Porkbun", when: `Sent to a third-party auction service, days ${ctx.range("porkbun.auctionDays")} after expiry (service not named)`, pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["porkbunExpiry"] },
-        { name: "SnapNames", fact: "snapnames.terms", when: ctx.cell("snapnames.terms"), pays: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["snapnamesFaq"] },
+        { name: "Porkbun", when: `Sent to a third-party auction service, days ${ctx.range("porkbun.auctionDays")} after expiry (service not named)`, pays: BLANK, delivery: BLANK, sources: ["porkbunExpiry"] },
+        { name: "SnapNames", fact: "snapnames.terms", when: ctx.cell("snapnames.terms"), pays: BLANK, delivery: BLANK, sources: ["snapnamesFaq"] },
       ];
       const date = checkedOf(ctx, "namesilo.auctionDays");
       // Services are named in the table's alphabetical order, NameSilo's own included.
@@ -394,12 +393,12 @@ const ANSWERS = [
       const yes = (id) => (ctx.v(id) === true ? "✓" : ctx.cell(id));
       const rows = [
         { name: "catch.club (NameSilo)", price: `${ctx.v("catchclub.commission")}% commission plus registration cost`, onCatch: yes("catchclub.chargeOnCatch"), several: `Private auction among catch.club backorder holders, typically ${ctx.range("catchclub.auctionDays")} days`, delivery: catchclubDelivery(ctx), sources: ["catchclubResolved", "catchclubHiw"] },
-        { name: "DropCatch", price: ctx.cell("dropcatch.price"), onCatch: yes("dropcatch.placeFree"), several: `Public auction, ${ctx.range("dropcatch.auctionDays")} days`, delivery: NOT_VERIFIED, sources: ["dropcatchBackorders", "dropcatchAuctions"] },
-        { name: "Dynadot", price: ctx.cell("dynadot.backorderPrice"), onCatch: ctx.cell("dynadot.backorderChargeOnCatch"), several: `Public backorder auction, ${ctx.range("dynadot.backorderAuctionDays")} days`, delivery: NOT_VERIFIED, sources: ["dynadotBackorderService", "dynadotBackorderAuction"] },
+        { name: "DropCatch", price: ctx.cell("dropcatch.price"), onCatch: yes("dropcatch.placeFree"), several: `Public auction, ${ctx.range("dropcatch.auctionDays")} days`, delivery: BLANK, sources: ["dropcatchBackorders", "dropcatchAuctions"] },
+        { name: "Dynadot", price: ctx.cell("dynadot.backorderPrice"), onCatch: ctx.cell("dynadot.backorderChargeOnCatch"), several: `Public backorder auction, ${ctx.range("dynadot.backorderAuctionDays")} days`, delivery: BLANK, sources: ["dynadotBackorderService", "dynadotBackorderAuction"] },
         { name: "GoDaddy", price: `✗ No new backorders since ${ctx.v("godaddy.backordersEnded")}`, onCatch: "✗", several: "✗", delivery: "✗", sources: ["godaddyBackorderEnd"] },
-        { name: "NameJet", fact: "namejet.terms", price: ctx.cell("namejet.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["namejetHome"] },
-        { name: "Park.io", price: `${ctx.usd("parkio.price")} per backordered domain (ccTLDs and a few others; no .com)`, onCatch: yes("parkio.chargeOnCatch"), several: "Auction when more than one person is interested", delivery: NOT_VERIFIED, sources: ["parkioPricing", "parkioHome"] },
-        { name: "SnapNames", fact: "snapnames.terms", price: ctx.cell("snapnames.terms"), onCatch: NOT_VERIFIED, several: NOT_VERIFIED, delivery: NOT_VERIFIED, sources: ["snapnamesFaq"] },
+        { name: "NameJet", fact: "namejet.terms", price: ctx.cell("namejet.terms"), onCatch: BLANK, several: BLANK, delivery: BLANK, sources: ["namejetHome"] },
+        { name: "Park.io", price: `${ctx.usd("parkio.price")} per backordered domain (ccTLDs and a few others; no .com)`, onCatch: yes("parkio.chargeOnCatch"), several: "Auction when more than one person is interested", delivery: BLANK, sources: ["parkioPricing", "parkioHome"] },
+        { name: "SnapNames", fact: "snapnames.terms", price: ctx.cell("snapnames.terms"), onCatch: BLANK, several: BLANK, delivery: BLANK, sources: ["snapnamesFaq"] },
       ];
       ctx.v("parkio.multipleAuction");
       const payOnCatch = rows.filter((row) => row.onCatch === "✓").map((row) => row.name.replace(" (NameSilo)", ""));
@@ -450,7 +449,7 @@ const ANSWERS = [
           columns: ["Where", "Price", "How long it is listed", "Rules"],
           rows: [
             { cells: ["Dynadot Expired Closeout", `${usd(day1)}, then ${usd(day2)}, then ${usd(day3)}: ${ctx.v("dynadot.closeoutPlusRenewal")}`, `${ctx.v("dynadot.closeoutHours")} hours; the price drops each day`, `${ctx.v("dynadot.closeoutFirstCome")}; ${ctx.v("dynadot.closeoutLockDays")}-day lock`], sources: ["dynadotCloseout", "dynadotCloseoutMarket"] },
-            { cells: ["GoDaddy Auctions", ctx.cell("godaddy.auctionTerms"), NOT_VERIFIED, NOT_VERIFIED], sources: ["godaddyAuctionsHelp"] },
+            { cells: ["GoDaddy Auctions", ctx.cell("godaddy.auctionTerms"), BLANK, BLANK], sources: ["godaddyAuctionsHelp"] },
           ],
         },
         faqs: [
@@ -467,8 +466,8 @@ const ANSWERS = [
             a: `Not at first. Dynadot states that a closeout domain has a ${ctx.v("dynadot.closeoutLockDays")}-day lock, so plan any move to another registrar for after it ends, and check the domain's status in ICANN Lookup before you start a transfer.`,
           },
           {
-            q: "Does NameSilo sell closeout domains?",
-            a: `Not on the pages read for this answer. NameSilo's expired-domain auction FAQ, read on ${date}, describes auctions from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry and no fixed-price closeout sale after them.`,
+            q: "Is a NameSilo expired-domain auction a fixed-price closeout?",
+            a: `No. NameSilo's expired-domain auction FAQ, read on ${checkedOf(ctx, "namesilo.auctionDays")}, describes auctions from day ${ctx.v("namesilo.auctionDays")[0]} to day ${ctx.v("namesilo.auctionDays")[1]} after expiry in which the winner pays the ${ctx.v("namesilo.winnerPays")}, so the price is set by bidding, as in Dynadot's expired auction rather than its closeout.`,
           },
         ],
         derived: [],
@@ -549,12 +548,12 @@ const ANSWERS = [
           columns: ["Registry or policy", "Redemption period", "After it"],
           rows: [
             { cells: ["ICANN ERRP (all gTLDs except sponsored ones)", `${ctx.v("icann.rgpDays")} days after deletion, restorable only through the registrar that deleted it`, `PendingDelete for ${ctx.v("icann.pendingDeleteDays")} days, then released`], sources: ["icannErrp", "icannExpiryFaq"] },
-            { cells: [".com and .net (Verisign)", `Restorable within ${ctx.v("verisign.rgpDays")} days of deletion`, NOT_VERIFIED], sources: ["verisignRegistrar"] },
+            { cells: [".com and .net (Verisign)", `Restorable within ${ctx.v("verisign.rgpDays")} days of deletion`, BLANK], sources: ["verisignRegistrar"] },
             { cells: [".org (Public Interest Registry)", `${ctx.v("pir.rgpDays")}-day Redemption Grace Period`, `${ctx.v("pir.pendingDeleteDays")}-day Pending Delete Period`], sources: ["pirFaq"] },
             { cells: ["Cloudflare (registrar)", `Days ${ctx.range("cloudflare.redemptionDays")} after expiry`, `Pending delete days ${ctx.range("cloudflare.pendingDeleteDays")}; no restore`], sources: ["cloudflareFaq"] },
-            { cells: ["Hostinger (registrar)", `Day ${ctx.v("hostinger.redemptionDays")[0]} to day ${ctx.v("hostinger.redemptionDays")[1]} after expiry`, NOT_VERIFIED], sources: ["hostingerErrp"] },
-            { cells: ["Name.com (registrar)", `Days ${ctx.range("namecom.redemptionDays")} after expiry`, NOT_VERIFIED], sources: ["namecomDocs"] },
-            { cells: ["NameSilo (registrar)", `Restoration period, days ${ctx.range("namesilo.restorationDays")} after expiry`, NOT_VERIFIED], sources: ["namesiloExpiryProcess"] },
+            { cells: ["Hostinger (registrar)", `Day ${ctx.v("hostinger.redemptionDays")[0]} to day ${ctx.v("hostinger.redemptionDays")[1]} after expiry`, BLANK], sources: ["hostingerErrp"] },
+            { cells: ["Name.com (registrar)", `Days ${ctx.range("namecom.redemptionDays")} after expiry`, BLANK], sources: ["namecomDocs"] },
+            { cells: ["NameSilo (registrar)", `Restoration period, days ${ctx.range("namesilo.restorationDays")} after expiry`, BLANK], sources: ["namesiloExpiryProcess"] },
           ],
         },
         crossLink: link,
@@ -565,7 +564,7 @@ const ANSWERS = [
           },
           {
             q: "What if my registrar will not let me redeem the domain?",
-            a: `ICANN's ERRP says registrars must permit the registrant at expiration to redeem a deleted registration during the Redemption Grace Period. If you could not, ICANN accepts a Domain Renewal Complaint and asks for ${ctx.range("icann.renewalComplaintResponseDays")} business days to respond. ICANN has no contractual authority over ccTLDs.`,
+            a: `ICANN's ERRP says registrars must permit the registrant at expiration to redeem a deleted registration during the Redemption Grace Period. If a registrar refuses, ICANN accepts a Domain Renewal Complaint and asks for ${ctx.range("icann.renewalComplaintResponseDays")} business days to respond. ICANN has no contractual authority over ccTLDs.`,
           },
           {
             q: "How much does it cost to get a domain out of redemption?",
@@ -784,6 +783,7 @@ function buildAnswer(answer) {
     const keys = new Set([...content.table.rows.flatMap((row) => row.sources), ...[...ctx.used].map((id) => getFact(id).source)]);
     content.answer = content.answer([...keys].map((key) => SOURCES[key].checked).sort().at(-1));
   }
+  content.table = { ...content.table, rows: content.table.rows.map((row) => ({ ...row, cells: row.cells.map((cell) => (cell === NOT_VERIFIED ? BLANK : cell)) })) };
   return { ...answer, ...content, pillar: answer.pillar || PILLAR, published: answer.published || PUBLISHED, modified: answer.modified || MODIFIED, usedFacts: [...ctx.used] };
 }
 

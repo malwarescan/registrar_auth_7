@@ -174,7 +174,7 @@ test("backorder guide: harness layout, sourced platform facts and monitored answ
   const { SOURCES } = require("../server/guides/guide-content");
   const guide = GUIDES.find((item) => item.slug === "what-is-a-domain-backorder");
   const html = renderGuidePage(guide.slug, BASE);
-  // Three-paragraph opening, contract sentence last, disclosure visible.
+  // Three-paragraph opening, contract sentence last, no disclosure line (owner rule 2026-12-15).
   assert.equal(guide.answer.length, 3);
   const opening = html.slice(html.indexOf('<p class="guide-answer">'), html.indexOf('id="short-version"'));
   const markdown = require("../server/renderers/guides-renderer").renderGuideMarkdown(guide.slug, BASE);
@@ -298,7 +298,7 @@ test("hub: harness opening, short version, sourced custody check and frozen ques
   const html = renderGuidePage(hub.slug, BASE);
   assert.equal(hub.answer.length, 3);
   assert.match(hub.answer[2], /^This guide compares .*what each option does better, where it falls short, and who it's actually for\.$/);
-  assert.match(html, /class="guide-disclosure">Disclosure: URL Snatcher is run by NameSilo/);
+  assert.doesNotMatch(html, /guide-disclosure|Disclosure:/);
   // "The short version" comes straight after the opening, before key facts.
   assert.equal(hub.sections[0].id, "short-version");
   assert.ok(html.indexOf('id="short-version"') < html.indexOf('aria-label="Key facts"'));

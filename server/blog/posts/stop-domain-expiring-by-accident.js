@@ -125,7 +125,7 @@ module.exports = {
         { type: "h2", id: "cost-by-day", text: "What a missed renewal costs, by day" },
         {
           type: "p",
-          text: `Before expiry and through Dynadot's grace period of typically ${val("dynadot.graceDays")} days, a renewal costs the regular price ${cite("dynadotRestore")}. After deletion, the same year of the name costs the restore price, which includes the renewal. The table uses Dynadot's regular prices because Dynadot lists restore prices per extension on a page we could read.`,
+          text: `Before expiry and through Dynadot's grace period of typically ${val("dynadot.graceDays")} days, a renewal costs the regular price ${cite("dynadotRestore")}. After deletion, the same year of the name costs the restore price, which includes the renewal. The table uses Dynadot's regular prices because Dynadot's own price list gives restore prices per extension.`,
         },
         {
           type: "table",

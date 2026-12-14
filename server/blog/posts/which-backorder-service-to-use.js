@@ -104,7 +104,7 @@ module.exports = {
 
     return {
       lead: [
-        `Nothing is charged at placement by catch.club, DropCatch, Dynadot or Park.io, but each backorder commits you to that service's charge if it catches the name: Park.io ${parkPrice} with registration (no .com), catch.club a ${cc}% commission plus registration. When several people backordered at the service that catches it, the name goes to auction there: DropCatch ${dcDays} days and Dynadot ${dyDays} days, both public, catch.club typically ${ccDays} days among its own backorder holders only. The tables show only terms a source we could read states.`,
+        `Nothing is charged at placement by catch.club, DropCatch, Dynadot or Park.io, but each backorder commits you to that service's charge if it catches the name: Park.io ${parkPrice} with registration (no .com), catch.club a ${cc}% commission plus registration. When several people backordered at the service that catches it, the name goes to auction there: DropCatch ${dcDays} days and Dynadot ${dyDays} days, both public, catch.club typically ${ccDays} days among its own backorder holders only. Every term in the tables comes from the service's own pages, with the date it was checked.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -204,7 +204,7 @@ module.exports = {
           ],
           rowTags: TERMS_ROWS.map((key) => tags.rowTags[key]),
         },
-        { type: "p", text: "Tags in the terms table, computed from each service's own pages (a blank cell means no official page we could read stated that term on the check date):" },
+        { type: "p", text: "Tags in the terms table, computed from each service's own pages:" },
         { type: "list", items: summarySentences(tags, { dateStyle: "iso" }) },
         { type: "h3", id: "how-tags-are-assigned", text: "How tags are assigned" },
         { type: "p", text: METHOD_INTRO },

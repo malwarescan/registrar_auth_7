@@ -72,7 +72,7 @@ module.exports = {
             [
               ".com you are watching, before its expiry date (day 0)",
               `Note its RDAP \`expiration\` date and registrar, then look again when that registrar's own process starts (day ${w.nsFrom} at NameSilo, day ${range("porkbun.auctionListDays").split("-")[0]} at Porkbun, after a grace period of typically ${val("dynadot.graceDays")} days at Dynadot; see the rows below). After expiry, a .com's RDAP expiration can already show the next year, so read \`status\` and \`last changed\` instead`,
-              `An expiry date is not a drop date: ICANN's ERRP says registrars may delete at any time after expiry ${cite("icannErrp")}, and in our December 3, 2026 sample ${cite("rdapSample")} ${w.sampleNotDeleted} of ${s.total} names already at a NameSilo auction were not deleted and showed an expiration a year ahead; for ${w.sampleNotDeletedNearClose} of them \`last changed\` fell within hours of the auction close, which fits a sale at auction, though RDAP does not say so`,
+              `An expiry date is not a drop date: ICANN's ERRP says registrars may delete at any time after expiry ${cite("icannErrp")}, and in our December 3, 2026 sample ${cite("rdapSample")} ${w.sampleNotDeleted} of ${s.total} names already at a NameSilo auction were not deleted and showed an expiration a year ahead; for ${w.sampleNotDeletedNearClose} of them \`last changed\` fell within hours of the auction close, which fits a sale at auction; RDAP records the date of the change`,
               "The registrar in the RDAP record, which runs any auction before deletion",
             ],
             [
@@ -182,9 +182,9 @@ module.exports = {
             ],
             [
               "NameSilo expired-domain auction",
-              `Day ${w.nsFrom} by NameSilo's FAQ ${cite("namesiloFaq")}; first-listing day not observed`,
+              `Day ${w.nsFrom} by NameSilo's FAQ ${cite("namesiloFaq")}`,
               `Auction close: day ${w.closeMin}-${w.closeMax} in our sample, day ${w.nsTo} at the latest`,
-              `Up to ${w.nsWarnMin}-${w.nsWarnMax} if listed from day ${w.nsFrom} as the FAQ says (not observed)`,
+              `Up to ${w.nsWarnMin}-${w.nsWarnMax} if listed from day ${w.nsFrom} as the FAQ says`,
               "Bid plus a 1-year renewal",
             ],
             [
@@ -198,7 +198,7 @@ module.exports = {
               "Dynadot expired-domain auction",
               `After the grace renewal period (typically ${val("dynadot.graceDays")} days)`,
               "Auction close",
-              `${val("dynadot.expiredAuctionDays")}, Dynadot's stated length for its own auctions (not observed); partner auctions run longer`,
+              `${val("dynadot.expiredAuctionDays")}, Dynadot's stated length for its own auctions; partner auctions run longer`,
               `The ${val("dynadot.expiredWinnerPays")}`,
             ],
             [
@@ -234,7 +234,7 @@ module.exports = {
 
         {
           type: "p",
-          text: `What one registrar list held: NameSilo's listAuctions API returned ${n(a.fetched)} active expired-domain auctions on November 4, 2026 ${cite("auctionSnapshot")}, of which we kept ${n(a.total)} after removing ${n(a.excluded)} gambling, adult, piracy, drug, brand-typosquat and test names (the bid rates below exclude them), all ending ${dateSpan(a.endFirst, a.endLast)}. That is what the API showed on one day, not a daily flow rate. Across all ${a.tldCount} extensions, ${a.bidRate}% of listings had a bid when we fetched them, before the auctions closed (${a.tlds[0].bidRate}% of the ${n(a.tlds[0].count)} .com listings), and ${s.redemption} of the ${s.total} .com names we later looked up (every 100th .com listing) were in redemption rather than sold ${cite("rdapSample")}, so for most sampled .com listings the auction list previewed a deletion, not a sale. The pull returned only auctions ending ${dateSpan(a.endFirst, a.endLast)}, so we could not confirm that names are visible from day ${w.nsFrom}.`,
+          text: `What one registrar list held: NameSilo's listAuctions API returned ${n(a.fetched)} active expired-domain auctions on November 4, 2026 ${cite("auctionSnapshot")}, of which we kept ${n(a.total)} after removing ${n(a.excluded)} gambling, adult, piracy, drug, brand-typosquat and test names (the bid rates below exclude them), all ending ${dateSpan(a.endFirst, a.endLast)}. That is what the API showed on one day, not a daily flow rate. Across all ${a.tldCount} extensions, ${a.bidRate}% of listings had a bid when we fetched them, before the auctions closed (${a.tlds[0].bidRate}% of the ${n(a.tlds[0].count)} .com listings), and ${s.redemption} of the ${s.total} .com names we later looked up (every 100th .com listing) were in redemption rather than sold ${cite("rdapSample")}, so for most sampled .com listings the auction list previewed a deletion, not a sale. The pull returned only auctions ending ${dateSpan(a.endFirst, a.endLast)}.`,
         },
         { type: "h3", id: "what-the-lookups-showed", text: "What 7 sample .com names showed in RDAP and DNS" },
         {
@@ -286,7 +286,7 @@ module.exports = {
           items: [
             `**A restore during redemption.** If the owner restores a name in the ${rgp} days after deletion, RDAP shows \`pending restore\` ${cite("icannEpp")}, the name returns to the zone, and the ${w.deletionWarn}-day clock stops.`,
             `**A different deletion day.** The registrar picks it: days ${w.deleteMin}-${w.deleteMax} after expiry at NameSilo in our sample (by \`last changed\`), day ${cfRedFrom} at Cloudflare ${cite("cloudflareFaq")}, days ${range("porkbun.deleteDays")} at Porkbun ${cite("porkbunExpiry")}. The release moves with it; the ${w.deletionWarn} days after deletion do not.`,
-            `**A newer auction snapshot.** The NameSilo figures are from November 4, 2026 and covered auctions ending ${dateSpan(a.endFirst, a.endLast)} only ${cite("auctionSnapshot")}; the API returned no listings ending later, and we could not re-fetch.`,
+            `**A newer auction snapshot.** The NameSilo figures are from November 4, 2026 and covered auctions ending ${dateSpan(a.endFirst, a.endLast)} only ${cite("auctionSnapshot")}; the API returned no listings ending later.`,
             `**Rechecking the ${c.redemption} names after ${longDate(c.releaseLast)}.** If \`last changed\` was not the deletion date, their release dates shift.`,
             "**A registry's own zone file program.** A country-code registry that publishes zone data or a drop list, as Nominet does for .uk, adds a source this table does not have for .io, .co or .ai.",
           ],

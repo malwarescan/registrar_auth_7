@@ -5,7 +5,7 @@
 const { val, usd, range, dynadotPrice, NOT_VERIFIED, cite, SOURCES } = require("../store");
 
 /** Plain inline link to the cross-site timeline table (a listed source of this post). */
-const timelineLink = (text) => `[${text}](${SOURCES.dropcatchguideTimelines.url})`;
+// No-links plan 2026-12-16: the timeline table is cited under Sources only (no in-body link to the sister site).
 
 /** @type {import("../types").BlogPost} */
 module.exports = {
@@ -64,7 +64,7 @@ module.exports = {
 
     return {
       lead: [
-        `A .com, .net or .org gets ${rgp} days of redemption after the registrar deletes it, then ${pd} days of pending delete, so it can be registered again ${gtldDrop} days after deletion; that is ICANN's rule and it covers gTLDs only. A .uk can be renewed for ${ukRedemption[1]} days after expiry and drops on day ${ukDrop} at a time Nominet publishes, a .de gets a ${deRgp}-day redemption grace period that starts at deletion (DENIC charges nothing for it, though the provider may), and a .eu renews automatically at expiry unless the registrar deletes it first. The restore fee is each registrar's own: across ${registrarCount} registrars, the listed .com fee runs from ${usd(val("cloudflare.restoreCom"))} at Cloudflare ${cite("cloudflarePricing")} to ${usd(val("enom.restoreCom"))} at Enom ${cite("enomRedemption")}, both with the renewal on top; ${timelineLink("the registrar expiry timeline table")} lists all of them.`,
+        `A .com, .net or .org gets ${rgp} days of redemption after the registrar deletes it, then ${pd} days of pending delete, so it can be registered again ${gtldDrop} days after deletion; that is ICANN's rule and it covers gTLDs only. A .uk can be renewed for ${ukRedemption[1]} days after expiry and drops on day ${ukDrop} at a time Nominet publishes, a .de gets a ${deRgp}-day redemption grace period that starts at deletion (DENIC charges nothing for it, though the provider may), and a .eu renews automatically at expiry unless the registrar deletes it first. The restore fee is each registrar's own: across ${registrarCount} registrars, the listed .com fee runs from ${usd(val("cloudflare.restoreCom"))} at Cloudflare ${cite("cloudflarePricing")} to ${usd(val("enom.restoreCom"))} at Enom ${cite("enomRedemption")}, both with the renewal on top; the registrar expiry timeline table listed under Sources has all of them.`,
       ],
       blocks: [
         { type: "h2", id: "answer-by-situation", text: "Answer by situation" },
@@ -203,7 +203,7 @@ module.exports = {
         },
         {
           type: "p",
-          text: `Within the gTLD rules, each registrar sets its own renewal window and restore fee. 101domain ${cite("onezeroOneRedemption")} and Cloudflare ${cite("cloudflareFaq")} let an owner renew for ${val("onezeroone.graceDays")} days after expiry and Name.com for up to about ${val("namecom.graceDays")} days for .com ${cite("namecomDocs")}; the listed .com restore fee runs from ${usd(val("cloudflare.restoreCom"))} at Cloudflare ${cite("cloudflarePricing")} to ${usd(val("enom.restoreCom"))} plus a renewal at Enom ${cite("enomRedemption")}. All ${registrarCount} registrars are side by side, with the quote behind each cell, in ${timelineLink("the registrar expiry timeline table")}.`,
+          text: `Within the gTLD rules, each registrar sets its own renewal window and restore fee. 101domain ${cite("onezeroOneRedemption")} and Cloudflare ${cite("cloudflareFaq")} let an owner renew for ${val("onezeroone.graceDays")} days after expiry and Name.com for up to about ${val("namecom.graceDays")} days for .com ${cite("namecomDocs")}; the listed .com restore fee runs from ${usd(val("cloudflare.restoreCom"))} at Cloudflare ${cite("cloudflarePricing")} to ${usd(val("enom.restoreCom"))} plus a renewal at Enom ${cite("enomRedemption")}. All ${registrarCount} registrars are side by side, with the quote behind each cell, in the registrar expiry timeline table listed under Sources.`,
         },
         {
           type: "p",

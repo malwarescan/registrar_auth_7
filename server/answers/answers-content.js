@@ -160,9 +160,11 @@ function timelineLink(ctx) {
   const { rows, min, max } = restoreSummary(ctx);
   const { longs, shorts, long, short } = graceSummary(ctx);
   return {
-    text: `The ${rows.length}-registrar table puts grace periods, redemption windows and .com restore fees side by side, each cell with the quote behind it: renewal windows after expiry run from about ${short} days (${listNames(shorts.map((row) => row.name))}) to ${long} (${listNames(longs.map((row) => row.name))}), and listed .com restore fees from ${ctx.usd(min.fact)} (${min.name}) to ${ctx.usd(max.fact)} (${max.name}).`,
-    anchor: "Expired domain timelines by registrar on dropcatchguide.com",
-    href: TIMELINE_URL,
+    text: `The ${rows.length}-registrar expiry timeline records put grace periods, redemption windows and .com restore fees side by side, each cell with the quote behind it: renewal windows after expiry run from about ${short} days (${listNames(shorts.map((row) => row.name))}) to ${long} (${listNames(longs.map((row) => row.name))}), and listed .com restore fees from ${ctx.usd(min.fact)} (${min.name}) to ${ctx.usd(max.fact)} (${max.name}).`,
+    // No-links plan 2026-12-16: urlsnatcher merges into backorderguide/dropcatchguide later; until then the summary stays
+    // as text with no link to the sister site.
+    anchor: null,
+    href: null,
     derived: [rows.length, long, short],
   };
 }

@@ -121,7 +121,7 @@ function cellTag(row, index) {
 function renderTableNotesHtml(answer) {
   const parts = [];
   if (answer.tagNotes && answer.tagNotes.length) parts.push(`<ul class="tag-summary">${answer.tagNotes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>`);
-  if (answer.crossLink) parts.push(`<p class="answer-crosslink">${escapeHtml(answer.crossLink.text)} <a href="${escapeHtml(answer.crossLink.href)}">${escapeHtml(answer.crossLink.anchor)}</a>.</p>`);
+  if (answer.crossLink) parts.push(answer.crossLink.href ? `<p class="answer-crosslink">${escapeHtml(answer.crossLink.text)} <a href="${escapeHtml(answer.crossLink.href)}">${escapeHtml(answer.crossLink.anchor)}</a>.</p>` : `<p class="answer-crosslink">${escapeHtml(answer.crossLink.text)}</p>`);
   return parts.join("\n          ");
 }
 
@@ -294,7 +294,7 @@ function renderAnswerMarkdown(slug, baseUrl = DEFAULT_PUBLIC_BASE_URL) {
       `| ${columns.map(mdCell).join(" | ")} |`,
       `| ${columns.map(() => "---").join(" | ")} |`,
       ...rows.map((row) => `| ${row.map(mdCell).join(" | ")} |`),
-    ].join("\n")}${answer.tagNotes && answer.tagNotes.length ? `\n\n${answer.tagNotes.map((note) => `- ${note}`).join("\n")}` : ""}${answer.crossLink ? `\n\n${answer.crossLink.text} [${answer.crossLink.anchor}](${answer.crossLink.href}).` : ""}`,
+    ].join("\n")}${answer.tagNotes && answer.tagNotes.length ? `\n\n${answer.tagNotes.map((note) => `- ${note}`).join("\n")}` : ""}${answer.crossLink ? (answer.crossLink.href ? `\n\n${answer.crossLink.text} [${answer.crossLink.anchor}](${answer.crossLink.href}).` : `\n\n${answer.crossLink.text}`) : ""}`,
     `## How this was checked\n\n${howCheckedText(answer)}\n\n${pageSourceKeys(answer).map((key) => `- ${sourceMd(key, linkOwner)} (checked ${SOURCES[key].checked})`).join("\n")}${answer.tagRules && answer.tagRules.length ? `\n\n### How tags are assigned\n\n${[...answer.tagRules, "At most one tag per cell. If the data changes, the tags move."].map((rule) => `- ${rule}`).join("\n")}` : ""}`,
     `## Frequently asked questions\n\n${answer.faqs.map((faq) => `### ${faq.q}\n\n${faq.a}`).join("\n\n")}`,
     `## Related answers\n\n${relatedAnswers(answer).map((item) => `- [${item.question}](${answerUrl(baseUrl, item.slug)})`).join("\n")}`,

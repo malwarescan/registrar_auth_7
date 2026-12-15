@@ -393,7 +393,9 @@ test("answer definitions are complete", () => {
   }
 });
 
-test("expired, redemption and stuck answers link the 21-registrar timeline table with its key numbers", () => {
+test("expired, redemption and stuck answers summarise the 21-registrar timeline records with their key numbers, with no link to the sister site", () => {
+  // No-links plan 2026-12-16: urlsnatcher merges into backorderguide/dropcatchguide after the 22 Dec read; until then the
+  // summary stays (same numbers from the same evidence records) but dropcatchguide.com is no longer linked.
   const { TIMELINE_URL } = require("../server/answers/answers-content");
   const { groupFacts, usd } = require("../server/answers/evidence");
   const prices = groupFacts("comRestorePrice").map((id) => FACTS.get(id)).filter((fact) => typeof fact.value === "number");
@@ -402,16 +404,13 @@ test("expired, redemption and stuck answers link the 21-registrar timeline table
   const restoreRows = getAnswer("cheapest-domain-restore-fee").table.rows.length;
   for (const slug of ["get-expired-domain-back", "domain-in-redemption-period", "domain-transfer-stuck", "domain-about-to-expire", "cheapest-domain-restore-fee", "longest-domain-grace-period", "how-registrars-handle-expired-domains"]) {
     const answer = getAnswer(slug);
-    assert.ok(answer.crossLink, `${slug}: cross-link`);
-    assert.ok(answer.crossLink.text.includes(`The ${restoreRows}-registrar table`), slug);
+    assert.ok(answer.crossLink, `${slug}: timeline summary`);
+    assert.ok(answer.crossLink.text.includes(`The ${restoreRows}-registrar expiry timeline records`), slug);
     assert.ok(answer.crossLink.text.includes(low) && answer.crossLink.text.includes(high), `${slug}: restore range ${low}-${high}`);
     const html = renderAnswerPage(slug, BASE);
-    assert.ok(html.includes(`<a href="${TIMELINE_URL}">`), `${slug}: links ${TIMELINE_URL}`);
-    // The link sits with the evidence table, before the FAQ, and is cited in the Article JSON-LD.
-    assert.ok(html.indexOf(TIMELINE_URL) < html.indexOf('id="faq"'), slug);
-    const article = jsonLdNodes(html).find((node) => node["@type"] === "Article");
-    assert.ok(article.citation.some((item) => item.url === TIMELINE_URL), `${slug}: citation`);
-    assert.ok(renderAnswerMarkdown(slug, BASE).includes(`](${TIMELINE_URL})`), `${slug}: Markdown link`);
+    assert.ok(html.includes('class="answer-crosslink"'), `${slug}: summary rendered`);
+    assert.ok(!html.includes("dropcatchguide.com"), `${slug}: no dropcatchguide link`);
+    assert.ok(!renderAnswerMarkdown(slug, BASE).includes(TIMELINE_URL), `${slug}: no Markdown link`);
   }
   assert.equal(restoreRows, 21);
 });

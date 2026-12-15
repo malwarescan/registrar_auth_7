@@ -427,9 +427,10 @@ test("backorder guide: definition lead, services compared table and search-match
   assert.ok(html.includes('class="guide-table guide-services"'));
   assert.match(md, /\| Service \| Price if the catch succeeds \| Charged only on success\? \| If several people backorder \| Source \| Checked \|/);
 
-  // Sister-site link, in the HTML and the Markdown copy.
-  assert.ok(html.includes('<a href="https://backorderguide.com/backorder-services-compared">full comparison of backorder services</a>'));
-  assert.ok(md.includes("[full comparison of backorder services](https://backorderguide.com/backorder-services-compared)"));
+  // Sister-site link (no-links plan 2026-12-16): one link to backorderguide on the page (the answer link at the top),
+  // not repeated in this section.
+  assert.ok(!html.includes(">full comparison of backorder services</a>"));
+  assert.equal((html.match(/href="https:\/\/backorderguide\.com\//g) ?? []).length, 1);
 
   // FAQ mirrors the searches; 25-65 words each; JSON-LD matches the visible text.
   const questions = guide.faqs.map((faq) => faq.q);

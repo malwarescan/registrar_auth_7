@@ -251,7 +251,7 @@ const GUIDES = [
         tagSummary: backorderTags.summarySentences(SERVICES_TAGS),
         paragraphs: [
           ["Tags in the table are computed by the rules under ", { text: "How tags are assigned", href: "#how-tags-are-assigned" }, "."],
-          ["For refund terms and the extensions each service lists, see this ", { text: "full comparison of backorder services", href: "https://backorderguide.com/backorder-services-compared" }, " on backorderguide.com."],
+          ["Refund terms and the extensions each service lists are in the backorder service comparison linked at the top of this guide."],
         ],
       },
       {

@@ -38,6 +38,7 @@ const {
 const { resolveDomainPage } = require("./server/candidate-store/resolve-domain-page");
 const { configureDefaultProductStore } = require("./server/candidate-store/store-paths");
 const { buildRobotsTxt, resolveSitemapResponse } = require("./server/sitemap");
+const { machineRobotsTag } = require("./server/machine-robots");
 const { renderSiteLogoSvg } = require("./server/snatch-wordmark-html");
 const { SITE_NAME, applySiteTokens } = require("./server/site-identity");
 const { renderSiteHeader, renderSiteFooter, SITE_CHROME_STYLES } = require("./server/renderers/site-layout");
@@ -363,6 +364,8 @@ const server = http.createServer(async (req, res) => {
   const host = req.headers.host || `localhost:${PORT}`;
   const requestUrl = new URL(req.url || "/", `http://${host}`);
   const pathname = requestUrl.pathname.replace(/\/+$/, "") || "/";
+  const machineRobots = machineRobotsTag(pathname);
+  if (machineRobots) res.setHeader("X-Robots-Tag", machineRobots);
 
   if (req.method === "GET" || req.method === "HEAD") {
     const variant = resolveUrlVariant(requestUrl.pathname);

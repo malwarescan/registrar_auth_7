@@ -523,6 +523,7 @@ function renderGuidePage(slug, metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL, option
           return `<p class="${index === 0 ? "guide-answer" : ""}">${escapeHtml(text)}</p>` +
             (evidence ? renderSectionSources(evidence, linkOwner) : "");
         }).join("\n        ")}
+        ${guide.answerLink ? `<p class="guide-answer-link">${renderInline(guide.answerLink)}</p>` : ""}
         ${guide.answerEvidence ? `<nav aria-label="Backorder guide sections"><a href="#cost">Backorder fees</a> · <a href="#redemption-pending-delete">Expiration and deletion timeline</a></nav>` : ""}
         <p class="guide-meta">Updated ${escapeHtml(guide.modified || MODIFIED)}.</p>
         ${guide.sections.map((section) => renderSection(section, linkOwner)).join("\n        ")}

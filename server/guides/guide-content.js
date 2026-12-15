@@ -204,15 +204,17 @@ const GUIDES = [
     linkOwner: true,
     // Newest checked date among the records the page renders (row-tag facts: 2026-12-03).
     modified: "2026-12-03",
-    question: "How does a domain backorder work?",
-    title: "Domain Backorder Services Compared: How Backorders Work, Fees and Auctions",
+    question: "How does a domain backorder work? And how does the auction bidding work?",
+    title: "How a Domain Backorder Works: the Catch, the Backorder Auction and How Bidding Works",
     description:
-      "Domain backorder services compared: catch.club charges a 20% commission plus registration, Park.io $99 with registration, and all four (with DropCatch and Dynadot) charge only on a successful catch. Auction rules, deposits and where the domain lands.",
+      "A backorder is free to place and charged only on a catch; if several people backordered the name, it goes to auction. DropCatch auctions run 3-5 days and the winner pays the second-highest bid plus one increment; catch.club runs closed 3-7 day auctions, Dynadot 7-10 days.",
     answer: [
       `A domain backorder is a request to a drop-catching service to register a domain the moment the registry deletes it. Placing one is free at catch.club, DropCatch, Dynadot and Park.io, and each charges only if the catch succeeds: catch.club (NameSilo) a 20% commission plus registration, Park.io $99 with registration included. Contested names go to auction. ${leadDifferences(SERVICES_TAGS)}`.trim(),
       "A deleted .com domain normally spends 30 days in redemption and 5 days in pending delete before the registry releases it. Count those 35 days from deletion, because the owner may still renew or the registrar may auction the expired domain before it reaches deletion.",
-      "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and who each platform is for.",
+      "This guide explains how a domain backorder works, what happens at the backorder auction when several people want the same name, how the bidding works at each drop-catcher, and what each charges when you win.",
     ],
+    // GSC overlap 2026-12-16: backorderguide.com owns "domain backorder service" queries; this guide keeps the auction/bidding angle.
+    answerLink: ["To choose a backorder service by price, refund terms and the extensions it lists, see ", { text: "domain backorder services compared (fees, refunds, extensions)", href: "https://backorderguide.com/" }, " on backorderguide.com."],
     answerEvidence: [
       {
         sources: [...new Set(["catchclubResolved", "dropcatchBackorders", "dynadotPlaceBackorder", "dynadotGuide", "parkioPricing", "parkioSupport", ...SERVICES_TAG_SOURCE_KEYS])],

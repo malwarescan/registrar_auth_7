@@ -100,6 +100,7 @@ function renderGuideMarkdown(slug, baseUrl) {
     const evidence = guide.answerEvidence?.[index];
     if (evidence) out.push(mdSources(evidence, linkOwner));
   });
+  if (guide.answerLink) out.push(mdInline(guide.answerLink));
   // Hubs: "The short version" first, then key facts, then the other sections.
   const [first, ...rest] = guide.sections;
   const lead = first && first.id === "short-version" ? [first] : [];

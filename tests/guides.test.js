@@ -186,7 +186,10 @@ test("backorder guide: harness layout, sourced platform facts and monitored answ
     }
   }
   assert.match(opening, /href="#cost"/);
-  assert.equal(guide.answer[2], "This guide explains how domain backorders work, what major drop-catchers actually charge when you win, and who each platform is for.");
+  assert.equal(guide.answer[2], "This guide explains how a domain backorder works, what happens at the backorder auction when several people want the same name, how the bidding works at each drop-catcher, and what each charges when you win.");
+  // GSC overlap 2026-12-16: backorderguide.com owns "backorder services compared"; the guide links there near the top.
+  assert.ok(guide.answerLink.some((part) => part.href === "https://backorderguide.com/"));
+  assert.doesNotMatch(guide.title, /Services Compared/);
   assert.match(html, /URL Snatcher is run by NameSilo/);
   // "The short version" is the first section and holds a table.
   assert.equal(guide.sections[0].heading, "The short version");

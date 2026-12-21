@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { applySiteTokens, escapeHtml } = require("../site-identity");
 const { renderSiteHeader, renderSiteFooter, SITE_CHROME_STYLES } = require("./site-layout");
-const { renderHomeGuideItems, renderHomePostsSection } = require("./home-guides");
+const { renderHomeGuideItems, renderHomePostsSection, renderHomeAnswersSection, renderHomeAuctionsSection } = require("./home-guides");
 const { injectHomeDiscovery } = require("./data-feed-landing");
 const { DEFAULT_PUBLIC_BASE_URL } = require("../public-url");
 
@@ -15,7 +15,9 @@ function renderHomePage(metadataBaseUrl = DEFAULT_PUBLIC_BASE_URL) {
     .replace("<!--SITE_HEADER-->", renderSiteHeader("/"))
     .replace("<!--SITE_FOOTER-->", renderSiteFooter())
     .replace("<!--HOME_GUIDE_LINKS-->", () => renderHomeGuideItems())
-    .replace("<!--HOME_POSTS-->", () => renderHomePostsSection());
+    .replace("<!--HOME_POSTS-->", () => renderHomePostsSection())
+    .replace("<!--HOME_ANSWERS-->", () => renderHomeAnswersSection())
+    .replace("<!--HOME_AUCTIONS-->", () => renderHomeAuctionsSection());
   const html = injectHomeDiscovery(filled, metadataBaseUrl, "/");
   if (/<link[^>]+rel=["']canonical["']/i.test(html)) return html;
   return html.replace("</head>", `    <link rel="canonical" href="${escapeHtml(`${metadataBaseUrl}/`)}" />\n  </head>`);

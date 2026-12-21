@@ -3,6 +3,8 @@
 // appear on the homepage without editing index.html.
 const { GUIDES, HUBS } = require("../guides/guide-content");
 const { listPublishedPosts, blogPostPath, BLOG_PATH } = require("../blog/posts");
+const { listAnswers } = require("../answers/answers-content");
+const { SUB_HUBS, hubPath } = require("./auction-hubs");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -47,4 +49,41 @@ function renderHomePostsSection(posts) {
       </nav>`;
 }
 
-module.exports = { homeGuideLinks, homePostLinks, renderHomeGuideItems, renderHomePostsSection };
+/** Every /answers page, in registry order, as { slug, label, path }. */
+function homeAnswerLinks() {
+  return listAnswers().map((answer) => ({ slug: answer.slug, label: answer.question, path: `/answers/${answer.slug}` }));
+}
+
+/** The homepage list of every short answer page, plus a link to /answers. */
+function renderHomeAnswersSection() {
+  const links = homeAnswerLinks();
+  if (!links.length) return "";
+  return `<nav aria-labelledby="home-answers">
+        <h2 id="home-answers"><a href="/answers">Expired domain questions, answered</a></h2>
+        <ul>
+          ${renderItems(links)}
+        </ul>
+        <p><a href="/answers">All answers</a></p>
+      </nav>`;
+}
+
+/** The homepage links to /auctions and its filtered views (.com, with bids, real-word names). */
+function renderHomeAuctionsSection() {
+  const links = Object.values(SUB_HUBS).map((hub) => ({ slug: hub.slug, label: hub.shortTitle, path: hubPath(hub.slug) }));
+  return `<nav aria-labelledby="home-auctions">
+        <h2 id="home-auctions"><a href="/auctions">Running expired domain auctions</a></h2>
+        <ul>
+          ${renderItems(links)}
+        </ul>
+      </nav>`;
+}
+
+module.exports = {
+  homeGuideLinks,
+  homePostLinks,
+  homeAnswerLinks,
+  renderHomeGuideItems,
+  renderHomePostsSection,
+  renderHomeAnswersSection,
+  renderHomeAuctionsSection,
+};

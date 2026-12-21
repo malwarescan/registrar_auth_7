@@ -381,10 +381,11 @@ test("discovery: sitemap and llms.txt list /answers and every answer page", () =
   assert.ok(llms.includes("`/answers`"));
 });
 
-test("blog posts are untouched: no blog page links /answers", () => {
+test("blog posts are untouched: no blog post body links /answers (the shared site nav and footer may)", () => {
   const { listPublishedPosts } = require("../server/blog/posts");
   const { renderBlogPostPage } = require("../server/renderers/blog-renderer");
-  for (const post of listPublishedPosts()) assert.doesNotMatch(renderBlogPostPage(post.slug, BASE) || "", /\/answers/, post.slug);
+  const withoutChrome = (html) => html.replace(/<header class="site-header[\s\S]*?<\/header>/, "").replace(/<footer class="site-footer[\s\S]*?<\/footer>/, "");
+  for (const post of listPublishedPosts()) assert.doesNotMatch(withoutChrome(renderBlogPostPage(post.slug, BASE) || ""), /\/answers/, post.slug);
 });
 
 test("answer definitions are complete", () => {

@@ -47,7 +47,7 @@ const { resolveUrlVariant } = require("./server/url-variants");
 const { renderCandidatePageHtml } = require("./server/candidate-detail-page");
 const { renderGuideMarkdown, renderGuidePage, renderGuidesIndexPage, resolveGuideRoute } = require("./server/renderers/guides-renderer");
 const { renderAuctionHubPage, resolveAuctionHubRoute } = require("./server/renderers/auction-hubs");
-const { renderHomeGuideItems, renderHomePostsSection } = require("./server/renderers/home-guides");
+const { renderHomeGuideItems, renderHomePostsSection, renderHomeAnswersSection, renderHomeAuctionsSection } = require("./server/renderers/home-guides");
 const { renderBlogIndexPage, renderBlogMarkdown, renderBlogPostPage, resolveBlogRoute } = require("./server/renderers/blog-renderer");
 const { renderAnswerMarkdown, renderAnswerPage, renderAnswersIndexPage, resolveAnswerRoute } = require("./server/renderers/answers-renderer");
 const { startAuctionRefreshLoop, getAuctionDataMeta, getLastRefreshError } = require("./server/candidate-store/auction-snapshot");
@@ -132,7 +132,9 @@ function renderStaticHtml(html, pathname, metadataBaseUrl) {
     .replace("<!--SITE_HEADER-->", renderSiteHeader(pathname))
     .replace("<!--SITE_FOOTER-->", renderSiteFooter())
     .replace("<!--HOME_GUIDE_LINKS-->", () => renderHomeGuideItems())
-    .replace("<!--HOME_POSTS-->", () => renderHomePostsSection());
+    .replace("<!--HOME_POSTS-->", () => renderHomePostsSection())
+    .replace("<!--HOME_ANSWERS-->", () => renderHomeAnswersSection())
+    .replace("<!--HOME_AUCTIONS-->", () => renderHomeAuctionsSection());
   return injectCanonicalLink(injectHomeDiscovery(filled, metadataBaseUrl, pathname), pathname);
 }
 
